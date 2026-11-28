@@ -1115,7 +1115,7 @@ msgstr "Netinkamas sąskaitų faktūrų numeravimo šablonas: %(reason)s"
 #: app/routes/admin.py:1863
 #, python-format
 msgid "Invalid quote number pattern: %(reason)s"
-msgstr "Netinkamas komercinių pasiūlymų numeravimo šablonas: %(reason)s"
+msgstr "Netinkamas pasiūlymų numeravimo šablonas: %(reason)s"
 
 #: app/routes/admin.py:2093
 msgid ""
@@ -1276,7 +1276,7 @@ msgstr "Nepavyko importuoti šablono. Bandyk dar kartą."
 
 #: app/routes/admin.py:4099 app/routes/quotes.py:539
 msgid "Quote not found"
-msgstr "Komercinis pasiūlymas nerastas"
+msgstr "Pasiūlymas nerastas"
 
 #: app/routes/admin.py:4659 app/routes/admin.py:4664
 msgid "No logo file selected"
@@ -2874,7 +2874,7 @@ msgstr "Sąskaita faktūra nerasta."
 #: app/routes/client_portal.py:801 app/routes/client_portal.py:1160
 #: app/routes/client_portal.py:1207 app/routes/client_portal.py:1263
 msgid "Quote not found."
-msgstr "Komercinis pasiūlymas nerastas."
+msgstr "Pasiūlymas nerastas."
 
 #: app/routes/client_portal.py:867 app/routes/client_portal.py:901
 #: app/routes/client_portal.py:993
@@ -2938,24 +2938,24 @@ msgstr "Nepavyko atmesti laiko įrašo: %(error)s"
 
 #: app/routes/client_portal.py:1164
 msgid "This quote cannot be accepted."
-msgstr "Šio komercinio pasiūlymo priimti negalima."
+msgstr "Šio pasiūlymo priimti negalima."
 
 #: app/routes/client_portal.py:1182
 #, python-format
 msgid "Quote %(quote_number)s Accepted by Client"
-msgstr "Klientas priėmė komercinį pasiūlymą %(quote_number)s"
+msgstr "Klientas priėmė pasiūlymą %(quote_number)s"
 
 #: app/routes/client_portal.py:1192
 msgid "Quote accepted successfully. We will contact you shortly."
-msgstr "Komercinis pasiūlymas priimtas. Netrukus su tavimi susisieksime."
+msgstr "Pasiūlymas priimtas. Netrukus su tavimi susisieksime."
 
 #: app/routes/client_portal.py:1211
 msgid "This quote cannot be signed."
-msgstr "Šio komercinio pasiūlymo pasirašyti negalima."
+msgstr "Šio pasiūlymo pasirašyti negalima."
 
 #: app/routes/client_portal.py:1216
 msgid "A signature is required to accept this quote."
-msgstr "Norint priimti šį komercinį pasiūlymą, reikia parašo."
+msgstr "Norint priimti šį pasiūlymą, reikia parašo."
 
 #: app/routes/client_portal.py:1229
 msgid "Could not save signature."
@@ -2963,29 +2963,29 @@ msgstr "Nepavyko išsaugoti parašo."
 
 #: app/routes/client_portal.py:1231
 msgid "Quote signed and accepted."
-msgstr "Komercinis pasiūlymas pasirašytas ir priimtas."
+msgstr "Pasiūlymas pasirašytas ir priimtas."
 
 #: app/routes/client_portal.py:1241
 #, python-format
 msgid "Quote %(quote_number)s Signed by Client"
-msgstr "Klientas pasirašė komercinį pasiūlymą %(quote_number)s"
+msgstr "Klientas pasirašė pasiūlymą %(quote_number)s"
 
 #: app/routes/client_portal.py:1248
 msgid "Could not sign quote. Please try again."
-msgstr "Nepavyko pasirašyti komercinio pasiūlymo. Bandykite dar kartą."
+msgstr "Nepavyko pasirašyti pasiūlymo. Bandykite dar kartą."
 
 #: app/routes/client_portal.py:1267
 msgid "This quote cannot be rejected."
-msgstr "Šio komercinio pasiūlymo atmesti negalima."
+msgstr "Šio pasiūlymo atmesti negalima."
 
 #: app/routes/client_portal.py:1287
 #, python-format
 msgid "Quote %(quote_number)s Rejected by Client"
-msgstr "Klientas atmetė komercinį pasiūlymą %(quote_number)s"
+msgstr "Klientas atmetė pasiūlymą %(quote_number)s"
 
 #: app/routes/client_portal.py:1298
 msgid "Quote rejected. We appreciate your feedback."
-msgstr "Komercinis pasiūlymas atmestas. Dėkojame už atsiliepimą."
+msgstr "Pasiūlymas atmestas. Dėkojame už atsiliepimą."
 
 #: app/routes/client_portal.py:1321 app/routes/client_portal.py:1350
 msgid "This invoice is already paid."
@@ -3778,9 +3778,7 @@ msgstr "Komentaras negali būti tuščias"
 
 #: app/routes/comments.py:35 app/services/comment_service.py:49
 msgid "Comment must be associated with a project, task, or quote"
-msgstr ""
-"Komentaras turi būti susietas su projektu, užduotimi arba komerciniu "
-"pasiūlymu"
+msgstr "Komentaras turi būti susietas su projektu, užduotimi arba pasiūlymu"
 
 #: app/routes/comments.py:41 app/services/comment_service.py:56
 msgid "Comment cannot be associated with multiple targets"
@@ -8406,7 +8404,7 @@ msgstr "Siųsti galima tik juodraštinius pasiūlymus"
 
 #: app/routes/quotes.py:938
 msgid "Cannot send quote. Please try again."
-msgstr "Nepavyko išsiųsti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko išsiųsti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:972
 msgid "Could not send quote due to a database error. Please check server logs."
@@ -8424,7 +8422,7 @@ msgstr "Šio pasiūlymo priimti negalima"
 
 #: app/routes/quotes.py:1036
 msgid "Could not accept quote. Please try again."
-msgstr "Nepavyko priimti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko priimti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1079
 msgid "Could not accept quote due to a database error. Please check server logs."
@@ -8442,7 +8440,7 @@ msgstr "Šio pasiūlymo atmesti negalima"
 
 #: app/routes/quotes.py:1125
 msgid "Could not reject quote. Please try again."
-msgstr "Nepavyko atmesti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko atmesti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1129 app/routes/quotes.py:1493
 msgid "Could not reject quote due to a database error. Please check server logs."
@@ -8503,11 +8501,11 @@ msgstr "Patvirtinimo užklausa išsiųsta"
 
 #: app/routes/quotes.py:1432 app/routes/quotes.py:1478
 msgid "This quote is not pending approval"
-msgstr "Šis komercinis pasiūlymas nelaukia patvirtinimo"
+msgstr "Šis pasiūlymas nelaukia patvirtinimo"
 
 #: app/routes/quotes.py:1440
 msgid "Cannot approve quote. Please try again."
-msgstr "Nepavyko patvirtinti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko patvirtinti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1444
 msgid "Could not approve quote due to a database error. Please check server logs."
@@ -8521,7 +8519,7 @@ msgstr "Pasiūlymas patvirtintas"
 
 #: app/routes/quotes.py:1489
 msgid "Cannot reject quote. Please try again."
-msgstr "Nepavyko atmesti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko atmesti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1511
 msgid "Quote approval rejected"
@@ -8566,15 +8564,15 @@ msgstr "Pasiūlymas išsiųstas adresu %(email)s"
 
 #: app/routes/quotes.py:1801
 msgid "Quote email sent successfully"
-msgstr "Komercinis pasiūlymas išsiųstas el. paštu"
+msgstr "Pasiūlymas išsiųstas el. paštu"
 
 #: app/routes/quotes.py:1804
 msgid "Failed to send quote. Please try again."
-msgstr "Nepavyko išsiųsti komercinio pasiūlymo. Bandyk dar kartą."
+msgstr "Nepavyko išsiųsti pasiūlymo. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1806
 msgid "Failed to send quote email"
-msgstr "Nepavyko išsiųsti komercinio pasiūlymo el. paštu"
+msgstr "Nepavyko išsiųsti pasiūlymo el. paštu"
 
 #: app/routes/quotes.py:1810
 msgid "Error sending email. Please try again."
@@ -8582,23 +8580,23 @@ msgstr "Nepavyko išsiųsti el. laiško. Bandyk dar kartą."
 
 #: app/routes/quotes.py:1829
 msgid "You do not have permission to duplicate this quote"
-msgstr "Neturi leidimo dubliuoti šio komercinio pasiūlymo"
+msgstr "Neturi leidimo dubliuoti šio pasiūlymo"
 
 #: app/routes/quotes.py:1867
 msgid ""
 "Could not duplicate quote due to a database error. Please check server "
 "logs."
 msgstr ""
-"Nepavyko dubliuoti komercinio pasiūlymo dėl duomenų bazės klaidos. "
-"Patikrink serverio žurnalus."
+"Nepavyko dubliuoti pasiūlymo dėl duomenų bazės klaidos. Patikrink "
+"serverio žurnalus."
 
 #: app/routes/quotes.py:1892
 msgid ""
 "Could not finalize duplicated quote due to a database error. Please check"
 " server logs."
 msgstr ""
-"Nepavyko užbaigti komercinio pasiūlymo kopijos kūrimo dėl duomenų bazės "
-"klaidos. Patikrink serverio žurnalus."
+"Nepavyko užbaigti pasiūlymo kopijos kūrimo dėl duomenų bazės klaidos. "
+"Patikrink serverio žurnalus."
 
 #: app/routes/quotes.py:1895
 #, python-format
@@ -8620,21 +8618,21 @@ msgstr "Pasiūlymų nerasta arba neturi leidimo"
 #: app/routes/quotes.py:2001
 #, python-format
 msgid "Duplicated %(count)d quote(s)"
-msgstr "Sukurta komercinių pasiūlymų dublikatų: %(count)d"
+msgstr "Sukurta pasiūlymų dublikatų: %(count)d"
 
 #: app/routes/quotes.py:2003
 #, python-format
 msgid "Failed to duplicate %(count)d quote(s)"
-msgstr "Nepavyko sukurti komercinių pasiūlymų dublikatų: %(count)d"
+msgstr "Nepavyko sukurti pasiūlymų dublikatų: %(count)d"
 
 #: app/routes/quotes.py:2005
 msgid "Error duplicating quotes"
-msgstr "Nepavyko dubliuoti komercinių pasiūlymų"
+msgstr "Nepavyko dubliuoti pasiūlymų"
 
 #: app/routes/quotes.py:2020
 #, python-format
 msgid "Marked %(count)d quote(s) as sent"
-msgstr "Komerciniai pasiūlymai pažymėti kaip išsiųsti: %(count)d"
+msgstr "Pasiūlymai pažymėti kaip išsiųsti: %(count)d"
 
 #: app/routes/quotes.py:2022
 #, python-format
@@ -8665,7 +8663,7 @@ msgstr "Neturi leidimo įkelti paveikslėlių į šį pasiūlymą"
 
 #: app/routes/quotes.py:2259
 msgid "You do not have permission to delete images from this quote"
-msgstr "Neturi leidimo ištrinti vaizdų iš šio komercinio pasiūlymo"
+msgstr "Neturi leidimo ištrinti vaizdų iš šio pasiūlymo"
 
 #: app/routes/recurring_invoices.py:69
 msgid "Name, project, client, frequency, and next run date are required"
@@ -11097,12 +11095,12 @@ msgstr "Peržiūrėti prašymą"
 #: app/services/client_notification_service.py:206
 #, python-format
 msgid "New Quote: %(quote_number)s"
-msgstr "Naujas komercinis pasiūlymas: %(quote_number)s"
+msgstr "Naujas pasiūlymas: %(quote_number)s"
 
 #: app/services/client_notification_service.py:208
 #, python-format
 msgid "A new quote has been created for %(amount)s %(currency)s."
-msgstr "Parengtas naujas komercinis pasiūlymas: %(amount)s %(currency)s."
+msgstr "Parengtas naujas pasiūlymas: %(amount)s %(currency)s."
 
 #: app/services/client_notification_service.py:213
 #: app/templates/email/quote_approval_rejected.html:99
@@ -11111,7 +11109,7 @@ msgstr "Parengtas naujas komercinis pasiūlymas: %(amount)s %(currency)s."
 #: app/templates/email/quote_expiring.html:94
 #: app/templates/email/quote_sent.html:82
 msgid "View Quote"
-msgstr "Peržiūrėti komercinį pasiūlymą"
+msgstr "Peržiūrėti pasiūlymą"
 
 #: app/services/client_notification_service.py:230
 #, python-format
@@ -20785,15 +20783,15 @@ msgstr "Nepavyko išsiųsti"
 
 #: app/templates/admin/quote_pdf_layout.html:3
 msgid "PDF Quote Designer"
-msgstr "PDF komercinių pasiūlymų dizaino įrankis"
+msgstr "PDF pasiūlymų dizaino įrankis"
 
 #: app/templates/admin/quote_pdf_layout.html:1461
 msgid "Visual Quote Designer"
-msgstr "Vizualus komercinių pasiūlymų dizaino įrankis"
+msgstr "Vizualus pasiūlymų dizaino įrankis"
 
 #: app/templates/admin/quote_pdf_layout.html:1464
 msgid "Drag and drop elements to design your quote layout"
-msgstr "Vilk ir numesk elementus, kad sukurtum komercinio pasiūlymo maketą"
+msgstr "Vilk ir numesk elementus, kad sukurtum pasiūlymo maketą"
 
 #: app/templates/admin/quote_pdf_layout.html:1489
 msgid "Help: Quote Items Table & Saving"
@@ -20806,8 +20804,8 @@ msgstr "Pasiūlymo elementų lentelė:"
 #: app/templates/admin/quote_pdf_layout.html:1492
 msgid "Displays quote line items. Add from Invoice Data in the sidebar."
 msgstr ""
-"Rodo komercinio pasiūlymo eilutes. Pridėk iš šoninės juostos skilties "
-"„Sąskaitos faktūros duomenys“."
+"Rodo pasiūlymo eilutes. Pridėk iš šoninės juostos skilties „Sąskaitos "
+"faktūros duomenys“."
 
 #: app/templates/admin/quote_pdf_layout.html:1493
 msgid ""
@@ -20824,7 +20822,7 @@ msgid ""
 "data."
 msgstr ""
 "Naudok „Generuoti peržiūrą“, kad pamatytum, kaip PDF atrodys su tikrais "
-"komercinio pasiūlymo duomenimis."
+"pasiūlymo duomenimis."
 
 #: app/templates/admin/quote_pdf_layout.html:1633
 msgid "Quote Data"
@@ -21242,7 +21240,7 @@ msgstr "Sąskaitos faktūros"
 #: app/templates/quotes/list.html:11 app/templates/quotes/template_form.html:10
 #: app/templates/quotes/templates.html:18 app/templates/quotes/view.html:8
 msgid "Quotes"
-msgstr "Komerciniai pasiūlymai"
+msgstr "Pasiūlymai"
 
 #: app/templates/admin/settings.html:40
 msgid "Backup"
@@ -21280,9 +21278,9 @@ msgid ""
 "the environment or the host detected from requests."
 msgstr ""
 "Viešas URL, naudojamas absoliučioms nuorodoms el. laiškuose ir foniniuose"
-" pranešimuose (pvz., sąskaitų faktūrų ir komercinių pasiūlymų "
-"mygtukuose). Palik tuščią, kad būtų naudojamas APP_BASE_URL iš aplinkos "
-"arba iš užklausų aptiktas serveris."
+" pranešimuose (pvz., sąskaitų faktūrų ir pasiūlymų mygtukuose). Palik "
+"tuščią, kad būtų naudojamas APP_BASE_URL iš aplinkos arba iš užklausų "
+"aptiktas serveris."
 
 #: app/templates/admin/settings.html:89
 msgid "System-wide default date format. Users can override this in their profile."
@@ -21842,7 +21840,7 @@ msgstr ""
 
 #: app/templates/admin/settings.html:500
 msgid "Quote Defaults"
-msgstr "Numatytieji komercinių pasiūlymų nustatymai"
+msgstr "Numatytieji pasiūlymų nustatymai"
 
 #: app/templates/admin/settings.html:503
 msgid "Quote Prefix"
@@ -28039,7 +28037,7 @@ msgstr ""
 #: app/templates/quotes/accept.html:15 app/templates/quotes/pdf_default.html:78
 #: app/templates/quotes/view.html:57
 msgid "Quote Details"
-msgstr "Komercinio pasiūlymo informacija"
+msgstr "Pasiūlymo informacija"
 
 #: app/templates/client_portal/quote_detail.html:37
 #: app/templates/client_portal/quotes.html:28
@@ -28052,12 +28050,12 @@ msgstr "Galioja iki"
 
 #: app/templates/client_portal/quote_detail.html:50
 msgid "This quote has expired."
-msgstr "Šio komercinio pasiūlymo galiojimas baigėsi."
+msgstr "Šio pasiūlymo galiojimas baigėsi."
 
 #: app/templates/client_portal/quote_detail.html:64
 #: app/templates/quotes/view.html:97
 msgid "Quote Items"
-msgstr "Komercinio pasiūlymo eilutės"
+msgstr "Pasiūlymo eilutės"
 
 #: app/templates/client_portal/quote_detail.html:86
 #: app/templates/inventory/reports/low_stock.html:30
@@ -28113,12 +28111,12 @@ msgstr "Vardas ir pavardė"
 #: app/templates/client_portal/quote_detail.html:209
 #: app/templates/quotes/view.html:252 app/templates/quotes/view.html:254
 msgid "Reject Quote"
-msgstr "Atmesti komercinį pasiūlymą"
+msgstr "Atmesti pasiūlymą"
 
 #: app/templates/client_portal/quote_detail.html:167
 #: app/templates/quotes/view.html:15
 msgid "Back to Quotes"
-msgstr "Atgal į komercinius pasiūlymus"
+msgstr "Atgal į pasiūlymus"
 
 #: app/templates/client_portal/quote_detail.html:181
 msgid "Please sign before accepting."
@@ -28130,16 +28128,16 @@ msgstr "Priežastis (nebūtina)"
 
 #: app/templates/client_portal/quote_detail.html:199
 msgid "Please provide a reason for rejecting this quote..."
-msgstr "Nurodykite, kodėl atmetate šį komercinį pasiūlymą..."
+msgstr "Nurodykite, kodėl atmetate šį pasiūlymą..."
 
 #: app/templates/client_portal/quotes.html:15
 #, python-format
 msgid "Quotes for %(client_name)s"
-msgstr "%(client_name)s komerciniai pasiūlymai"
+msgstr "%(client_name)s pasiūlymai"
 
 #: app/templates/client_portal/quotes.html:76
 msgid "No quotes found."
-msgstr "Komercinių pasiūlymų nerasta."
+msgstr "Pasiūlymų nerasta."
 
 #: app/templates/client_portal/reports.html:15
 msgid "Project and invoice summaries"
@@ -30376,11 +30374,11 @@ msgstr "Numatoma uždarymo data"
 
 #: app/templates/deals/form.html:86 app/templates/deals/view.html:128
 msgid "Related Quote"
-msgstr "Susijęs komercinis pasiūlymas"
+msgstr "Susijęs pasiūlymas"
 
 #: app/templates/deals/form.html:88
 msgid "Select Quote"
-msgstr "Pasirink komercinį pasiūlymą"
+msgstr "Pasirink pasiūlymą"
 
 #: app/templates/deals/form.html:109
 msgid "Save Deal"
@@ -30895,11 +30893,11 @@ msgstr "Tai automatinis mokėjimo kvitas – prašome į šį laišką neatsakyt
 #: app/templates/inventory/movements/list.html:39
 #: app/templates/quotes/pdf_default.html:5 app/utils/pdf_generator.py:2356
 msgid "Quote"
-msgstr "Komercinis pasiūlymas"
+msgstr "Pasiūlymas"
 
 #: app/templates/email/quote.html:69
 msgid "Please find attached quote"
-msgstr "Siunčiame komercinį pasiūlymą"
+msgstr "Siunčiame pasiūlymą"
 
 #: app/templates/email/quote.html:69
 msgid "for your review."
@@ -30941,7 +30939,7 @@ msgstr "Galioja iki:"
 msgid ""
 "Please review the attached quote and let us know if you have any "
 "questions."
-msgstr "Peržiūrėkite komercinį pasiūlymą ir rašykite, jei kyla klausimų."
+msgstr "Peržiūrėkite pasiūlymą ir rašykite, jei kyla klausimų."
 
 #: app/templates/email/quote.html:107
 msgid "Thank you for your interest!"
@@ -30951,9 +30949,7 @@ msgstr "Ačiū, kad domitės."
 msgid ""
 "This quote was sent automatically. Please contact us if you have any "
 "questions."
-msgstr ""
-"Šis komercinis pasiūlymas išsiųstas automatiškai. Rašykite, jei kyla "
-"klausimų."
+msgstr "Šis pasiūlymas išsiųstas automatiškai. Rašykite, jei kyla klausimų."
 
 #: app/templates/email/quote_accepted.html:6
 #: app/templates/email/quote_accepted.html:10
@@ -30962,7 +30958,7 @@ msgstr "Pasiūlymas priimtas"
 
 #: app/templates/email/quote_accepted.html:14
 msgid "Good news! The client has accepted quote"
-msgstr "Gera žinia! Klientas priėmė komercinį pasiūlymą"
+msgstr "Gera žinia! Klientas priėmė pasiūlymą"
 
 #: app/templates/email/quote_accepted.html:17
 #: app/templates/email/quote_rejected.html:17
@@ -30998,11 +30994,11 @@ msgstr "Dabar pagal šį pasiūlymą gali sukurti projektą."
 #: app/templates/email/quote_approval_rejected.html:6
 #: app/templates/email/quote_approval_rejected.html:74
 msgid "Quote Approval Rejected"
-msgstr "Komercinio pasiūlymo patvirtinimas atmestas"
+msgstr "Pasiūlymo patvirtinimas atmestas"
 
 #: app/templates/email/quote_approval_rejected.html:78
 msgid "Your quote approval request has been rejected."
-msgstr "Tavo prašymas patvirtinti komercinį pasiūlymą atmestas."
+msgstr "Tavo prašymas patvirtinti pasiūlymą atmestas."
 
 #: app/templates/email/quote_approval_rejected.html:85
 msgid "Rejected By:"
@@ -31023,7 +31019,7 @@ msgstr "Peržiūrėk pastabas ir, jei reikia, atnaujink pasiūlymą."
 
 #: app/templates/email/quote_approval_request.html:6
 msgid "Quote Approval Request"
-msgstr "Prašymas patvirtinti komercinį pasiūlymą"
+msgstr "Prašymas patvirtinti pasiūlymą"
 
 #: app/templates/email/quote_approval_request.html:67
 msgid "Approval Requested"
@@ -31031,7 +31027,7 @@ msgstr "Prašoma patvirtinimo"
 
 #: app/templates/email/quote_approval_request.html:71
 msgid "A quote requires your approval."
-msgstr "Komercinį pasiūlymą reikia patvirtinti."
+msgstr "Pasiūlymą reikia patvirtinti."
 
 #: app/templates/email/quote_approval_request.html:78
 msgid "Requested By:"
@@ -31043,12 +31039,12 @@ msgstr "Peržiūrėk šį pasiūlymą ir patvirtink arba atmesk."
 
 #: app/templates/email/quote_approval_request.html:84
 msgid "Review Quote"
-msgstr "Peržiūrėti komercinį pasiūlymą"
+msgstr "Peržiūrėti pasiūlymą"
 
 #: app/templates/email/quote_approved.html:6
 #: app/templates/email/quote_approved.html:67
 msgid "Quote Approved"
-msgstr "Komercinis pasiūlymas patvirtintas"
+msgstr "Pasiūlymas patvirtintas"
 
 #: app/templates/email/quote_approved.html:71
 msgid "Great news!"
@@ -31056,7 +31052,7 @@ msgstr "Puiki žinia!"
 
 #: app/templates/email/quote_approved.html:71
 msgid "Your quote has been approved and is ready to be sent."
-msgstr "Tavo komercinis pasiūlymas patvirtintas ir paruoštas siųsti."
+msgstr "Tavo pasiūlymas patvirtintas ir paruoštas siųsti."
 
 #: app/templates/email/quote_approved.html:78
 msgid "Approved By:"
@@ -31073,12 +31069,12 @@ msgstr "Dabar gali išsiųsti šį pasiūlymą klientui."
 #: app/templates/email/quote_expired.html:6
 #: app/templates/email/quote_expired.html:67
 msgid "Quote Expired"
-msgstr "Komercinio pasiūlymo galiojimas baigėsi"
+msgstr "Pasiūlymo galiojimas baigėsi"
 
 #: app/templates/email/quote_expired.html:71
 #, python-format
 msgid "Quote %(number)s has expired."
-msgstr "Komercinio pasiūlymo %(number)s galiojimas baigėsi."
+msgstr "Pasiūlymo %(number)s galiojimas baigėsi."
 
 #: app/templates/email/quote_expired.html:81
 msgid "You may want to follow up with the client or create a new quote."
@@ -31087,12 +31083,12 @@ msgstr "Gali susisiekti su klientu arba sukurti naują pasiūlymą."
 #: app/templates/email/quote_expiring.html:6
 #: app/templates/email/quote_expiring.html:74
 msgid "Quote Expiring Soon"
-msgstr "Komercinio pasiūlymo galiojimas netrukus baigsis"
+msgstr "Pasiūlymo galiojimas netrukus baigsis"
 
 #: app/templates/email/quote_expiring.html:78
 #, python-format
 msgid "Quote %(number)s will expire in %(days)s."
-msgstr "Komerciniam pasiūlymui %(number)s galioti liko %(days)s."
+msgstr "Pasiūlymui %(number)s galioti liko %(days)s."
 
 #: app/templates/email/quote_expiring.html:78
 #, python-format
@@ -31122,7 +31118,7 @@ msgstr "Pasiūlymas atmestas"
 
 #: app/templates/email/quote_rejected.html:14
 msgid "The client has rejected quote"
-msgstr "Klientas atmetė komercinį pasiūlymą"
+msgstr "Klientas atmetė pasiūlymą"
 
 #: app/templates/email/quote_rejected.html:23
 msgid "Rejected Date:"
@@ -31140,12 +31136,12 @@ msgstr "Gali susisiekti su klientu ir aptarti kitas galimybes ar pakeitimus."
 
 #: app/templates/email/quote_sent.html:6 app/templates/email/quote_sent.html:67
 msgid "Quote Sent"
-msgstr "Komercinis pasiūlymas išsiųstas"
+msgstr "Pasiūlymas išsiųstas"
 
 #: app/templates/email/quote_sent.html:71
 #, python-format
 msgid "Quote %(number)s has been sent to the client."
-msgstr "Komercinis pasiūlymas %(number)s išsiųstas klientui."
+msgstr "Pasiūlymas %(number)s išsiųstas klientui."
 
 #: app/templates/email/quote_sent.html:78
 msgid "Sent At:"
@@ -44842,7 +44838,7 @@ msgstr "Sukurti pirmąjį pasiūlymą"
 
 #: app/templates/quotes/_quotes_list.html:98
 msgid "No Quotes Match Your Filters"
-msgstr "Pagal filtrus komercinių pasiūlymų nerasta"
+msgstr "Pagal filtrus pasiūlymų nerasta"
 
 #: app/templates/quotes/_quotes_list.html:98
 msgid ""
@@ -44850,19 +44846,19 @@ msgid ""
 "create a new quote that matches your criteria."
 msgstr ""
 "Pakoreguok filtrus, kad matytum daugiau rezultatų. Gali išvalyti filtrus "
-"arba sukurti naują komercinį pasiūlymą, atitinkantį tavo kriterijus."
+"arba sukurti naują pasiūlymą, atitinkantį tavo kriterijus."
 
 #: app/templates/quotes/_quotes_list.html:100
 msgid "No Quotes Yet"
-msgstr "Komercinių pasiūlymų dar nėra"
+msgstr "Pasiūlymų dar nėra"
 
 #: app/templates/quotes/_quotes_list.html:100
 msgid ""
 "Quotes help you manage client proposals and track acceptance rates. "
 "Create your first quote to get started!"
 msgstr ""
-"Komerciniai pasiūlymai padeda tvarkyti pasiūlymus klientams ir sekti, "
-"kiek jų priimama. Pradėk nuo pirmojo pasiūlymo!"
+"Čia tvarkai klientams teikiamus pasiūlymus ir seki, kiek jų priimama. "
+"Pradėk nuo pirmojo pasiūlymo!"
 
 #: app/templates/quotes/accept.html:3 app/templates/quotes/accept.html:8
 #: app/templates/quotes/view.html:248
@@ -44897,7 +44893,7 @@ msgstr "Sukurti pasiūlymą"
 
 #: app/templates/quotes/create.html:16
 msgid "Create a new quote for a client"
-msgstr "Naujas komercinis pasiūlymas klientui"
+msgstr "Naujas pasiūlymas klientui"
 
 #: app/templates/quotes/create.html:37 app/templates/quotes/edit.html:33
 msgid "Quote title"
@@ -45089,7 +45085,7 @@ msgstr "Atnaujinti pasiūlymą"
 
 #: app/templates/quotes/list.html:12
 msgid "Manage client quotes"
-msgstr "Klientų komercinių pasiūlymų tvarkymas"
+msgstr "Klientų pasiūlymų tvarkymas"
 
 #: app/templates/quotes/list.html:14
 msgid "Hide Analytics"
@@ -45129,7 +45125,7 @@ msgstr "Ieškoti pasiūlymų..."
 
 #: app/templates/quotes/list.html:247 app/templates/quotes/list.html:249
 msgid "Failed to filter quotes. Please refresh the page."
-msgstr "Nepavyko filtruoti komercinių pasiūlymų. Atnaujink puslapį."
+msgstr "Nepavyko filtruoti pasiūlymų. Atnaujink puslapį."
 
 #: app/templates/quotes/list.html:366
 msgid "Are you sure you want to duplicate"
@@ -51448,7 +51444,7 @@ msgstr "Sąskaitos faktūros el. laiškas išsiųstas adresu %(recipient_email)s
 #: app/utils/email.py:1192
 #, python-format
 msgid "Quote %(quote_number)s has been sent to %(client)s"
-msgstr "Komercinis pasiūlymas %(quote_number)s išsiųstas (%(client)s)"
+msgstr "Pasiūlymas %(quote_number)s išsiųstas (%(client)s)"
 
 #: app/utils/email.py:1194
 msgid "client"
@@ -51487,7 +51483,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Komercinis pasiūlymas %(quote_number)s išsiųstas klientui.\n"
+"Pasiūlymas %(quote_number)s išsiųstas klientui.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51503,7 +51499,7 @@ msgstr ""
 #: app/utils/email.py:1241
 #, python-format
 msgid "Quote %(quote_number)s has been accepted"
-msgstr "Komercinis pasiūlymas %(quote_number)s priimtas"
+msgstr "Pasiūlymas %(quote_number)s priimtas"
 
 #: app/utils/email.py:1247
 #, python-format
@@ -51528,7 +51524,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Puiki žinia! Klientas priėmė komercinį pasiūlymą %(quote_number)s.\n"
+"Puiki žinia! Klientas priėmė pasiūlymą %(quote_number)s.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51549,7 +51545,7 @@ msgstr "Dar nesukurtas"
 #: app/utils/email.py:1289
 #, python-format
 msgid "Quote %(quote_number)s has been rejected"
-msgstr "Komercinis pasiūlymas %(quote_number)s atmestas"
+msgstr "Pasiūlymas %(quote_number)s atmestas"
 
 #: app/utils/email.py:1295
 #, python-format
@@ -51573,7 +51569,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Klientas atmetė komercinį pasiūlymą %(quote_number)s.\n"
+"Klientas atmetė pasiūlymą %(quote_number)s.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51589,7 +51585,7 @@ msgstr ""
 #: app/utils/email.py:1335
 #, python-format
 msgid "Quote %(quote_number)s has expired"
-msgstr "Komercinio pasiūlymo %(quote_number)s galiojimas baigėsi"
+msgstr "Pasiūlymo %(quote_number)s galiojimas baigėsi"
 
 #: app/utils/email.py:1341
 #, python-format
@@ -51615,7 +51611,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Komercinio pasiūlymo %(quote_number)s galiojimas baigėsi.\n"
+"Pasiūlymo %(quote_number)s galiojimas baigėsi.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51634,17 +51630,17 @@ msgstr ""
 #, python-format
 msgid "Quote %(quote_number)s expires in %(num)d day"
 msgid_plural "Quote %(quote_number)s expires in %(num)d days"
-msgstr[0] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d diena"
-msgstr[1] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d dienos"
-msgstr[2] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d dienų"
+msgstr[0] "Pasiūlymui %(quote_number)s galioti liko %(num)d diena"
+msgstr[1] "Pasiūlymui %(quote_number)s galioti liko %(num)d dienos"
+msgstr[2] "Pasiūlymui %(quote_number)s galioti liko %(num)d dienų"
 
 #: app/utils/email.py:1391
 #, python-format
 msgid "Quote %(quote_number)s will expire in %(num)d day."
 msgid_plural "Quote %(quote_number)s will expire in %(num)d days."
-msgstr[0] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d diena."
-msgstr[1] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d dienos."
-msgstr[2] "Komerciniam pasiūlymui %(quote_number)s galioti liko %(num)d dienų."
+msgstr[0] "Pasiūlymui %(quote_number)s galioti liko %(num)d diena."
+msgstr[1] "Pasiūlymui %(quote_number)s galioti liko %(num)d dienos."
+msgstr[2] "Pasiūlymui %(quote_number)s galioti liko %(num)d dienų."
 
 #: app/utils/email.py:1401
 #, python-format
@@ -51690,7 +51686,7 @@ msgstr ""
 #: app/utils/email.py:1452
 #, python-format
 msgid "Approval requested: Quote %(quote_number)s"
-msgstr "Laukia patvirtinimo: komercinis pasiūlymas %(quote_number)s"
+msgstr "Laukia patvirtinimo: pasiūlymas %(quote_number)s"
 
 #: app/utils/email.py:1454
 #, python-format
@@ -51723,7 +51719,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Komercinis pasiūlymas laukia tavo patvirtinimo.\n"
+"Pasiūlymas laukia tavo patvirtinimo.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51739,7 +51735,7 @@ msgstr ""
 #: app/utils/email.py:1502
 #, python-format
 msgid "Quote %(quote_number)s has been approved"
-msgstr "Komercinis pasiūlymas %(quote_number)s patvirtintas"
+msgstr "Pasiūlymas %(quote_number)s patvirtintas"
 
 #: app/utils/email.py:1508
 #, python-format
@@ -51763,8 +51759,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Puiki žinia! Tavo komercinis pasiūlymas patvirtintas ir paruoštas siųsti."
-"\n"
+"Puiki žinia! Tavo pasiūlymas patvirtintas ir paruoštas siųsti.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51780,7 +51775,7 @@ msgstr ""
 #: app/utils/email.py:1552
 #, python-format
 msgid "Quote %(quote_number)s approval rejected"
-msgstr "Komercinio pasiūlymo %(quote_number)s patvirtinimas atmestas"
+msgstr "Pasiūlymo %(quote_number)s patvirtinimas atmestas"
 
 #: app/utils/email.py:1559
 #, python-format
@@ -51805,7 +51800,7 @@ msgstr ""
 "\n"
 "Labas, %(name)s,\n"
 "\n"
-"Tavo prašymas patvirtinti komercinį pasiūlymą atmestas.\n"
+"Tavo prašymas patvirtinti pasiūlymą atmestas.\n"
 "\n"
 "Pasiūlymo informacija:\n"
 "- Pasiūlymo numeris: %(quote_number)s\n"
@@ -51826,7 +51821,7 @@ msgstr "Nepavyko sugeneruoti PDF"
 #: app/utils/email.py:1649
 #, python-format
 msgid "Quote %(quote_number)s from %(company_name)s"
-msgstr "%(company_name)s: komercinis pasiūlymas %(quote_number)s"
+msgstr "%(company_name)s: pasiūlymas %(quote_number)s"
 
 #: app/utils/email.py:1654
 #, python-format
@@ -51846,7 +51841,7 @@ msgstr ""
 "\n"
 "Sveiki,\n"
 "\n"
-"siunčiame komercinį pasiūlymą %(quote_number)s peržiūrai.\n"
+"siunčiame pasiūlymą %(quote_number)s peržiūrai.\n"
 "\n"
 "Pasiūlymo duomenys:\n"
 "- Numeris: %(quote_number)s\n"
@@ -51868,7 +51863,7 @@ msgid ""
 "%(company_name)s\n"
 msgstr ""
 "\n"
-"Peržiūrėkite komercinį pasiūlymą ir rašykite, jei kyla klausimų.\n"
+"Peržiūrėkite pasiūlymą ir rašykite, jei kyla klausimų.\n"
 "\n"
 "Ačiū, kad domitės.\n"
 "\n"
