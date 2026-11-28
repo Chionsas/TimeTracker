@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  TimeTracker\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 00:28+0200\n"
+"POT-Creation-Date: 2026-11-29 01:00+0200\n"
 "PO-Revision-Date: 2026-10-12 02:33+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: lt\n"
@@ -3128,8 +3128,8 @@ msgstr "Iš viso įtraukta į sąskaitas faktūras"
 #: app/templates/timer/time_entries_overview.html:105
 #: app/templates/timer/time_entries_overview.html:208
 #: app/templates/timer/view_timer.html:136
-#: app/templates/timer/view_timer.html:140 app/utils/i18n_helpers.py:107
-#: app/utils/i18n_helpers.py:119
+#: app/templates/timer/view_timer.html:140 app/utils/i18n_helpers.py:108
+#: app/utils/i18n_helpers.py:120
 msgid "Paid"
 msgstr "Apmokėta"
 
@@ -10640,11 +10640,11 @@ msgstr "Artėja terminas"
 msgid "Budget Threshold Reached"
 msgstr "Pasiekta biudžeto riba"
 
-#: app/routes/workflow_helpers.py:17
+#: app/routes/workflow_helpers.py:17 app/utils/i18n_helpers.py:152
 msgid "Invoice Created"
 msgstr "Sąskaita faktūra sukurta"
 
-#: app/routes/workflow_helpers.py:18
+#: app/routes/workflow_helpers.py:18 app/utils/i18n_helpers.py:153
 msgid "Invoice Paid"
 msgstr "Sąskaita faktūra apmokėta"
 
@@ -11026,19 +11026,19 @@ msgstr "Laiko įrašas atmestas"
 msgid "Reason: %(reason)s"
 msgstr "Priežastis: %(reason)s"
 
-#: app/services/client_notification_service.py:108
+#: app/services/client_notification_service.py:141
 #, python-format
 msgid "New Invoice: %(invoice_number)s"
 msgstr "Nauja sąskaita faktūra: %(invoice_number)s"
 
-#: app/services/client_notification_service.py:110
+#: app/services/client_notification_service.py:143
 #, python-format
 msgid "A new invoice has been created for %(amount)s %(currency)s."
 msgstr "Išrašyta nauja sąskaita faktūra: %(amount)s %(currency)s."
 
-#: app/services/client_notification_service.py:115
-#: app/services/client_notification_service.py:140
-#: app/services/client_notification_service.py:166
+#: app/services/client_notification_service.py:148
+#: app/services/client_notification_service.py:173
+#: app/services/client_notification_service.py:199
 #: app/templates/email/invoice_reminder.html:39
 #: app/templates/email/overdue_invoice.html:109
 #: app/templates/invoice_approvals/view.html:13
@@ -11046,12 +11046,12 @@ msgstr "Išrašyta nauja sąskaita faktūra: %(amount)s %(currency)s."
 msgid "View Invoice"
 msgstr "Peržiūrėti sąskaitą faktūrą"
 
-#: app/services/client_notification_service.py:132
+#: app/services/client_notification_service.py:165
 #, python-format
 msgid "Invoice Paid: %(invoice_number)s"
 msgstr "Sąskaita faktūra apmokėta: %(invoice_number)s"
 
-#: app/services/client_notification_service.py:134
+#: app/services/client_notification_service.py:167
 #, python-format
 msgid ""
 "Payment of %(amount)s %(currency)s has been received for invoice "
@@ -11060,12 +11060,12 @@ msgstr ""
 "Gautas %(amount)s %(currency)s mokėjimas už sąskaitą faktūrą "
 "%(invoice_number)s."
 
-#: app/services/client_notification_service.py:157
+#: app/services/client_notification_service.py:190
 #, python-format
 msgid "Overdue Invoice: %(invoice_number)s"
 msgstr "Pradelsta sąskaita faktūra: %(invoice_number)s"
 
-#: app/services/client_notification_service.py:159
+#: app/services/client_notification_service.py:192
 #, python-format
 msgid ""
 "Invoice %(invoice_number)s is %(days)s days overdue. Amount: %(amount)s "
@@ -11074,35 +11074,35 @@ msgstr ""
 "Sąskaitos faktūros %(invoice_number)s apmokėjimas vėluoja (dienų: "
 "%(days)s). Suma: %(amount)s %(currency)s."
 
-#: app/services/client_notification_service.py:183
+#: app/services/client_notification_service.py:216
 #: app/services/time_approval_service.py:244
 msgid "Time Entry Approval Requested"
 msgstr "Prašoma patvirtinti laiko įrašą"
 
-#: app/services/client_notification_service.py:185
+#: app/services/client_notification_service.py:218
 #, python-format
 msgid "A time entry for %(project)s requires your approval."
 msgstr "Reikia patvirtinti laiko įrašą (%(project)s)."
 
-#: app/services/client_notification_service.py:186
+#: app/services/client_notification_service.py:219
 msgid "project"
 msgstr "projektas nenurodytas"
 
-#: app/services/client_notification_service.py:189
+#: app/services/client_notification_service.py:222
 msgid "Review Approval"
 msgstr "Peržiūrėti prašymą"
 
-#: app/services/client_notification_service.py:206
+#: app/services/client_notification_service.py:239
 #, python-format
 msgid "New Quote: %(quote_number)s"
 msgstr "Naujas pasiūlymas: %(quote_number)s"
 
-#: app/services/client_notification_service.py:208
+#: app/services/client_notification_service.py:241
 #, python-format
 msgid "A new quote has been created for %(amount)s %(currency)s."
 msgstr "Parengtas naujas pasiūlymas: %(amount)s %(currency)s."
 
-#: app/services/client_notification_service.py:213
+#: app/services/client_notification_service.py:246
 #: app/templates/email/quote_approval_rejected.html:99
 #: app/templates/email/quote_approved.html:85
 #: app/templates/email/quote_expired.html:84
@@ -11111,32 +11111,32 @@ msgstr "Parengtas naujas pasiūlymas: %(amount)s %(currency)s."
 msgid "View Quote"
 msgstr "Peržiūrėti pasiūlymą"
 
-#: app/services/client_notification_service.py:230
+#: app/services/client_notification_service.py:263
 #, python-format
 msgid "Milestone Reached: %(milestone)s"
 msgstr "Pasiektas etapas: %(milestone)s"
 
-#: app/services/client_notification_service.py:232
+#: app/services/client_notification_service.py:265
 #, python-format
 msgid "Project %(project)s has reached the milestone: %(milestone)s."
 msgstr "Projekte %(project)s pasiektas etapas: %(milestone)s."
 
-#: app/services/client_notification_service.py:237
+#: app/services/client_notification_service.py:270
 #: app/templates/main/help.html:58
 msgid "View Projects"
 msgstr "Peržiūrėti projektus"
 
-#: app/services/client_notification_service.py:254
+#: app/services/client_notification_service.py:287
 #, python-format
 msgid "Budget Alert: %(project)s"
 msgstr "Biudžeto įspėjimas: %(project)s"
 
-#: app/services/client_notification_service.py:256
+#: app/services/client_notification_service.py:289
 #, python-format
 msgid "Project %(project)s has reached %(percentage).0f%% of its budget."
 msgstr "Projekte %(project)s išnaudota %(percentage).0f %% biudžeto."
 
-#: app/services/client_notification_service.py:261
+#: app/services/client_notification_service.py:294
 #: app/templates/budget/project_detail.html:17
 #: app/templates/projects/_projects_list.html:150
 #: app/templates/projects/list.html:251 app/templates/quotes/view.html:182
@@ -13707,6 +13707,7 @@ msgstr "Liko simbolių: %(count)s"
 #: app/static/keyboard-shortcuts-advanced.js:45
 #: app/templates/admin/settings.html:32 app/templates/admin/settings.html:56
 #: app/templates/components/keyboard_shortcuts_help.html:29
+#: app/utils/i18n_helpers.py:162
 msgid "General"
 msgstr "Bendra"
 
@@ -15018,7 +15019,7 @@ msgstr "Dabar gausi pranešimus apie svarbius įvykius"
 msgid "%(task)s is due in %(hours)s hours"
 msgstr "Užduoties „%(task)s“ terminas – po %(hours)s val."
 
-#: app/static/smart-notifications.js:427
+#: app/static/smart-notifications.js:427 app/utils/i18n_helpers.py:156
 msgid "Budget Alert"
 msgstr "Biudžeto įspėjimas"
 
@@ -15130,8 +15131,8 @@ msgstr "Uždaryti pranešimą"
 #: app/templates/budget/project_detail.html:67
 #: app/templates/main/dashboard.html:2116 app/templates/projects/view.html:332
 #: app/templates/timer/edit_timer.html:1104
-#: app/templates/timer/manual_entry.html:1246 app/utils/i18n_helpers.py:316
-#: app/utils/i18n_helpers.py:322
+#: app/templates/timer/manual_entry.html:1246 app/utils/i18n_helpers.py:336
+#: app/utils/i18n_helpers.py:342
 msgid "Warning"
 msgstr "Įspėjimas"
 
@@ -15934,9 +15935,9 @@ msgstr "Prieigos raktas"
 #: app/templates/weekly_goals/edit.html:88
 #: app/templates/weekly_goals/index.html:176
 #: app/templates/weekly_goals/view.html:69 app/utils/i18n_helpers.py:92
-#: app/utils/i18n_helpers.py:98 app/utils/i18n_helpers.py:285
-#: app/utils/i18n_helpers.py:296 app/utils/i18n_helpers.py:328
-#: app/utils/i18n_helpers.py:334
+#: app/utils/i18n_helpers.py:98 app/utils/i18n_helpers.py:305
+#: app/utils/i18n_helpers.py:316 app/utils/i18n_helpers.py:348
+#: app/utils/i18n_helpers.py:354
 msgid "Active"
 msgstr "Aktyvus"
 
@@ -15989,8 +15990,8 @@ msgstr "Nebegalioja"
 #: app/templates/recurring_tasks/view.html:62
 #: app/templates/reports/index.html:411 app/templates/reports/scheduled.html:76
 #: app/templates/timer/calendar.html:1047 app/utils/i18n_helpers.py:92
-#: app/utils/i18n_helpers.py:98 app/utils/i18n_helpers.py:328
-#: app/utils/i18n_helpers.py:334
+#: app/utils/i18n_helpers.py:98 app/utils/i18n_helpers.py:348
+#: app/utils/i18n_helpers.py:354
 msgid "Inactive"
 msgstr "Neaktyvus"
 
@@ -16922,9 +16923,9 @@ msgstr "Komentaras"
 #: app/templates/payments/view.html:42 app/templates/per_diem/list.html:67
 #: app/templates/per_diem/list.html:176 app/templates/per_diem/list.html:255
 #: app/templates/per_diem/view.html:69
-#: app/templates/workday/admin_violations.html:9 app/utils/i18n_helpers.py:183
-#: app/utils/i18n_helpers.py:194 app/utils/i18n_helpers.py:261
-#: app/utils/i18n_helpers.py:273
+#: app/templates/workday/admin_violations.html:9 app/utils/i18n_helpers.py:203
+#: app/utils/i18n_helpers.py:214 app/utils/i18n_helpers.py:281
+#: app/utils/i18n_helpers.py:293
 msgid "Pending"
 msgstr "Laukiama"
 
@@ -17912,9 +17913,9 @@ msgstr "Įkeltas"
 #: app/templates/weekly_goals/index.html:51
 #: app/templates/weekly_goals/index.html:180
 #: app/templates/weekly_goals/view.html:71 app/templates/workflows/list.html:67
-#: app/templates/workflows/view.html:66 app/utils/i18n_helpers.py:264
-#: app/utils/i18n_helpers.py:276 app/utils/i18n_helpers.py:287
-#: app/utils/i18n_helpers.py:298
+#: app/templates/workflows/view.html:66 app/utils/i18n_helpers.py:284
+#: app/utils/i18n_helpers.py:296 app/utils/i18n_helpers.py:307
+#: app/utils/i18n_helpers.py:318
 msgid "Failed"
 msgstr "Nepavyko"
 
@@ -20771,8 +20772,8 @@ msgstr "Pirmiausia pasirink sąskaitą faktūrą"
 #: app/templates/invoices/_invoices_list_dialogs.html:54
 #: app/templates/invoices/list.html:66 app/templates/invoices/view.html:807
 #: app/templates/quotes/_quotes_list.html:65 app/templates/quotes/list.html:82
-#: app/templates/quotes/view.html:73 app/utils/i18n_helpers.py:106
-#: app/utils/i18n_helpers.py:118
+#: app/templates/quotes/view.html:73 app/utils/i18n_helpers.py:107
+#: app/utils/i18n_helpers.py:119
 msgid "Sent"
 msgstr "Išsiųsta"
 
@@ -25038,9 +25039,9 @@ msgstr "Neapmokestinamas"
 #: app/templates/tasks/my_tasks.html:91 app/templates/weekly_goals/edit.html:89
 #: app/templates/weekly_goals/index.html:39
 #: app/templates/weekly_goals/index.html:172
-#: app/templates/weekly_goals/view.html:67 app/utils/i18n_helpers.py:263
-#: app/utils/i18n_helpers.py:275 app/utils/i18n_helpers.py:286
-#: app/utils/i18n_helpers.py:297
+#: app/templates/weekly_goals/view.html:67 app/utils/i18n_helpers.py:283
+#: app/utils/i18n_helpers.py:295 app/utils/i18n_helpers.py:306
+#: app/utils/i18n_helpers.py:317
 msgid "Completed"
 msgstr "Atlikta"
 
@@ -25059,9 +25060,9 @@ msgstr "Atlikta"
 #: app/templates/tasks/list.html:199 app/templates/tasks/my_tasks.html:135
 #: app/templates/weekly_goals/edit.html:91
 #: app/templates/weekly_goals/view.html:73 app/utils/i18n_helpers.py:61
-#: app/utils/i18n_helpers.py:73 app/utils/i18n_helpers.py:109
-#: app/utils/i18n_helpers.py:121 app/utils/i18n_helpers.py:288
-#: app/utils/i18n_helpers.py:299
+#: app/utils/i18n_helpers.py:73 app/utils/i18n_helpers.py:110
+#: app/utils/i18n_helpers.py:122 app/utils/i18n_helpers.py:308
+#: app/utils/i18n_helpers.py:319
 msgid "Cancelled"
 msgstr "Atšaukta"
 
@@ -26417,14 +26418,14 @@ msgstr "viršyta"
 
 #: app/templates/budget/dashboard.html:153
 #: app/templates/budget/project_detail.html:48
-#: app/templates/budget/project_detail.html:65 app/utils/i18n_helpers.py:309
+#: app/templates/budget/project_detail.html:65 app/utils/i18n_helpers.py:329
 msgid "Over Budget"
 msgstr "Viršytas biudžetas"
 
 #: app/templates/budget/dashboard.html:157
 #: app/templates/budget/project_detail.html:66
 #: app/templates/projects/health.html:19 app/templates/projects/view.html:328
-#: app/utils/i18n_helpers.py:316 app/utils/i18n_helpers.py:322
+#: app/utils/i18n_helpers.py:336 app/utils/i18n_helpers.py:342
 msgid "Critical"
 msgstr "Kritinė"
 
@@ -27258,8 +27259,8 @@ msgstr "Atgal į patvirtinimus"
 #: app/templates/mileage/list.html:87 app/templates/mileage/list.html:218
 #: app/templates/mileage/view.html:196 app/templates/per_diem/list.html:68
 #: app/templates/per_diem/list.html:177 app/templates/per_diem/list.html:257
-#: app/templates/per_diem/view.html:73 app/utils/i18n_helpers.py:184
-#: app/utils/i18n_helpers.py:195
+#: app/templates/per_diem/view.html:73 app/utils/i18n_helpers.py:204
+#: app/utils/i18n_helpers.py:215
 msgid "Approved"
 msgstr "Patvirtinta"
 
@@ -27273,8 +27274,8 @@ msgstr "Patvirtinta"
 #: app/templates/per_diem/list.html:178 app/templates/per_diem/list.html:259
 #: app/templates/per_diem/view.html:77
 #: app/templates/quotes/_quotes_list.html:69 app/templates/quotes/list.html:84
-#: app/templates/quotes/view.html:77 app/utils/i18n_helpers.py:185
-#: app/utils/i18n_helpers.py:196
+#: app/templates/quotes/view.html:77 app/utils/i18n_helpers.py:205
+#: app/utils/i18n_helpers.py:216
 msgid "Rejected"
 msgstr "Atmesta"
 
@@ -27589,8 +27590,8 @@ msgstr "%(client_name)s sąskaitos faktūros"
 #: app/templates/invoices/list.html:81 app/templates/payments/view.html:200
 #: app/templates/timer/time_entries_overview.html:106
 #: app/templates/timer/time_entries_overview.html:209
-#: app/templates/timer/view_timer.html:144 app/utils/i18n_helpers.py:129
-#: app/utils/i18n_helpers.py:140
+#: app/templates/timer/view_timer.html:144 app/utils/i18n_helpers.py:130
+#: app/utils/i18n_helpers.py:141
 msgid "Unpaid"
 msgstr "Neapmokėta"
 
@@ -27601,7 +27602,7 @@ msgstr "Neapmokėta"
 #: app/templates/invoices/list.html:28 app/templates/invoices/list.html:72
 #: app/templates/main/dashboard.html:701 app/templates/tasks/_kanban.html:105
 #: app/templates/tasks/list.html:51 app/templates/tasks/overdue.html:35
-#: app/utils/i18n_helpers.py:108 app/utils/i18n_helpers.py:120
+#: app/utils/i18n_helpers.py:109 app/utils/i18n_helpers.py:121
 msgid "Overdue"
 msgstr "Pradelsta"
 
@@ -30800,7 +30801,7 @@ msgstr "Dėkojame,"
 msgid "The TimeTracker Team"
 msgstr "TimeTracker komanda"
 
-#: app/templates/email/overdue_invoice.html:65
+#: app/templates/email/overdue_invoice.html:65 app/utils/i18n_helpers.py:154
 msgid "Invoice Overdue"
 msgstr "Pradelsta sąskaita faktūra"
 
@@ -31813,8 +31814,8 @@ msgstr "Pagal būseną"
 #: app/templates/mileage/list.html:89 app/templates/mileage/list.html:222
 #: app/templates/mileage/view.html:204 app/templates/per_diem/list.html:70
 #: app/templates/per_diem/list.html:179 app/templates/per_diem/list.html:261
-#: app/templates/per_diem/view.html:81 app/utils/i18n_helpers.py:186
-#: app/utils/i18n_helpers.py:197
+#: app/templates/per_diem/view.html:81 app/utils/i18n_helpers.py:206
+#: app/utils/i18n_helpers.py:217
 msgid "Reimbursed"
 msgstr "Kompensuota"
 
@@ -33199,8 +33200,8 @@ msgid "Last error"
 msgstr "Paskutinė klaida"
 
 #: app/templates/integrations/health.html:62
-#: app/templates/invoices/_invoices_list.html:93 app/utils/i18n_helpers.py:265
-#: app/utils/i18n_helpers.py:277
+#: app/templates/invoices/_invoices_list.html:93 app/utils/i18n_helpers.py:285
+#: app/utils/i18n_helpers.py:297
 msgid "Partial"
 msgstr "Iš dalies"
 
@@ -34994,7 +34995,7 @@ msgstr "Pirkimo užsakymų tiekėjams tvarkymas"
 #: app/templates/invoices/list.html:60
 #: app/templates/quotes/_quotes_list.html:63 app/templates/quotes/list.html:81
 #: app/templates/quotes/view.html:71 app/utils/i18n_helpers.py:105
-#: app/utils/i18n_helpers.py:117
+#: app/utils/i18n_helpers.py:118
 msgid "Draft"
 msgstr "Juodraštis"
 
@@ -36257,6 +36258,7 @@ msgstr "Laikotarpis"
 
 #: app/templates/invoices/_draft_header.html:36
 #: app/templates/invoices/_invoices_list_dialogs.html:53
+#: app/utils/i18n_helpers.py:106
 msgid "Issued"
 msgstr "Išrašyta"
 
@@ -36708,19 +36710,19 @@ msgstr "Mokėjimas"
 
 #: app/templates/invoices/_invoices_list.html:92
 #: app/templates/invoices/list.html:82 app/templates/payments/view.html:196
-#: app/utils/i18n_helpers.py:130 app/utils/i18n_helpers.py:141
+#: app/utils/i18n_helpers.py:131 app/utils/i18n_helpers.py:142
 msgid "Partially Paid"
 msgstr "Iš dalies apmokėta"
 
 #: app/templates/invoices/_invoices_list.html:96
 #: app/templates/invoices/list.html:83 app/templates/payments/view.html:192
-#: app/utils/i18n_helpers.py:131 app/utils/i18n_helpers.py:142
+#: app/utils/i18n_helpers.py:132 app/utils/i18n_helpers.py:143
 msgid "Fully Paid"
 msgstr "Visiškai apmokėta"
 
 #: app/templates/invoices/_invoices_list.html:101
-#: app/templates/invoices/list.html:84 app/utils/i18n_helpers.py:132
-#: app/utils/i18n_helpers.py:143
+#: app/templates/invoices/list.html:84 app/utils/i18n_helpers.py:133
+#: app/utils/i18n_helpers.py:144
 msgid "Overpaid"
 msgstr "Permokėta"
 
@@ -37349,8 +37351,8 @@ msgstr "Licencija"
 #: app/templates/quotes/_edit_quote_form_scripts.html:190
 #: app/templates/quotes/_edit_quote_form_scripts.html:224
 #: app/templates/quotes/edit.html:166 app/templates/quotes/edit.html:223
-#: app/utils/i18n_helpers.py:159 app/utils/i18n_helpers.py:175
-#: app/utils/i18n_helpers.py:214 app/utils/i18n_helpers.py:231
+#: app/utils/i18n_helpers.py:179 app/utils/i18n_helpers.py:195
+#: app/utils/i18n_helpers.py:234 app/utils/i18n_helpers.py:251
 msgid "Other"
 msgstr "Kita"
 
@@ -42970,27 +42972,27 @@ msgid "Select method"
 msgstr "Pasirink būdą"
 
 #: app/templates/payments/create.html:97 app/templates/payments/edit.html:63
-#: app/utils/i18n_helpers.py:153 app/utils/i18n_helpers.py:169
+#: app/utils/i18n_helpers.py:173 app/utils/i18n_helpers.py:189
 msgid "Bank Transfer"
 msgstr "Banko pavedimas"
 
 #: app/templates/payments/create.html:98 app/templates/payments/edit.html:64
-#: app/utils/i18n_helpers.py:151 app/utils/i18n_helpers.py:167
+#: app/utils/i18n_helpers.py:171 app/utils/i18n_helpers.py:187
 msgid "Cash"
 msgstr "Grynieji pinigai"
 
 #: app/templates/payments/create.html:99 app/templates/payments/edit.html:65
-#: app/utils/i18n_helpers.py:152 app/utils/i18n_helpers.py:168
+#: app/utils/i18n_helpers.py:172 app/utils/i18n_helpers.py:188
 msgid "Check"
 msgstr "Čekis"
 
 #: app/templates/payments/create.html:100 app/templates/payments/edit.html:66
-#: app/utils/i18n_helpers.py:154 app/utils/i18n_helpers.py:170
+#: app/utils/i18n_helpers.py:174 app/utils/i18n_helpers.py:190
 msgid "Credit Card"
 msgstr "Kredito kortelė"
 
 #: app/templates/payments/create.html:101 app/templates/payments/edit.html:67
-#: app/utils/i18n_helpers.py:155 app/utils/i18n_helpers.py:171
+#: app/utils/i18n_helpers.py:175 app/utils/i18n_helpers.py:191
 msgid "Debit Card"
 msgstr "Debeto kortelė"
 
@@ -44792,32 +44794,32 @@ msgid "From stock"
 msgstr "Iš atsargų"
 
 #: app/templates/quotes/_edit_quote_form_scripts.html:185
-#: app/templates/quotes/edit.html:161 app/utils/i18n_helpers.py:205
-#: app/utils/i18n_helpers.py:222
+#: app/templates/quotes/edit.html:161 app/utils/i18n_helpers.py:225
+#: app/utils/i18n_helpers.py:242
 msgid "Travel"
 msgstr "Kelionės"
 
 #: app/templates/quotes/_edit_quote_form_scripts.html:186
-#: app/templates/quotes/edit.html:162 app/utils/i18n_helpers.py:206
-#: app/utils/i18n_helpers.py:223
+#: app/templates/quotes/edit.html:162 app/utils/i18n_helpers.py:226
+#: app/utils/i18n_helpers.py:243
 msgid "Meals"
 msgstr "Maitinimas"
 
 #: app/templates/quotes/_edit_quote_form_scripts.html:187
-#: app/templates/quotes/edit.html:163 app/utils/i18n_helpers.py:208
-#: app/utils/i18n_helpers.py:225
+#: app/templates/quotes/edit.html:163 app/utils/i18n_helpers.py:228
+#: app/utils/i18n_helpers.py:245
 msgid "Supplies"
 msgstr "Reikmenys"
 
 #: app/templates/quotes/_edit_quote_form_scripts.html:188
-#: app/templates/quotes/edit.html:164 app/utils/i18n_helpers.py:211
-#: app/utils/i18n_helpers.py:228
+#: app/templates/quotes/edit.html:164 app/utils/i18n_helpers.py:231
+#: app/utils/i18n_helpers.py:248
 msgid "Services"
 msgstr "Paslaugos"
 
 #: app/templates/quotes/_edit_quote_form_scripts.html:189
-#: app/templates/quotes/edit.html:165 app/utils/i18n_helpers.py:210
-#: app/utils/i18n_helpers.py:227
+#: app/templates/quotes/edit.html:165 app/utils/i18n_helpers.py:230
+#: app/utils/i18n_helpers.py:247
 msgid "Equipment"
 msgstr "Įranga"
 
@@ -51907,47 +51909,71 @@ msgstr ""
 "Įvyko duomenų bazės klaida. Jei problema kartojasi, susisiek su palaikymo"
 " komanda."
 
-#: app/utils/i18n_helpers.py:156 app/utils/i18n_helpers.py:172
+#: app/utils/i18n_helpers.py:155
+msgid "Project Milestone"
+msgstr "Projekto etapas"
+
+#: app/utils/i18n_helpers.py:157
+msgid "Time Entry Approval"
+msgstr "Laiko įrašo patvirtinimas"
+
+#: app/utils/i18n_helpers.py:158
+msgid "Project Status Change"
+msgstr "Projekto būsenos pakeitimas"
+
+#: app/utils/i18n_helpers.py:159
+msgid "Quote Available"
+msgstr "Naujas pasiūlymas"
+
+#: app/utils/i18n_helpers.py:160
+msgid "Comment Added"
+msgstr "Naujas komentaras"
+
+#: app/utils/i18n_helpers.py:161
+msgid "File Uploaded"
+msgstr "Įkeltas failas"
+
+#: app/utils/i18n_helpers.py:176 app/utils/i18n_helpers.py:192
 msgid "PayPal"
 msgstr "PayPal"
 
-#: app/utils/i18n_helpers.py:157 app/utils/i18n_helpers.py:173
+#: app/utils/i18n_helpers.py:177 app/utils/i18n_helpers.py:193
 msgid "Stripe"
 msgstr "Stripe"
 
-#: app/utils/i18n_helpers.py:158 app/utils/i18n_helpers.py:174
+#: app/utils/i18n_helpers.py:178 app/utils/i18n_helpers.py:194
 msgid "Company Card"
 msgstr "Įmonės kortelė"
 
-#: app/utils/i18n_helpers.py:207 app/utils/i18n_helpers.py:224
+#: app/utils/i18n_helpers.py:227 app/utils/i18n_helpers.py:244
 msgid "Accommodation"
 msgstr "Apgyvendinimas"
 
-#: app/utils/i18n_helpers.py:209 app/utils/i18n_helpers.py:226
+#: app/utils/i18n_helpers.py:229 app/utils/i18n_helpers.py:246
 msgid "Software"
 msgstr "Programinė įranga"
 
-#: app/utils/i18n_helpers.py:212 app/utils/i18n_helpers.py:229
+#: app/utils/i18n_helpers.py:232 app/utils/i18n_helpers.py:249
 msgid "Marketing"
 msgstr "Rinkodara"
 
-#: app/utils/i18n_helpers.py:213 app/utils/i18n_helpers.py:230
+#: app/utils/i18n_helpers.py:233 app/utils/i18n_helpers.py:250
 msgid "Training"
 msgstr "Mokymai"
 
-#: app/utils/i18n_helpers.py:262 app/utils/i18n_helpers.py:274
+#: app/utils/i18n_helpers.py:282 app/utils/i18n_helpers.py:294
 msgid "Processing"
 msgstr "Apdorojama"
 
-#: app/utils/i18n_helpers.py:307
+#: app/utils/i18n_helpers.py:327
 msgid "80% Budget Warning"
 msgstr "Įspėjimas: išnaudota 80 % biudžeto"
 
-#: app/utils/i18n_helpers.py:308
+#: app/utils/i18n_helpers.py:328
 msgid "Budget Limit Reached"
 msgstr "Pasiektas biudžeto limitas"
 
-#: app/utils/i18n_helpers.py:316 app/utils/i18n_helpers.py:322
+#: app/utils/i18n_helpers.py:336 app/utils/i18n_helpers.py:342
 msgid "Info"
 msgstr "Informacija"
 

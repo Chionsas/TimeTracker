@@ -439,7 +439,7 @@
                             <div class="text-text-muted-light dark:text-text-muted-dark text-xs">{{ _('Status') }}</div>
                             <div>
                                 <span class="px-2 py-0.5 text-xs rounded {% if invoice.status == 'paid' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300{% elif invoice.status == 'sent' %}bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300{% elif invoice.status == 'overdue' %}bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300{% else %}bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300{% endif %}">
-                                    {{ invoice.status|capitalize }}
+                                    {{ invoice.status|invoice_status }}
                                 </span>
                             </div>
                         </div>
@@ -447,7 +447,7 @@
                             <div class="text-text-muted-light dark:text-text-muted-dark text-xs">{{ _('Payment') }}</div>
                             <div>
                                 <span class="px-2 py-0.5 text-xs rounded {% if invoice.payment_status == 'fully_paid' %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300{% elif invoice.payment_status == 'partially_paid' %}bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300{% else %}bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300{% endif %}">
-                                    {{ invoice.payment_status.replace('_',' ')|capitalize }}
+                                    {{ invoice.payment_status|payment_status }}
                                 </span>
                             </div>
                         </div>

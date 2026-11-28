@@ -126,7 +126,7 @@
                                 {% elif invoice.is_overdue %}fa-exclamation-triangle
                                 {% elif invoice.payment_status == 'partially_paid' %}fa-clock
                                 {% else %}fa-file-invoice{% endif %} mr-1.5"></i>
-                            {{ invoice.payment_status|replace('_', ' ')|title }}
+                            {{ invoice.payment_status|payment_status }}
                         </span>
                     </td>
                     <td class="py-4 px-6">

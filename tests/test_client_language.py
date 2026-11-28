@@ -106,3 +106,22 @@ def test_client_notification_text_is_built_in_client_language(app, test_client, 
     with app.test_request_context(headers={"Accept-Language": "fr"}):
         ClientNotificationService().notify_project_milestone(project.id, test_client.id, "M1")
     assert seen["locale"] == "de"
+
+
+@pytest.mark.routes
+def test_portal_shows_notifications_in_visitor_language(app, client, test_client, project):
+    from app.models.client_notification import ClientNotification
+    from app.services.client_notification_service import ClientNotificationService
+
+    client_id = _portal_client(test_client, "en")
+    ClientNotificationService().notify_project_milestone(project.id, client_id, "M1")
+    stored = ClientNotification.query.filter_by(client_id=client_id).one()
+    assert stored.title == "Milestone Reached: M1"  # email and live push use the client's language
+
+    with client.session_transaction() as sess:
+        sess["client_portal_id"] = client_id
+    client.post("/client-portal/language", data={"language": "lt", "next": "/client-portal/notifications"})
+    html = client.get("/client-portal/notifications").get_data(as_text=True)
+    assert "Pasiektas etapas: M1" in html
+    assert "Projekto etapas" in html  # type badge
+    assert "Milestone Reached" not in html

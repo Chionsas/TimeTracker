@@ -6,7 +6,7 @@ Handles notifications for client portal users
 import logging
 import re
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from flask_babel import gettext as _
 
@@ -14,9 +14,24 @@ from app import db
 from app.models import Client, Contact
 from app.models.client_notification import ClientNotification, ClientNotificationPreferences, NotificationType
 from app.utils.email import send_template_email
-from app.utils.i18n_helpers import in_client_locale
+from app.utils.i18n_helpers import N_, in_client_locale
 
 logger = logging.getLogger(__name__)
+
+# Notification text: a plain string, or an untranslated message from _text().
+Text = Union[str, Tuple[str, Dict[str, Any]]]
+
+
+def _text(message: str, **params) -> Tuple[str, Dict[str, Any]]:
+    """Notification text that the portal shows in the visitor's language.
+
+    The stored title/message is rendered once, in the client's language, for the email
+    and the live push; the portal reads the untranslated message back from
+    ``extra_data["i18n"]`` (see ``ClientNotification.localized``), because a visitor
+    can switch the portal language and older notifications would otherwise stay in
+    the language they were created in.
+    """
+    return message, params
 
 
 class ClientNotificationService:
@@ -26,14 +41,32 @@ class ClientNotificationService:
         self,
         client_id: int,
         notification_type: str,
-        title: str,
-        message: str,
+        title: Text,
+        message: Text,
         link_url: Optional[str] = None,
-        link_text: Optional[str] = None,
+        link_text: Optional[Text] = None,
         metadata: Optional[Dict[str, Any]] = None,
         send_email: bool = True,
     ) -> ClientNotification:
         """Create a notification for a client"""
+        extra_data = dict(metadata or {})
+        i18n = {}
+
+        def render(field, text):
+            if not isinstance(text, tuple):
+                return text
+            message, params = text
+            # JSON keeps str/int/float; amounts are Decimal, and "%s" shows both the same.
+            params = {k: v if v is None or isinstance(v, (str, int, float)) else str(v) for k, v in params.items()}
+            i18n[field] = [message, params]
+            return _(message, **params)
+
+        title = render("title", title)
+        message = render("message", message)
+        link_text = render("link_text", link_text)
+        if i18n:
+            extra_data["i18n"] = i18n
+
         notification = ClientNotification(
             client_id=client_id,
             type=notification_type,
@@ -41,7 +74,7 @@ class ClientNotificationService:
             message=message,
             link_url=link_url,
             link_text=link_text,
-            extra_data=metadata or {},
+            extra_data=extra_data,
         )
         db.session.add(notification)
         db.session.commit()
@@ -105,14 +138,14 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_CREATED.value,
-            title=_("New Invoice: %(invoice_number)s", invoice_number=invoice.invoice_number),
-            message=_(
-                "A new invoice has been created for %(amount)s %(currency)s.",
+            title=_text(N_("New Invoice: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            message=_text(
+                N_("A new invoice has been created for %(amount)s %(currency)s."),
                 amount=invoice.total_amount,
                 currency=invoice.currency_code,
             ),
             link_url=f"/client-portal/invoices/{invoice_id}",
-            link_text=_("View Invoice"),
+            link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id},
         )
         return notification
@@ -129,15 +162,15 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_PAID.value,
-            title=_("Invoice Paid: %(invoice_number)s", invoice_number=invoice.invoice_number),
-            message=_(
-                "Payment of %(amount)s %(currency)s has been received for invoice %(invoice_number)s.",
+            title=_text(N_("Invoice Paid: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            message=_text(
+                N_("Payment of %(amount)s %(currency)s has been received for invoice %(invoice_number)s."),
                 amount=amount,
                 currency=invoice.currency_code,
                 invoice_number=invoice.invoice_number,
             ),
             link_url=f"/client-portal/invoices/{invoice_id}",
-            link_text=_("View Invoice"),
+            link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id, "amount": amount},
         )
         return notification
@@ -154,16 +187,16 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_OVERDUE.value,
-            title=_("Overdue Invoice: %(invoice_number)s", invoice_number=invoice.invoice_number),
-            message=_(
-                "Invoice %(invoice_number)s is %(days)s days overdue. Amount: %(amount)s %(currency)s.",
+            title=_text(N_("Overdue Invoice: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            message=_text(
+                N_("Invoice %(invoice_number)s is %(days)s days overdue. Amount: %(amount)s %(currency)s."),
                 invoice_number=invoice.invoice_number,
                 days=days_overdue,
                 amount=invoice.outstanding_amount,
                 currency=invoice.currency_code,
             ),
             link_url=f"/client-portal/invoices/{invoice_id}",
-            link_text=_("View Invoice"),
+            link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id, "days_overdue": days_overdue},
         )
         return notification
@@ -180,13 +213,13 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.TIME_ENTRY_APPROVAL.value,
-            title=_("Time Entry Approval Requested"),
-            message=_(
-                "A time entry for %(project)s requires your approval.",
+            title=_text(N_("Time Entry Approval Requested")),
+            message=_text(
+                N_("A time entry for %(project)s requires your approval."),
                 project=approval.time_entry.project.name if approval.time_entry.project else _("project"),
             ),
             link_url=f"/client-portal/approvals/{approval_id}",
-            link_text=_("Review Approval"),
+            link_text=_text(N_("Review Approval")),
             metadata={"approval_id": approval_id, "time_entry_id": approval.time_entry_id},
         )
         return notification
@@ -203,14 +236,14 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.QUOTE_AVAILABLE.value,
-            title=_("New Quote: %(quote_number)s", quote_number=quote.quote_number),
-            message=_(
-                "A new quote has been created for %(amount)s %(currency)s.",
+            title=_text(N_("New Quote: %(quote_number)s"), quote_number=quote.quote_number),
+            message=_text(
+                N_("A new quote has been created for %(amount)s %(currency)s."),
                 amount=quote.total_amount,
                 currency=quote.currency_code,
             ),
             link_url=f"/client-portal/quotes/{quote_id}",
-            link_text=_("View Quote"),
+            link_text=_text(N_("View Quote")),
             metadata={"quote_id": quote_id},
         )
         return notification
@@ -227,14 +260,14 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.PROJECT_MILESTONE.value,
-            title=_("Milestone Reached: %(milestone)s", milestone=milestone_name),
-            message=_(
-                "Project %(project)s has reached the milestone: %(milestone)s.",
+            title=_text(N_("Milestone Reached: %(milestone)s"), milestone=milestone_name),
+            message=_text(
+                N_("Project %(project)s has reached the milestone: %(milestone)s."),
                 project=project.name,
                 milestone=milestone_name,
             ),
             link_url=f"/client-portal/projects",
-            link_text=_("View Projects"),
+            link_text=_text(N_("View Projects")),
             metadata={"project_id": project_id, "milestone": milestone_name},
         )
         return notification
@@ -251,14 +284,14 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.BUDGET_ALERT.value,
-            title=_("Budget Alert: %(project)s", project=project.name),
-            message=_(
-                "Project %(project)s has reached %(percentage).0f%% of its budget.",
+            title=_text(N_("Budget Alert: %(project)s"), project=project.name),
+            message=_text(
+                N_("Project %(project)s has reached %(percentage).0f%% of its budget."),
                 project=project.name,
                 percentage=budget_percentage,
             ),
             link_url=f"/client-portal/projects",
-            link_text=_("View Project"),
+            link_text=_text(N_("View Project")),
             metadata={"project_id": project_id, "budget_percentage": budget_percentage},
         )
         return notification

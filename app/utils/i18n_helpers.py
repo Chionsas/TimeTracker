@@ -103,6 +103,7 @@ def get_invoice_status_display(status):
     """Get translated display name for invoice status"""
     status_map = {
         "draft": _("Draft"),
+        "issued": _("Issued"),
         "sent": _("Sent"),
         "paid": _("Paid"),
         "overdue": _("Overdue"),
@@ -142,6 +143,25 @@ def get_payment_statuses():
         ("fully_paid", _("Fully Paid")),
         ("overpaid", _("Overpaid")),
     ]
+
+
+# Client Notification Type Translations
+def get_notification_type_display(notification_type):
+    """Get translated display name for a client notification type"""
+    type_map = {
+        "invoice_created": _("Invoice Created"),
+        "invoice_paid": _("Invoice Paid"),
+        "invoice_overdue": _("Invoice Overdue"),
+        "project_milestone": _("Project Milestone"),
+        "budget_alert": _("Budget Alert"),
+        "time_entry_approval": _("Time Entry Approval"),
+        "project_status_change": _("Project Status Change"),
+        "quote_available": _("Quote Available"),
+        "comment_added": _("Comment Added"),
+        "file_uploaded": _("File Uploaded"),
+        "general": _("General"),
+    }
+    return type_map.get(notification_type, notification_type.replace("_", " ").title())
 
 
 # Payment Method Translations
@@ -393,6 +413,7 @@ def register_i18n_filters(app):
     app.jinja_env.filters["invoice_status"] = get_invoice_status_display
     app.jinja_env.filters["payment_status"] = get_payment_status_display
     app.jinja_env.filters["payment_method"] = get_payment_method_display
+    app.jinja_env.filters["notification_type"] = get_notification_type_display
     app.jinja_env.filters["expense_status"] = get_expense_status_display
     app.jinja_env.filters["expense_category"] = get_expense_category_display
     app.jinja_env.filters["mileage_status"] = get_mileage_status_display

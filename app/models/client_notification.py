@@ -5,6 +5,8 @@ Client Notification models for client portal notifications
 import enum
 from datetime import datetime
 
+from flask_babel import gettext
+
 from app import db
 from app.utils.timezone import now_in_app_timezone
 
@@ -61,6 +63,18 @@ class ClientNotification(db.Model):
 
     def __repr__(self):
         return f"<ClientNotification {self.id} for client {self.client_id} - {self.type}>"
+
+    def localized(self, field):
+        """``title``, ``message`` or ``link_text`` in the current locale.
+
+        Uses the untranslated text kept in ``extra_data["i18n"]``; notifications
+        created without it show the stored text.
+        """
+        entry = (self.extra_data or {}).get("i18n", {}).get(field)
+        if not entry:
+            return getattr(self, field)
+        message, params = entry
+        return gettext(message, **params)
 
     def mark_as_read(self):
         """Mark notification as read"""

@@ -86,11 +86,11 @@
                         </div>
                         <div class="flex-1">
                             <h3 class="text-lg font-semibold {% if not notification.is_read %}font-bold text-text-light dark:text-text-dark{% else %}text-text-light dark:text-text-dark{% endif %}">
-                                {{ notification.title }}
+                                {{ notification.localized('title') }}
                             </h3>
                             <div class="flex items-center gap-2 mt-1">
                                 <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary">
-                                    {{ notification.type|replace('_', ' ')|title }}
+                                    {{ notification.type|notification_type }}
                                 </span>
                                 <span class="text-xs text-text-muted-light dark:text-text-muted-dark">
                                     <i class="fas fa-clock mr-1"></i>{{ notification.created_at|user_datetime if notification.created_at else _('N/A') }}
@@ -99,13 +99,13 @@
                         </div>
                     </div>
 
-                    <p class="text-text-light dark:text-text-dark mb-4 ml-11">{{ notification.message }}</p>
+                    <p class="text-text-light dark:text-text-dark mb-4 ml-11">{{ notification.localized('message') }}</p>
 
                     {% if notification.link_url %}
                     <div class="ml-11">
                         <a href="{{ notification.link_url }}"
                            class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors group">
-                            <span>{{ notification.link_text or _('View Details') }}</span>
+                            <span>{{ notification.localized('link_text') or _('View Details') }}</span>
                             <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
                         </a>
                     </div>
