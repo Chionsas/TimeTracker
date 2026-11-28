@@ -91,7 +91,7 @@
                             <option value="E" {% if vc == 'E' %}selected{% endif %}>E — {{ _('Exempt') }}</option>
                             <option value="AE" {% if vc == 'AE' %}selected{% endif %}>AE — {{ _('Reverse charge') }}</option>
                             <option value="K" {% if vc == 'K' %}selected{% endif %}>K — {{ _('Intra-Community') }}</option>
-                            <option value="G" {% if vc == 'G' %}selected{% endif %}>G — {{ _('Export') }}</option>
+                            <option value="G" {% if vc == 'G' %}selected{% endif %}>G — {{ pgettext('VAT category', 'Export') }}</option>
                             <option value="O" {% if vc == 'O' %}selected{% endif %}>O — {{ _('Not subject to VAT') }}</option>
                         </select>
                     </div>

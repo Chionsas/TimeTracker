@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  TimeTracker\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 03:39+0200\n"
+"POT-Creation-Date: 2026-11-29 00:28+0200\n"
 "PO-Revision-Date: 2026-10-12 02:33+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: lt\n"
@@ -12771,7 +12771,6 @@ msgstr "Filtrai"
 #: app/templates/clients/_clients_list.html:8
 #: app/templates/expenses/list.html:253
 #: app/templates/invoices/_invoices_list.html:15
-#: app/templates/invoices/create.html:65 app/templates/invoices/edit.html:94
 #: app/templates/invoices/list.html:19 app/templates/payments/list.html:98
 #: app/templates/projects/_projects_list.html:22
 #: app/templates/projects/list.html:116 app/templates/tasks/_tasks_list.html:8
@@ -21967,22 +21966,22 @@ msgid "Standard rate"
 msgstr "Standartinis tarifas"
 
 #: app/templates/admin/settings.html:590 app/templates/invoices/create.html:61
-#: app/templates/invoices/edit.html:90
+#: app/templates/invoices/edit.html:90 app/templates/invoices/new.html:123
 msgid "Zero rated"
 msgstr "Nulinis tarifas"
 
 #: app/templates/admin/settings.html:591 app/templates/invoices/create.html:62
-#: app/templates/invoices/edit.html:91
+#: app/templates/invoices/edit.html:91 app/templates/invoices/new.html:124
 msgid "Exempt"
 msgstr "Neapmokestinama"
 
 #: app/templates/admin/settings.html:592 app/templates/invoices/create.html:63
-#: app/templates/invoices/edit.html:92
+#: app/templates/invoices/edit.html:92 app/templates/invoices/new.html:125
 msgid "Reverse charge"
 msgstr "Atvirkštinis apmokestinimas"
 
 #: app/templates/admin/settings.html:593 app/templates/invoices/create.html:64
-#: app/templates/invoices/edit.html:93
+#: app/templates/invoices/edit.html:93 app/templates/invoices/new.html:126
 msgid "Intra-Community"
 msgstr "Tiekimas ES viduje"
 
@@ -21991,7 +21990,7 @@ msgid "Export outside EU"
 msgstr "Eksportas už ES ribų"
 
 #: app/templates/admin/settings.html:595 app/templates/invoices/create.html:66
-#: app/templates/invoices/edit.html:95
+#: app/templates/invoices/edit.html:95 app/templates/invoices/new.html:128
 msgid "Not subject to VAT"
 msgstr "Ne PVM objektas"
 
@@ -37030,8 +37029,15 @@ msgid "Use default from settings"
 msgstr "Naudoti numatytąją iš nustatymų"
 
 #: app/templates/invoices/create.html:60 app/templates/invoices/edit.html:89
+#: app/templates/invoices/new.html:122
 msgid "Standard"
 msgstr "Standartinis tarifas"
+
+#: app/templates/invoices/create.html:65 app/templates/invoices/edit.html:94
+#: app/templates/invoices/new.html:127
+msgctxt "VAT category"
+msgid "Export"
+msgstr "Eksportas"
 
 #: app/templates/invoices/create.html:78 app/templates/invoices/edit.html:107
 #: app/templates/invoices/new.html:167
