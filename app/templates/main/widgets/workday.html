@@ -10,7 +10,7 @@
                 <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">{{ _('At work') }} · <span id="dashboard-workday-elapsed">{{ active_workday_session.duration_formatted }}</span></span>
                 {% endif %}
             </p>
-            <p class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('At work today') }}: <span id="workdayTodayHoursValue">{{ "%.2f"|format(workday_today_hours) }}</span>h · {{ _('On projects') }}: <span id="todayHoursValue">{{ "%.2f"|format(today_hours) }}</span>h</p>
+            <p class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('At work today') }}: <span id="workdayTodayHoursValue">{{ "%.2f"|format(workday_today_hours)|locale_decimal }}</span>h · {{ _('On projects') }}: <span id="todayHoursValue">{{ "%.2f"|format(today_hours)|locale_decimal }}</span>h</p>
             <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-0.5">{{ _('Workday tracks attendance; the timer above logs project time.') }}</p>
         </div>
     </div>

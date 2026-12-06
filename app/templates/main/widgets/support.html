@@ -11,7 +11,7 @@
             <h2 class="text-base font-semibold text-text-light dark:text-text-dark">{{ _('Enjoying TimeTracker?') }}</h2>
         </div>
         <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-2">
-            {{ _('You have tracked %(hours)s hours', hours=('%.1f'|format(_tracked_hours))) }}
+            {{ _('You have tracked %(hours)s hours', hours=('%.1f'|format(_tracked_hours)|locale_decimal)) }}
             · {{ _('You have created %(count)s entries', count=usage_support_stats.time_entries_count or 0) }}
             {% if (usage_support_stats.reports_generated_count or 0) > 0 %}
             · {{ _('Reports generated: %(n)s', n=usage_support_stats.reports_generated_count) }}
@@ -26,7 +26,7 @@
         {% else %}
         {% if _tracked_hours >= 1 %}
         <p class="text-sm text-text-light dark:text-text-dark mb-4">
-            {{ _("You've tracked %(hours)s hours — that's roughly €%(value)s billed at €%(rate)s/h. TimeTracker helped you capture it all.", hours=('%.1f'|format(_tracked_hours)), value=_estimated_value, rate=_hourly_rate) }}
+            {{ _("You've tracked %(hours)s hours — that's roughly €%(value)s billed at €%(rate)s/h. TimeTracker helped you capture it all.", hours=('%.1f'|format(_tracked_hours)|locale_decimal), value=_estimated_value, rate=_hourly_rate) }}
         </p>
         {% else %}
         <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-4">{{ _('If this saves you time, consider supporting development — everything stays free and open.') }}</p>

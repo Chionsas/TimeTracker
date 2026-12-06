@@ -37,14 +37,14 @@
         <div class="min-w-0 flex-1">
             <p class="text-2xl font-bold text-text-light dark:text-text-dark">
                 {{ today_h }}h {{ '%02d'|format(today_m) }}m
-                <span class="text-base font-medium text-text-muted-light dark:text-text-muted-dark">/ {{ '%.0f'|format(standard_hours_per_day) }}h</span>
+                <span class="text-base font-medium text-text-muted-light dark:text-text-muted-dark">/ {{ '%.0f'|format(standard_hours_per_day)|locale_decimal }}h</span>
             </p>
             <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">
-                {{ '%.0f'|format(progress_pct) }}% {{ _('of daily target') }}
+                {{ '%.0f'|format(progress_pct)|locale_decimal }}% {{ _('of daily target') }}
             </p>
             {% if week_utilization is defined %}
             <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-2">
-                {{ _('This week:') }} {{ '%.1f'|format(week_utilization.billable_hours or 0) }}h {{ _('billable') }} / {{ '%.1f'|format(week_utilization.total_hours or 0) }}h
+                {{ _('This week:') }} {{ '%.1f'|format(week_utilization.billable_hours or 0)|locale_decimal }}h {{ _('billable') }} / {{ '%.1f'|format(week_utilization.total_hours or 0)|locale_decimal }}h
             </p>
             {% endif %}
         </div>
