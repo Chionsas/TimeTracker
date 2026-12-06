@@ -17,7 +17,7 @@
   <div class="content">
     <p>{{ _('Dear %(name)s,', name=(invoice.client.name if invoice.client else invoice.client_name)) }}</p>
 
-    {% set number_html = ('<strong>'|safe) ~ invoice.invoice_number ~ ('</strong>'|safe) %}
+    {% set number_html = ('<strong>'|safe) ~ invoice.display_number ~ ('</strong>'|safe) %}
     {% if days_offset == 0 %}
     <p>{{ _('This is a friendly reminder that invoice %(number)s is due today.', number=number_html)|safe }}</p>
     {% elif days_offset > 0 %}
@@ -27,7 +27,7 @@
     {% endif %}
 
     <div class="invoice-details">
-      <strong>{{ _('Invoice:') }}</strong> {{ invoice.invoice_number }}<br>
+      <strong>{{ _('Invoice:') }}</strong> {{ invoice.display_number }}<br>
       <strong>{{ _('Amount due:') }}</strong> {{ invoice.outstanding_amount|format_currency(invoice.currency_code) }}<br>
       <strong>{{ _('Due date:') }}</strong> {{ invoice.due_date|format_date }}<br>
       {% if invoice.late_fee_amount and invoice.late_fee_amount > 0 %}

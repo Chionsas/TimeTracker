@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state %}
+{% from "components/ui.html" import page_header, empty_state, pagination_nav %}
 
 {% block content %}
 {% set breadcrumbs = [
@@ -12,7 +12,7 @@
     title_text=_('Suppliers'),
     subtitle_text=_('Manage suppliers and vendors'),
     breadcrumbs=breadcrumbs,
-    actions_html='<a href="' + url_for("inventory.new_supplier") + '" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"><i class="fas fa-plus mr-2"></i>' + _('Create Supplier') + '</a>' if (current_user.is_admin or has_permission('manage_suppliers')) else None
+    actions_html='<a href="' + url_for("inventory.new_supplier") + '" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>' + _('Create Supplier') + '</a>' if (current_user.is_admin or has_permission('manage_suppliers')) else None
 ) }}
 
 <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl border border-border-light dark:border-border-dark shadow-sm mb-6">
@@ -29,7 +29,7 @@
             </select>
         </div>
         <div class="flex items-end">
-            <button type="submit" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors w-full">{{ _('Filter') }}</button>
+            <button type="submit" class="btn btn-primary w-full">{{ _('Filter') }}</button>
         </div>
     </form>
 </div>
@@ -95,10 +95,11 @@
         </tbody>
     </table>
     </div>
+    {{ pagination_nav(pagination, 'inventory.list_suppliers', pagination_url_params|default({}), aria_label=_('Suppliers pagination')) }}
     {% else %}
     {% set actions %}
     {% if current_user.is_admin or has_permission('manage_suppliers') %}
-    <a href="{{ url_for('inventory.new_supplier') }}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+    <a href="{{ url_for('inventory.new_supplier') }}" class="btn btn-primary">
         <i class="fas fa-plus mr-2"></i>{{ _('Create Supplier') }}
     </a>
     {% endif %}

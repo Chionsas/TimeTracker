@@ -200,13 +200,13 @@ def _reminder_subject(invoice, level) -> str:
             "Payment reminder – invoice %(number)s (%(num)d day overdue)",
             "Payment reminder – invoice %(number)s (%(num)d days overdue)",
             days,
-            number=invoice.invoice_number,
+            number=invoice.display_number,
         )
     return ngettext(
         "Upcoming invoice due – %(number)s (due in %(num)d day)",
         "Upcoming invoice due – %(number)s (due in %(num)d days)",
         days,
-        number=invoice.invoice_number,
+        number=invoice.display_number,
     )
 
 

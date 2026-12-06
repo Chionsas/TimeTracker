@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_babel import gettext as _
+from flask_babel import ngettext
 from flask_login import current_user, login_required
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import ProgrammingError
@@ -336,6 +337,14 @@ def start_timer():
         return _redirect_after_start_error()
     start_time = resolved_start if resolved_start is not None else now_local
 
+    from app.utils.billable import resolve_billable_for_ids
+
+    # Do not unpack into "_" — that shadows flask_babel.gettext as _
+    timer_billable = resolve_billable_for_ids(
+        project_id=project_id if project_id else None,
+        client_id=client_id if client_id and not project_id else None,
+        requested=None,
+    )[0]
     new_timer = TimeEntry(
         user_id=current_user.id,
         project_id=project_id if project_id else None,
@@ -344,6 +353,7 @@ def start_timer():
         start_time=start_time,
         notes=notes if notes else None,
         source="auto",
+        billable=timer_billable,
     )
 
     db.session.add(new_timer)
@@ -470,7 +480,10 @@ def start_timer():
         current_app.logger.warning("Failed to invalidate dashboard cache: %s", e)
 
     if task:
-        flash(_("Timer started for %(project)s - %(task)s", project=project.name, task=task.name), "success")
+        flash(
+            _("Timer started for %(project)s - %(task)s", project=project.name, task=task.name),
+            "success",
+        )
     elif project:
         flash(_("Timer started for %(project)s", project=project.name), "success")
     elif client:
@@ -574,7 +587,7 @@ def start_timer_from_template(template_id):
     except Exception as e:
         current_app.logger.warning("Failed to invalidate dashboard cache: %s", e)
 
-    flash(_('Timer started from template "%(template)s"', template=template.name), "success")
+    flash(_('Timer started from template "%(name)s"', name=template.name), "success")
     return redirect(url_for("main.dashboard"))
 
 
@@ -675,7 +688,7 @@ def start_timer_for_project(project_id):
 
     if task_id:
         task = Task.query.get(task_id)
-        task_name = task.name if task else "Unknown Task"
+        task_name = task.name if task else _("Unknown Task")
         flash(_("Timer started for %(project)s - %(task)s", project=project.name, task=task_name), "success")
     else:
         flash(_("Timer started for %(project)s", project=project.name), "success")
@@ -757,13 +770,13 @@ def stop_timer():
         entry_count = TimeEntry.query.filter_by(user_id=current_user.id).filter(TimeEntry.end_time.isnot(None)).count()
 
         try:
-            from app.services.gamification_service import GamificationService
+            from app.services.gamification_service import GamificationService, flash_awarded_badges
 
             awarded = GamificationService().check_and_award_badges(
                 current_user.id, "time_entry_created", {"entry_id": active_timer.id}
             )
             if awarded and not wants_json:
-                flash(_("Badge earned: %(name)s", name=awarded[0].get("name", "Badge")), "success")
+                flash_awarded_badges(awarded)
         except Exception:
             current_app.logger.debug("Gamification hook failed", exc_info=True)
 
@@ -824,11 +837,11 @@ def stop_timer():
         session.modified = True
         return redirect(url_for("main.dashboard"))
     except ValueError as e:
-        # Timer already stopped or invalid state
+        # Timer already stopped or invalid state — do not echo exception text to clients
         current_app.logger.warning("Cannot stop timer: %s", e)
         if wants_json:
-            return jsonify({"success": False, "error": str(e)}), 400
-        flash(_("Cannot stop timer: %(error)s", error=str(e)), "error")
+            return jsonify({"success": False, "error": "invalid_state"}), 400
+        flash(_("Cannot stop timer. It may already be stopped."), "error")
         return redirect(url_for("main.dashboard"))
     except Exception as e:
         from app.utils.error_reporting import log_and_capture
@@ -865,9 +878,10 @@ def pause_timer():
         if not wants_json:
             flash(_("Timer paused"), "success")
     except ValueError as e:
+        current_app.logger.warning("Cannot pause timer: %s", e)
         if wants_json:
-            return jsonify({"success": False, "error": str(e)}), 400
-        flash(_(str(e)), "error")
+            return jsonify({"success": False, "error": "invalid_state"}), 400
+        flash(_("Cannot pause timer. Check that a timer is running."), "error")
         return redirect(url_for("main.dashboard"))
     except Exception as e:
         current_app.logger.exception("Error pausing timer: %s", e)
@@ -902,9 +916,10 @@ def resume_timer():
         if not wants_json:
             flash(_("Timer resumed"), "success")
     except ValueError as e:
+        current_app.logger.warning("Cannot resume timer: %s", e)
         if wants_json:
-            return jsonify({"success": False, "error": str(e)}), 400
-        flash(_(str(e)), "error")
+            return jsonify({"success": False, "error": "invalid_state"}), 400
+        flash(_("Cannot resume timer. Check that a timer is paused."), "error")
         return redirect(url_for("main.dashboard"))
     except Exception as e:
         current_app.logger.exception("Error resuming timer: %s", e)
@@ -2248,20 +2263,36 @@ def bulk_entry():
                 flash(_("Could not create bulk entries due to a database error. Please check server logs."), "error")
                 return render_template("timer/bulk_entry.html", **_bulk_ctx())
 
-            task_name = ""
             if task_id:
                 task = Task.query.get(task_id)
-                task_name = f" - {task.name}" if task else ""
-
-            flash(
-                _(
-                    "Successfully created %(count)s time entries for %(project)s%(task)s",
-                    count=len(created_entries),
-                    project=project.name,
-                    task=task_name,
-                ),
-                "success",
-            )
+                if task:
+                    flash(
+                        _(
+                            "Successfully created %(count)d time entries for %(project)s - %(task)s",
+                            count=len(created_entries),
+                            project=project.name,
+                            task=task.name,
+                        ),
+                        "success",
+                    )
+                else:
+                    flash(
+                        _(
+                            "Successfully created %(count)d time entries for %(project)s",
+                            count=len(created_entries),
+                            project=project.name,
+                        ),
+                        "success",
+                    )
+            else:
+                flash(
+                    _(
+                        "Successfully created %(count)d time entries for %(project)s",
+                        count=len(created_entries),
+                        project=project.name,
+                    ),
+                    "success",
+                )
             return redirect(url_for("main.dashboard"))
 
         except Exception as e:

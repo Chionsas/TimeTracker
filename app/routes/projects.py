@@ -17,6 +17,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _, ngettext
+from flask_babel import ngettext
 from flask_login import current_user, login_required
 
 from app import db, log_event, track_event
@@ -551,6 +552,17 @@ def create_project():
             ip_address=request.remote_addr,
             user_agent=request.headers.get("User-Agent"),
         )
+
+        try:
+            from app.services.gamification_service import GamificationService, flash_awarded_badges
+
+            awarded = GamificationService().check_and_award_badges(
+                current_user.id, "project_created", {"project_id": project.id}
+            )
+            if not wants_json:
+                flash_awarded_badges(awarded)
+        except Exception:
+            current_app.logger.debug("Gamification project create hook failed", exc_info=True)
 
         if wants_json:
             return (
@@ -1162,6 +1174,16 @@ def archive_project(project_id):
             user_agent=request.headers.get("User-Agent"),
         )
 
+        try:
+            from app.services.gamification_service import GamificationService, flash_awarded_badges
+
+            awarded = GamificationService().check_and_award_badges(
+                current_user.id, "project_archived", {"project_id": project.id}
+            )
+            flash_awarded_badges(awarded)
+        except Exception:
+            current_app.logger.debug("Gamification project archive hook failed", exc_info=True)
+
         flash(_('Project "%(name)s" archived successfully', name=project.name), "success")
 
     return redirect(url_for("projects.list_projects", status="archived"))
@@ -1380,10 +1402,11 @@ def bulk_delete_projects():
     if skipped_count > 0:
         flash(
             ngettext(
-                "Skipped %(num)d project: %(errors)s",
-                "Skipped %(num)d projects: %(errors)s",
+                "Skipped %(num)d project: %(details)s%(suffix)s",
+                "Skipped %(num)d projects: %(details)s%(suffix)s",
                 skipped_count,
-                errors=", ".join(errors[:3]) + ("..." if len(errors) > 3 else ""),
+                details=", ".join(errors[:3]),
+                suffix="..." if len(errors) > 3 else "",
             ),
             "warning",
         )
@@ -1508,8 +1531,9 @@ def bulk_status_change():
     if errors:
         flash(
             _(
-                "Some projects could not be updated: %(errors)s",
-                errors=", ".join(errors[:3]) + ("..." if len(errors) > 3 else ""),
+                "Some projects could not be updated: %(details)s%(suffix)s",
+                details=", ".join(errors[:3]),
+                suffix="..." if len(errors) > 3 else "",
             ),
             "warning",
         )
@@ -1813,6 +1837,23 @@ def edit_cost(project_id, cost_id):
             flash(_("Invalid date format"), "error")
             return render_template("projects/edit_cost.html", project=project, cost=cost, **_cost_form_context(cost))
 
+        # An issued invoice bills this cost: its amount, date and billable flag stay
+        from app.services.invoice_costs_service import InvoiceCostsService
+
+        locked = InvoiceCostsService().edit_lock(
+            cost, amount=amount, date=cost_date, billable=billable, currency_code=currency_code
+        )
+        if locked:
+            flash(
+                _(
+                    "This cost is on invoice %(number)s, which was issued: its amount, currency, date and billable flag "
+                    "cannot change, and it cannot be deleted. Cancel the invoice first.",
+                    number=locked.invoice_number,
+                ),
+                "error",
+            )
+            return render_template("projects/edit_cost.html", project=project, cost=cost, **_cost_form_context(cost))
+
         current_category_id = cost.category_id
         category_error = _apply_cost_category(cost, current_category_id=current_category_id)
         if category_error:
@@ -1904,12 +1945,7 @@ def list_rates(project_id):
         .all()
     )
     can_edit = user_can_edit_project(current_user, project)
-    return render_template(
-        "projects/rates.html",
-        project=project,
-        overrides=overrides,
-        can_edit=can_edit,
-    )
+    return render_template("projects/rates.html", project=project, overrides=overrides, can_edit=can_edit)
 
 
 @projects_bp.route("/projects/<int:project_id>/rates/add", methods=["GET", "POST"])
@@ -2155,11 +2191,7 @@ def list_recurring_costs(project_id):
     from app.services.recurring_project_cost_service import RecurringProjectCostService
 
     recurring_costs = RecurringProjectCostService().list_for_project(project_id)
-    return render_template(
-        "projects/recurring_costs.html",
-        project=project,
-        recurring_costs=recurring_costs,
-    )
+    return render_template("projects/recurring_costs.html", project=project, recurring_costs=recurring_costs)
 
 
 @projects_bp.route("/projects/<int:project_id>/costs/recurring/add", methods=["GET", "POST"])
@@ -2233,6 +2265,8 @@ def edit_recurring_cost(project_id, rid):
                 **_cost_form_context(recurring),
             )
 
+        if data["next_run_date"] != recurring.next_run_date:
+            recurring.start_date = data["next_run_date"]
         for field in (
             "description",
             "amount",
@@ -2302,13 +2336,10 @@ def generate_recurring_cost_now(project_id, rid):
         return jsonify({"error": _("Permission denied")}), 403
 
     try:
-        original_next_run_date = recurring.next_run_date
-        recurring.next_run_date = datetime.utcnow().date()
-        cost = recurring.generate_cost()
+        cost = recurring.generate_cost(force=True)
         if cost:
             db.session.commit()
             return jsonify({"success": True, "cost_id": cost.id})
-        recurring.next_run_date = original_next_run_date
         return jsonify({"error": _("Failed to generate cost")}), 400
     except Exception as e:
         current_app.logger.error(f"Error generating cost from recurring template: {e}")
@@ -2439,6 +2470,11 @@ def edit_good(project_id, good_id):
         flash(_("You do not have permission to edit this extra good"), "error")
         return redirect(url_for("projects.view_project", project_id=project_id))
 
+    # A good on an issued invoice is part of what the invoice billed: it does not change any more
+    if good.invoice_id and good.invoice is not None and good.invoice.status != "draft":
+        flash(_("This good is on an issued invoice"), "error")
+        return redirect(url_for("projects.list_goods", project_id=project_id))
+
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
@@ -2563,7 +2599,8 @@ def upload_project_attachment(project_id):
 
     # File upload configuration
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "pdf", "doc", "docx", "txt", "xls", "xlsx", "zip", "rar"}
-    UPLOAD_FOLDER = "app/static/uploads/project_attachments"
+    # Private attachments live outside the public /static/ tree
+    UPLOAD_FOLDER = "uploads/project_attachments"
     MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
     def allowed_file(filename):

@@ -22,8 +22,8 @@ The Invoice Generation feature completes the billing workflow in TimeTracker: tu
 - **Project Invoices page** — `/projects/<id>/invoices` with New Invoice pre-filled for that project
 
 ### Legal entities and templates
-- **Seller legal entities** (`billing_entities` module) — Admin → Legal entities; invoice **From / Currency / Pay to**; entity defaults and number format
-- **Client legal entities** (`client_entities` module) — Client **Legal entities** card; invoice **Bill to** with buyer snapshot on the PDF
+- **Seller legal entities** (`billing_entities` module) — Admin → Legal entities; invoice **From / Currency / Pay to**; entity defaults; invoice numbering by series with a printed number (see [Legal entities](LEGAL_ENTITIES.md))
+- **Client legal entities** (`client_entities` module) — Client **Legal entities** card; invoice **Bill to** with buyer snapshot on the PDF (see [Legal entities](LEGAL_ENTITIES.md))
 - **Invoice templates** — Admin → **Invoice templates**: **HTML templates** (Jinja + WeasyPrint) and **Visual layout** (Konva designer). Settings (and each entity) pick the default; Visual remains default until changed
 
 ### Financial & delivery
@@ -40,11 +40,13 @@ Summary cards, filters (including **Issued**), export, bulk actions. Shared tabl
 ### Step 1 (`/invoices/new`, `/invoices/<id>/step-1`)
 Client, Who bills whom (From, Currency, Pay to, Bill to when modules are on), issue/due date, VAT, period (Last month / This month / Custom / All unbilled), projects with unbilled hours, **Show hours as** / **Line description**, expenses & costs, **Before you create**, then **Create draft** (or save on an existing draft's step 1). Summary refreshes via `POST /invoices/step-1/summary` without writing.
 
-### Draft invoice (`/invoices/<id>`)
-Header as printed; hours lines with entries underneath; **Add to matching lines** for new period entries; Notes/Terms; Preview PDF; **Mark as issued**; **Edit all fields** for the full form; `?view=full` for email/Peppol/approval/payments.
+### Draft invoice (`/invoices/<id>`, also `/invoices/<id>/edit`)
+Header as printed (changed in step 1); hours lines with entries underneath; **Add to matching lines** for new period entries; Other items (lines typed in, with VAT, discount, position and, with the Inventory module, a stock item and warehouse in the line menu) and goods (a project's goods are moved onto the invoice with **Add selected**, **More actions → Add goods** adds a good of the invoice); expenses and project costs (old costs without a line are linked to the line that bills them); Notes/Terms; Preview PDF; **Mark as issued**; **More actions** for the full page (`?view=full`: email/Peppol/approval/payments) and Duplicate.
 
-### Generate from Time (secondary)
-Still available on a draft for adding or regrouping hours: same **Show hours as** / line template as step 1. API: `POST /api/v1/invoices/from-time-entries`, `POST /api/v1/invoices/{id}/generate-from-time` with optional `hours_layout` and `line_template`.
+### Issued invoice: what can still change (`/invoices/<id>/edit`)
+Lines and amounts read-only; due date, notes and terms; Duplicate, Export CSV, and Cancel and reissue or a credit note on the invoice page (`?correct=reissue`, `?correct=credit` open them).
+
+Hours are added from step 1 (by period and projects) and the draft page; the old Generate from Time page and edit form are gone. API: `POST /api/v1/invoices/from-time-entries`, `POST /api/v1/invoices/{id}/generate-from-time` with optional `hours_layout` and `line_template`.
 
 ## Workflow
 
@@ -73,7 +75,7 @@ See [REST API — Invoices](api/REST_API.md#invoices-credit-notes-and-payments).
 
 - **Currency** — Global setting plus per-invoice (and Pay to account) currency
 - **Rounding** — Entry hours rounded to 2 places before line totals
-- **Number format** — Per legal entity or Settings
+- **Number format** — Settings, or the legal entity's number series: the number is given when the invoice is issued, and **Printed as** is what the client sees ([Legal entities](LEGAL_ENTITIES.md#invoice-numbering))
 - **Default template** — Settings → Invoice Defaults; entity override when `billing_entities` is on
 
 ## Recurring invoices, reminders, and e-invoicing
@@ -85,7 +87,7 @@ See [REST API — Invoices](api/REST_API.md#invoices-credit-notes-and-payments).
 ## Troubleshooting
 
 1. **Number already taken** — Use **Use next free** or pick another `{SEQ}`
-2. **Entry missing from step 1 / Generate from Time** — Must be billable, finished, not already linked, and on a selected project (or client without project when allowed)
+2. **Entry missing from step 1** — Must be billable, finished, not already linked, and on a selected project (or client without project when allowed)
 3. **Cannot edit a time entry** — It is on an invoice (draft or issued); remove it from the draft or cancel/reissue first
 4. **Cannot cancel** — Invoice has payments; use Correct → Credit note
 

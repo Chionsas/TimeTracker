@@ -13,7 +13,7 @@
     title_text=_('Time Entry Templates'),
     subtitle_text=_('Create reusable templates for quick time entries'),
     breadcrumbs=breadcrumbs,
-    actions_html='<a href="' + url_for("time_entry_templates.create_template") + '" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"><i class="fas fa-plus mr-2"></i>' + _('New Template') + '</a>'
+    actions_html='<a href="' + url_for("time_entry_templates.create_template") + '" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>' + _('New Template') + '</a>'
 ) }}
 
     {% if templates %}
@@ -141,7 +141,7 @@ function useTemplate(templateId) {
         })
         .catch(error => {
             console.error('Error loading template:', error);
-            alert({{ _('Failed to load template. Please try again.')|tojson }});
+            ttAlert({{ _('Failed to load template. Please try again.')|tojson }}, {variant:'danger'});
         });
 }
 </script>

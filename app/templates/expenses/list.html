@@ -14,7 +14,7 @@
     actions_html=''
         + '<div class="flex gap-2">'
         +   '<a href="' + url_for("expenses.create_expense") + '" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>' + _('New Expense') + '</a>'
-        +   '<a href="' + url_for("mileage.create_mileage") + '" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"><i class="fas fa-car mr-2"></i>' + _('New Mileage') + '</a>'
+        +   '<a href="' + url_for("mileage.create_mileage") + '" class="btn btn-secondary"><i class="fas fa-car mr-2"></i>' + _('New Mileage') + '</a>'
         +   '<a href="' + url_for("per_diem.create_per_diem") + '" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors"><i class="fas fa-money-bill-alt mr-2"></i>' + _('New Per Diem') + '</a>'
         +   ('<a href="' + url_for("expenses.expense_approvals") + '" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-colors"><i class="fas fa-clipboard-check mr-2"></i>' + _('Approvals') + '</a>' if current_user.is_admin else '')
         + '</div>'
@@ -554,7 +554,7 @@ function submitBulkDelete() {
 
     const checkboxes = document.querySelectorAll('.expense-checkbox:checked');
     if (checkboxes.length === 0) {
-        if (window.ttAlert) window.ttAlert({{ _('Please select at least one expense to delete.')|tojson }}, {variant:'warning'}); else if (window.showAlert) window.showAlert({{ _('Please select at least one expense to delete.')|tojson }}); else window.alert({{ _('Please select at least one expense to delete.')|tojson }});
+        ttAlert({{ _('Please select at least one expense to delete.')|tojson }}, {variant:'warning'});
         return;
     }
 
@@ -599,7 +599,7 @@ function submitBulkStatus() {
 
     const status = statusSelect.value;
     if (!status) {
-        if (window.ttAlert) window.ttAlert({{ _('Please select a status')|tojson }}, {variant:'warning'}); else if (window.showAlert) window.showAlert({{ _('Please select a status')|tojson }}); else window.alert({{ _('Please select a status')|tojson }});
+        ttAlert({{ _('Please select a status')|tojson }}, {variant:'warning'});
         return;
     }
 
@@ -617,7 +617,7 @@ function submitBulkStatus() {
     // Add selected expense IDs to form
     const checkboxes = document.querySelectorAll('.expense-checkbox:checked');
     if (checkboxes.length === 0) {
-        if (window.ttAlert) window.ttAlert({{ _('Please select at least one expense to update.')|tojson }}, {variant:'warning'}); else if (window.showAlert) window.showAlert({{ _('Please select at least one expense to update.')|tojson }}); else window.alert({{ _('Please select at least one expense to update.')|tojson }});
+        ttAlert({{ _('Please select at least one expense to update.')|tojson }}, {variant:'warning'});
         return;
     }
 

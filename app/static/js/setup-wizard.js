@@ -29,7 +29,7 @@
             if (typeof window.showToast === 'function') {
                 window.showToast(document.getElementById('wizard-progress-label').getAttribute('data-msg-timezone') || gettext('Please select a timezone.'), 'error');
             } else {
-                alert(gettext('Please select a timezone.'));
+                window.ttAlert(document.getElementById('wizard-progress-label').getAttribute('data-msg-timezone') || gettext('Please select a timezone.'), { variant: 'danger' });
             }
             return false;
         }
@@ -38,7 +38,7 @@
             if (typeof window.showToast === 'function') {
                 window.showToast(document.getElementById('wizard-progress-label').getAttribute('data-msg-currency') || gettext('Please enter a currency.'), 'error');
             } else {
-                alert(gettext('Please enter a currency.'));
+                window.ttAlert(document.getElementById('wizard-progress-label').getAttribute('data-msg-currency') || gettext('Please enter a currency.'), { variant: 'danger' });
             }
             return false;
         }

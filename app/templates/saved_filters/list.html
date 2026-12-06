@@ -135,7 +135,7 @@ function applyFilter(filterId, scope) {
         })
         .catch(error => {
             console.error('Error loading filter:', error);
-            alert({{ _('Failed to load filter. Please try again.')|tojson }});
+            ttAlert({{ _('Failed to load filter. Please try again.')|tojson }}, {variant:'danger'});
         });
 }
 </script>

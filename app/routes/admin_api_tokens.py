@@ -1,7 +1,5 @@
 """Admin routes for API token management (registered on admin_bp)."""
 
-from datetime import datetime
-
 from flask import current_app, jsonify, render_template, request
 from flask_babel import gettext as _
 from flask_login import current_user, login_required
@@ -22,7 +20,9 @@ def api_tokens():
     tokens = ApiToken.query.order_by(ApiToken.created_at.desc()).all()
     users = User.query.filter_by(is_active=True).order_by(User.username).all()
 
-    return render_template("admin/api_tokens.html", tokens=tokens, users=users, now=datetime.utcnow())
+    from app.utils.timezone import utc_now_naive
+
+    return render_template("admin/api_tokens.html", tokens=tokens, users=users, now=utc_now_naive())
 
 
 @admin_bp.route("/admin/api-tokens", methods=["POST"])
@@ -46,8 +46,15 @@ def create_api_token():
     user = User.query.get(data["user_id"])
     if not user:
         return jsonify({"error": _("User not found")}), 404
-    if not user:
-        return jsonify({"error": _("Invalid user")}), 400
+
+    from app.utils.api_object_auth import scopes_allowed_for_token_owner
+
+    scopes_raw = data["scopes"]
+    if isinstance(scopes_raw, list):
+        scopes_raw = ",".join(str(s).strip() for s in scopes_raw if str(s).strip())
+    ok, scope_err, capped_scopes = scopes_allowed_for_token_owner(current_user, user, scopes_raw or "")
+    if not ok:
+        return jsonify({"error": scope_err}), 400
 
     # Create token
     try:
@@ -55,7 +62,7 @@ def create_api_token():
             user_id=data["user_id"],
             name=data["name"],
             description=data.get("description", ""),
-            scopes=data["scopes"],
+            scopes=capped_scopes,
             expires_days=data.get("expires_days"),
         )
 

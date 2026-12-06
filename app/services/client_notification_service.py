@@ -134,11 +134,16 @@ class ClientNotificationService:
         invoice = Invoice.query.get(invoice_id)
         if not invoice:
             return
+        from app.utils.billing_entities import notify_on_issue
+
+        if notify_on_issue(invoice):
+            # A draft of our legal entity: the client is told when it is issued, with its number
+            return
 
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_CREATED.value,
-            title=_text(N_("New Invoice: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            title=_text(N_("New Invoice: %(invoice_number)s"), invoice_number=invoice.display_number),
             message=_text(
                 N_("A new invoice has been created for %(amount)s %(currency)s."),
                 amount=invoice.total_amount,
@@ -162,12 +167,12 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_PAID.value,
-            title=_text(N_("Invoice Paid: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            title=_text(N_("Invoice Paid: %(invoice_number)s"), invoice_number=invoice.display_number),
             message=_text(
                 N_("Payment of %(amount)s %(currency)s has been received for invoice %(invoice_number)s."),
                 amount=amount,
                 currency=invoice.currency_code,
-                invoice_number=invoice.invoice_number,
+                invoice_number=invoice.display_number,
             ),
             link_url=f"/client-portal/invoices/{invoice_id}",
             link_text=_text(N_("View Invoice")),
@@ -187,10 +192,10 @@ class ClientNotificationService:
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_OVERDUE.value,
-            title=_text(N_("Overdue Invoice: %(invoice_number)s"), invoice_number=invoice.invoice_number),
+            title=_text(N_("Overdue Invoice: %(invoice_number)s"), invoice_number=invoice.display_number),
             message=_text(
                 N_("Invoice %(invoice_number)s is %(days)s days overdue. Amount: %(amount)s %(currency)s."),
-                invoice_number=invoice.invoice_number,
+                invoice_number=invoice.display_number,
                 days=days_overdue,
                 amount=invoice.outstanding_amount,
                 currency=invoice.currency_code,

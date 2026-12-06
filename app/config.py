@@ -273,9 +273,12 @@ class Config:
 
     # File upload settings
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
-    # UPLOAD_FOLDER should be an absolute path (default: /data/uploads)
+    # UPLOAD_FOLDER should be an absolute path (default: /data/uploads).
+    # When unset, honor DATA_DIR (e.g. Dockhold App storage) as {DATA_DIR}/uploads.
     # This path is used for storing uploaded files like receipts, avatars, logos, etc.
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "/data/uploads")
+    _data_dir = (os.getenv("DATA_DIR") or "").strip()
+    _upload_default = f"{_data_dir.rstrip('/')}/uploads" if _data_dir else "/data/uploads"
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", _upload_default)
 
     # CSRF protection
     WTF_CSRF_ENABLED = os.getenv("WTF_CSRF_ENABLED", "true").lower() == "true"
@@ -327,8 +330,8 @@ class Config:
     METRICS_TOKEN = (os.getenv("METRICS_TOKEN") or "").strip()
 
     # Allow CalDAV / ActivityWatch integrations to target private/LAN hosts.
-    # Cloud metadata hostnames remain blocked. Set false to require public URLs only.
-    INTEGRATIONS_ALLOW_PRIVATE_URLS = os.getenv("INTEGRATIONS_ALLOW_PRIVATE_URLS", "true").lower() == "true"
+    # Default false: cloud metadata / loopback stay blocked unless operators opt in.
+    INTEGRATIONS_ALLOW_PRIVATE_URLS = os.getenv("INTEGRATIONS_ALLOW_PRIVATE_URLS", "false").lower() == "true"
 
     # Comma-separated browser origins allowed for /api/v1 CORS and Socket.IO.
     # Empty = derive from APP_BASE_URL / SERVER_NAME only (no wildcard reflection).

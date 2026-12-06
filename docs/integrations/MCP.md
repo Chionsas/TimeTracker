@@ -2,7 +2,7 @@
 
 TimeTracker ships an optional **MCP sidecar** so AI assistants (Cursor, Claude, ChatGPT, local agents) can read and write data under the same rules as the web UI and REST API.
 
-The server is a separate process (`mcp_server/`), not inside the gunicorn/eventlet worker. It calls `/api/v1` with a Bearer token.
+The server is a separate process (`mcp_server/`), not inside the gunicorn/gevent worker. It calls `/api/v1` with a Bearer token.
 
 ## Security model
 
@@ -56,7 +56,7 @@ Nginx proxies `/mcp` to the sidecar when the profile is running. Resource metada
 ### OAuth connect
 
 1. Authorization server metadata: `/.well-known/oauth-authorization-server`
-2. Limited dynamic client registration: `POST /oauth/register` (public clients, localhost / Cursor / Claude / VS Code redirect URIs)
+2. Limited dynamic client registration: `POST /oauth/register` (public or confidential clients, localhost / Cursor / Claude / VS Code redirect URIs)
 3. Authorization code + PKCE as usual (`/oauth/authorize`, `/oauth/token`)
 
 Scope presets on register: `user` (default), `admin`, `admin_readonly` (`scope_preset` / `timetracker_scope_preset`).

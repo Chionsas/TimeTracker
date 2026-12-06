@@ -14,6 +14,13 @@ from app.utils.scope_filter import get_active_projects_for_user
 kanban_bp = Blueprint("kanban", __name__)
 
 
+def _emit_kanban_columns_updated(payload: dict) -> None:
+    """Emit kanban column updates to a project room (or the shared kanban room)."""
+    project_id = payload.get("project_id")
+    room = f"project_{project_id}" if project_id else "kanban"
+    socketio.emit("kanban_columns_updated", payload, room=room)
+
+
 @kanban_bp.route("/kanban")
 @login_required
 @module_enabled("kanban")
@@ -223,11 +230,7 @@ def create_column():
         # Notify all connected clients to refresh kanban boards
         try:
             print(f"[KANBAN] Emitting kanban_columns_updated event: created column '{key}'")
-            socketio.emit(
-                "kanban_columns_updated",
-                {"action": "created", "column_key": key, "project_id": project_id},
-                broadcast=True,
-            )
+            _emit_kanban_columns_updated({"action": "created", "column_key": key, "project_id": project_id})
             print(f"[KANBAN] Event emitted successfully")
         except Exception as e:
             print(f"[KANBAN] Failed to emit event: {e}")
@@ -296,11 +299,7 @@ def edit_column(column_id):
         # Notify all connected clients to refresh kanban boards
         try:
             print(f"[KANBAN] Emitting kanban_columns_updated event: updated column ID {column_id}")
-            socketio.emit(
-                "kanban_columns_updated",
-                {"action": "updated", "column_id": column_id, "project_id": column.project_id},
-                broadcast=True,
-            )
+            _emit_kanban_columns_updated({"action": "updated", "column_id": column_id, "project_id": column.project_id})
             print(f"[KANBAN] Event emitted successfully")
         except Exception as e:
             print(f"[KANBAN] Failed to emit event: {e}")
@@ -373,11 +372,7 @@ def delete_column(column_id):
     # Notify all connected clients to refresh kanban boards
     try:
         print(f"[KANBAN] Emitting kanban_columns_updated event: deleted column ID {column_id}")
-        socketio.emit(
-            "kanban_columns_updated",
-            {"action": "deleted", "column_id": column_id, "project_id": project_id},
-            broadcast=True,
-        )
+        _emit_kanban_columns_updated({"action": "deleted", "column_id": column_id, "project_id": project_id})
         print(f"[KANBAN] Event emitted successfully")
     except Exception as e:
         print(f"[KANBAN] Failed to emit event: {e}")
@@ -425,11 +420,7 @@ def toggle_column(column_id):
     # Notify all connected clients to refresh kanban boards
     try:
         print(f"[KANBAN] Emitting kanban_columns_updated event: toggled column ID {column_id}")
-        socketio.emit(
-            "kanban_columns_updated",
-            {"action": "toggled", "column_id": column_id, "project_id": column.project_id},
-            broadcast=True,
-        )
+        _emit_kanban_columns_updated({"action": "toggled", "column_id": column_id, "project_id": column.project_id})
         print(f"[KANBAN] Event emitted successfully")
     except Exception as e:
         print(f"[KANBAN] Failed to emit event: {e}")
@@ -471,7 +462,7 @@ def reorder_columns():
         # Notify all connected clients to refresh kanban boards
         try:
             print(f"[KANBAN] Emitting kanban_columns_updated event: reordered columns")
-            socketio.emit("kanban_columns_updated", {"action": "reordered", "project_id": project_id}, broadcast=True)
+            _emit_kanban_columns_updated({"action": "reordered", "project_id": project_id})
             print(f"[KANBAN] Event emitted successfully")
         except Exception as e:
             print(f"[KANBAN] Failed to emit event: {e}")
@@ -590,10 +581,8 @@ def apply_template(template_id):
 
     db.session.expire_all()
     try:
-        socketio.emit(
-            "kanban_columns_updated",
-            {"action": "template_applied", "template_id": template_id, "project_id": project_id},
-            broadcast=True,
+        _emit_kanban_columns_updated(
+            {"action": "template_applied", "template_id": template_id, "project_id": project_id}
         )
     except Exception as e:
         print(f"[KANBAN] Failed to emit event: {e}")

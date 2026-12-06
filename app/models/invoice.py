@@ -1,8 +1,8 @@
-from datetime import datetime
 from decimal import Decimal
 
 from app import db
-from app.utils.invoice_numbering import allocate_next_invoice_number
+from app.utils.invoice_numbering import allocate_next_invoice_number, default_issue_date
+from app.utils.timezone import utc_now_naive
 
 
 class Invoice(db.Model):
@@ -28,10 +28,10 @@ class Invoice(db.Model):
     quote_id = db.Column(db.Integer, db.ForeignKey("quotes.id"), nullable=True, index=True)
 
     # Invoice details
-    issue_date = db.Column(db.Date, nullable=False, default=datetime.utcnow().date)
+    issue_date = db.Column(db.Date, nullable=False, default=default_issue_date)
     due_date = db.Column(db.Date, nullable=False)
     status = db.Column(
-        db.String(20), default="draft", nullable=False
+        db.String(20), default="draft", nullable=False, index=True
     )  # 'draft', 'issued', 'sent', 'paid', 'overdue', 'cancelled'(void)
 
     # Billing information
@@ -62,7 +62,7 @@ class Invoice(db.Model):
     payment_notes = db.Column(db.Text, nullable=True)
     amount_paid = db.Column(db.Numeric(10, 2), nullable=True, default=0)
     payment_status = db.Column(
-        db.String(20), nullable=False, default="unpaid"
+        db.String(20), nullable=False, default="unpaid", index=True
     )  # 'unpaid', 'partially_paid', 'fully_paid', 'overpaid'
 
     # Per-invoice VAT category override for Factur-X / ZUGFeRD (nullable = use settings default)
@@ -85,8 +85,8 @@ class Invoice(db.Model):
 
     # Metadata
     created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now_naive, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utc_now_naive, onupdate=utc_now_naive, nullable=False)
     integration_metadata = db.Column(db.JSON, nullable=True)
 
     # Seller ("From") and payment account, from the optional Legal entities module.
@@ -99,6 +99,13 @@ class Invoice(db.Model):
     )
     seller_snapshot = db.Column(db.JSON, nullable=True)  # copy of the entity's details when issued
     payment_details_text = db.Column(db.Text, nullable=True)  # copy of the payment text, {IBAN} filled in
+    # Number series of the legal entity the number came from, and the number the client sees
+    # (PDF, emails, portal). Empty printed number: the invoice number is printed, as before.
+    number_series_id = db.Column(
+        db.Integer, db.ForeignKey("billing_entity_number_series.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    printed_number = db.Column(db.String(50), nullable=True)
+    printed_number_edited = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     # How hours become lines (see app.utils.invoice_time_entry_items) and the period billed
     period_start = db.Column(db.Date, nullable=True)
@@ -107,6 +114,9 @@ class Invoice(db.Model):
     line_template = db.Column(db.String(255), nullable=True)
     # How project costs become lines: "cost" (a line per cost), "category" or "one_line"; None: per cost
     costs_layout = db.Column(db.String(20), nullable=True)
+    # The invoice PDF is followed by the expenses' receipts / the project costs' supplier bills
+    attach_receipts = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    attach_bills = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     # Relationships
     project = db.relationship("Project", backref="invoices")
@@ -124,6 +134,7 @@ class Invoice(db.Model):
     extra_goods = db.relationship("ExtraGood", backref="invoice", lazy="dynamic", cascade="all, delete-orphan")
     billing_entity = db.relationship("BillingEntity", foreign_keys=[billing_entity_id])
     payment_account = db.relationship("PaymentAccount", foreign_keys=[payment_account_id])
+    number_series = db.relationship("BillingEntityNumberSeries", foreign_keys=[number_series_id])
 
     def __init__(self, invoice_number, project_id, client_name, due_date, created_by, client_id, **kwargs):
         self.invoice_number = invoice_number
@@ -138,7 +149,7 @@ class Invoice(db.Model):
         self.client_email = kwargs.get("client_email")
         self.client_address = kwargs.get("client_address")
         self.buyer_reference = kwargs.get("buyer_reference")
-        self.issue_date = kwargs.get("issue_date", datetime.utcnow().date())
+        self.issue_date = kwargs.get("issue_date") or default_issue_date()
         self.notes = kwargs.get("notes")
         self.terms = kwargs.get("terms")
         self.tax_rate = Decimal(str(kwargs.get("tax_rate", 0)))
@@ -172,16 +183,54 @@ class Invoice(db.Model):
         return f"<Invoice {self.invoice_number} ({self.client_name})>"
 
     @property
+    def display_number(self):
+        """The number the client sees (PDF, emails, portal): the printed number, else the invoice number."""
+        return self.printed_number or self.invoice_number
+
+    @property
+    def printed_differs(self):
+        """True when the client sees another number than the invoice number (lists add "· No. 20")."""
+        return bool(self.printed_number) and self.printed_number != self.invoice_number
+
+    @property
+    def display_client_name(self):
+        """Client name for lists/search/exports: live record, fallback to document snapshot."""
+        return self.client.name if self.client else self.client_name
+
+    @property
+    def display_client_email(self):
+        """Client email for navigation; document paths should use client_email snapshot."""
+        if self.client and self.client.email:
+            return self.client.email
+        return self.client_email
+
+    @property
+    def display_client_address(self):
+        """Client address for navigation; document paths should use client_address snapshot."""
+        if self.client and self.client.address:
+            return self.client.address
+        return self.client_address
+
+    def sync_client_snapshot_from_client(self):
+        """Copy live Client name/email/address onto this invoice's document snapshot fields."""
+        client = self.client
+        if not client:
+            return
+        self.client_name = client.name
+        self.client_email = client.email
+        self.client_address = client.address
+
+    @property
     def is_overdue(self):
         """Check if invoice is overdue"""
-        return self.status in ["sent", "issued", "overdue"] and datetime.utcnow().date() > self.due_date
+        return self.status in ["sent", "issued", "overdue"] and utc_now_naive().date() > self.due_date
 
     @property
     def days_overdue(self):
         """Calculate days overdue"""
         if not self.is_overdue:
             return 0
-        return (datetime.utcnow().date() - self.due_date).days
+        return (utc_now_naive().date() - self.due_date).days
 
     @property
     def is_paid(self):
@@ -248,7 +297,7 @@ class Invoice(db.Model):
         )
 
         self.amount_paid = (self.amount_paid or 0) + Decimal(str(amount))
-        self.payment_date = payment_date or datetime.utcnow().date()
+        self.payment_date = payment_date or utc_now_naive().date()
         if payment_method:
             self.payment_method = payment_method
         if payment_reference:
@@ -262,18 +311,27 @@ class Invoice(db.Model):
         if self.status == "cancelled":
             pass
         elif self.payment_status == "fully_paid":
+            from app.utils.billing_entities import give_settings_number
+
+            give_settings_number(self, "paid")
             self.status = "paid"
         elif self.payment_status in ["partially_paid", "overpaid"]:
             # Keep current status but ensure it's not 'paid' if only partially paid
             if self.payment_status == "partially_paid" and self.status == "paid":
                 self.status = "sent"
 
-    def release_invoiced_costs_and_expenses(self):
-        """Make this invoice's project costs, expenses and prepaid hours billable again.
+    def release_invoiced_costs_and_expenses(self, keep_goods_copy=False):
+        """Make this invoice's project costs, expenses, project goods and prepaid hours billable again.
 
         Call before deleting the invoice. The database only clears their
         ``invoice_id``; ``invoiced`` would stay True and keep them off every
         later invoice.
+
+        A good moved onto the invoice from its project (``project_id`` set) goes back to the project:
+        its ``invoice_id`` is cleared directly, never through ``extra_goods`` (that would delete it as an
+        orphan). With ``keep_goods_copy`` (an invoice being cancelled, not deleted) the good stays on the
+        invoice without a project and the project gets a copy of it (``ExtraGood.hand_back``), so the
+        cancelled invoice and its PDF stay as they were.
 
         Prepaid hours used by the invoice are given back the same way
         ``PrepaidHoursAllocator`` does before it recalculates an invoice: the
@@ -284,11 +342,21 @@ class Invoice(db.Model):
         unique ``time_entry_id``.
         """
         from .client_prepaid_consumption import ClientPrepaidConsumption
+        from .extra_good import ExtraGood
         from .project_cost import ProjectCost
         from .time_entry import TimeEntry
 
         for cost in ProjectCost.query.filter_by(invoice_id=self.id).all():
             cost.unmark_as_invoiced()
+        project_goods = ExtraGood.query.filter(ExtraGood.invoice_id == self.id, ExtraGood.project_id.isnot(None)).all()
+        for good in project_goods:
+            if keep_goods_copy:
+                db.session.add(good.hand_back())
+            else:
+                good.invoice_id = None
+        if project_goods:
+            # Written now: deleting the invoice next must not find them among its goods
+            db.session.flush()
         for expense in self.expenses.all():
             expense.unmark_as_invoiced()
 
@@ -445,7 +513,7 @@ class Invoice(db.Model):
         try:
             from .tax_rule import TaxRule  # local import to avoid circular
 
-            today = self.issue_date or datetime.utcnow().date()
+            today = self.issue_date or utc_now_naive().date()
             query = TaxRule.query.filter(TaxRule.active == True)
             # constrain by date range
             query = query.filter(
@@ -486,6 +554,8 @@ class Invoice(db.Model):
         return {
             "id": self.id,
             "invoice_number": self.invoice_number,
+            "printed_number": self.printed_number,
+            "number_series_id": self.number_series_id,
             "project_id": self.project_id,
             "client_name": self.client_name,
             "client_email": self.client_email,
@@ -541,7 +611,7 @@ class InvoiceItem(db.Model):
     invoice_id = db.Column(db.Integer, db.ForeignKey("invoices.id"), nullable=False, index=True)
 
     # Item details
-    description = db.Column(db.String(500), nullable=False)
+    description = db.Column(db.Text, nullable=False)
     quantity = db.Column(db.Numeric(10, 2), nullable=False, default=1)  # Hours
     unit_price = db.Column(db.Numeric(10, 2), nullable=False)  # Hourly rate
     total_amount = db.Column(db.Numeric(10, 2), nullable=False)
@@ -574,7 +644,7 @@ class InvoiceItem(db.Model):
     is_stock_item = db.Column(db.Boolean, default=False, nullable=False)
 
     # Metadata
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now_naive, nullable=False)
 
     # Relationships
     stock_item = db.relationship("StockItem", foreign_keys=[stock_item_id], lazy="joined")

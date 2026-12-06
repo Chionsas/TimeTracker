@@ -43,7 +43,7 @@
 
         sparklineContainers.forEach(container => {
             const data = JSON.parse(container.getAttribute('data-sparkline'));
-            const color = container.getAttribute('data-color') || '#4F46E5';
+            const color = container.getAttribute('data-color') || '#1B4D89';
             const id = container.id || 'sparkline-' + Math.random().toString(36).substr(2, 9);
 
             if (!container.id) {
@@ -57,7 +57,7 @@
     /**
      * Create a sparkline chart
      */
-    function createSparkline(containerId, data, color = '#4F46E5') {
+    function createSparkline(containerId, data, color = '#1B4D89') {
         const container = document.getElementById(containerId);
         if (!container) return;
 
@@ -299,6 +299,7 @@
         // Start real-time update interval — skip while tab is hidden (#703)
         realTimeUpdateInterval = setInterval(() => {
             if (typeof document !== 'undefined' && document.hidden) return;
+            if (typeof window !== 'undefined' && window.__TT_DASHBOARD_EDITING) return;
             updateDashboardData();
         }, 30000); // Update every 30 seconds
 
@@ -439,7 +440,7 @@
                 const container = document.querySelector(`[data-sparkline-id="${key}"]`);
                 const series = data[key];
                 if (container && Array.isArray(series) && series.length > 0) {
-                    const color = container.getAttribute('data-color') || '#4F46E5';
+                    const color = container.getAttribute('data-color') || '#1B4D89';
                     createSparkline(container.id || `sparkline-${key}`, series, color);
                 }
             });

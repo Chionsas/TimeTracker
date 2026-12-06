@@ -12,7 +12,7 @@
     title_text=category.name,
     subtitle_text=category.description if category.description else _('Expense Category Details'),
     breadcrumbs=breadcrumbs,
-    actions_html='<a href="' + url_for("expense_categories.edit_category", category_id=category.id) + '" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"><i class="fas fa-edit mr-2"></i>' + _('Edit Category') + '</a>'
+    actions_html='<a href="' + url_for("expense_categories.edit_category", category_id=category.id) + '" class="btn btn-primary"><i class="fas fa-edit mr-2"></i>' + _('Edit Category') + '</a>'
 ) }}
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -192,11 +192,11 @@
             </h3>
 
             <div class="space-y-2">
-                <a href="{{ url_for('expense_categories.edit_category', category_id=category.id) }}" class="block w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors text-center">
+                <a href="{{ url_for('expense_categories.edit_category', category_id=category.id) }}" class="block w-full btn btn-primary text-center">
                     <i class="fas fa-edit mr-2"></i>{{ _('Edit Category') }}
                 </a>
 
-                <form method="POST" action="{{ url_for('expense_categories.delete_category', category_id=category.id) }}" onsubmit="return confirm('{{ _('Are you sure you want to deactivate this category?') }}');">
+                <form method="POST" action="{{ url_for('expense_categories.delete_category', category_id=category.id) }}" data-confirm="{{ _('Are you sure you want to deactivate this category?') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="block w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
                         <i class="fas fa-ban mr-2"></i>{{ _('Deactivate') }}

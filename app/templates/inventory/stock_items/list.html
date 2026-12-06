@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import page_header, empty_state %}
+{% from "components/ui.html" import page_header, empty_state, pagination_nav %}
 
 {% block content %}
 {% set breadcrumbs = [
@@ -12,11 +12,11 @@
     title_text=_('Stock Items'),
     subtitle_text=_('Manage your inventory items'),
     breadcrumbs=breadcrumbs,
-    actions_html='<a href="' + url_for("inventory.new_stock_item") + '" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"><i class="fas fa-plus mr-2"></i>' + _('Create Stock Item') + '</a>' if (current_user.is_admin or has_permission('manage_stock_items')) else None
+    actions_html='<a href="' + url_for("inventory.new_stock_item") + '" class="btn btn-primary"><i class="fas fa-plus mr-2"></i>' + _('Create Stock Item') + '</a>' if (current_user.is_admin or has_permission('manage_stock_items')) else None
 ) }}
 
 <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl border border-border-light dark:border-border-dark shadow-sm mb-6">
-    <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div>
             <label for="stock-items-filter-search" class="form-label">{{ _('Search') }}</label>
             <input type="text" name="search" id="stock-items-filter-search" value="{{ search or '' }}" class="form-input" placeholder="{{ _('SKU, Name, Barcode...') }}">
@@ -37,7 +37,13 @@
             </label>
         </div>
         <div class="flex items-end">
-            <button type="submit" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors w-full">{{ _('Filter') }}</button>
+            <label class="flex items-center">
+                <input type="checkbox" name="low_stock" value="true" {% if low_stock_only %}checked{% endif %} class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary">
+                <span class="ml-2 text-sm">{{ _('Low Stock Only') }}</span>
+            </label>
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="btn btn-primary w-full">{{ _('Filter') }}</button>
         </div>
     </form>
 </div>
@@ -108,15 +114,16 @@
         </tbody>
     </table>
     </div>
+    {{ pagination_nav(pagination, 'inventory.list_stock_items', pagination_url_params|default({}), aria_label=_('Stock items pagination')) }}
     {% else %}
     {% set actions %}
     {% if current_user.is_admin or has_permission('manage_stock_items') %}
-    <a href="{{ url_for('inventory.new_stock_item') }}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+    <a href="{{ url_for('inventory.new_stock_item') }}" class="btn btn-primary">
         <i class="fas fa-plus mr-2"></i>{{ _('Create Stock Item') }}
     </a>
     {% endif %}
     {% endset %}
-    {% if search or category %}
+    {% if search or category or low_stock_only %}
         {{ empty_state('fas fa-cubes', _('No Stock Items Match Your Filters'), _('Try adjusting your filters to see more results.'), actions, type='no-results') }}
     {% else %}
         {{ empty_state('fas fa-cubes', _('No Stock Items Yet'), _('Create stock items to track quantities, locations, and movements.'), actions, type='no-data') }}

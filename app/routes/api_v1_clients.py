@@ -135,6 +135,18 @@ def _resolve_actor_for_invoice_unbilled():
                 resp.headers["Retry-After"] = str(retry_after)
                 return None, (resp, resp.status_code)
         except Exception as e:
+            flask_env = (current_app.config.get("FLASK_ENV") or "production").strip().lower()
+            if flask_env == "production" and not current_app.config.get("TESTING"):
+                current_app.logger.error("API token rate limit check failed (rejecting request): %s", e, exc_info=True)
+                resp = jsonify(
+                    {
+                        "error": "Service Unavailable",
+                        "message": "Rate limiting temporarily unavailable. Try again later.",
+                        "error_code": "rate_limit_unavailable",
+                    }
+                )
+                resp.status_code = 503
+                return None, (resp, resp.status_code)
             current_app.logger.warning("API token rate limit check failed (allowing request): %s", e)
         try:
             api_token.record_usage(request.remote_addr)
@@ -197,16 +209,30 @@ def post_client_invoice_unbilled(client_id):
     result = InvoiceService().create_client_unbilled_invoice(client_id, acting_user_id=user.id)
     if not result.get("success"):
         err = result.get("error", "unknown")
-        if err == "not_found":
-            return jsonify({"error": "not_found", "message": result.get("message", "Not found")}), 404
-        return (
-            jsonify(
-                {
-                    "error": err,
-                    "message": result.get("message", "Cannot create invoice."),
-                }
-            ),
-            400,
+        # Fixed messages only — never echo service/exception text to clients
+        if result.get("message") and err not in (
+            "not_found",
+            "no_unbilled_entries",
+            "no_project_entries",
+            "database_error",
+        ):
+            current_app.logger.info(
+                "create_client_unbilled_invoice failed for client %s (%s): %s",
+                client_id,
+                err,
+                result.get("message"),
+            )
+        _unbilled_messages = {
+            "not_found": "Client not found",
+            "no_unbilled_entries": "No unbilled time entries for this client.",
+            "no_project_entries": "Unbilled time without a project cannot be invoiced; assign a project first.",
+            "database_error": "Could not create invoice due to a database error.",
+        }
+        status = 404 if err == "not_found" else 400
+        return error_response(
+            _unbilled_messages.get(err, "Cannot create invoice."),
+            status_code=status,
+            error_code=err,
         )
 
     return (
@@ -237,6 +263,11 @@ def update_client_api(client_id):
     from decimal import Decimal
 
     from app.services import ClientService
+    from app.utils.api_object_auth import require_client_access
+
+    err = require_client_access(client_id, edit=True)
+    if err:
+        return err
 
     data = request.get_json() or {}
     allowed = {}
