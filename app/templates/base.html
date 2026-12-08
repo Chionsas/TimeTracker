@@ -806,13 +806,16 @@
                 || document.querySelector('[data-dropdown="' + id + '"]');
             if (!dropdown || !btn) return;
 
+            const inSidebar = !!(sidebar && sidebar.contains(btn));
             const collapsed = document.documentElement.classList.contains('sidebar-collapsed')
                 || (document.getElementById('appShell') || {}).classList.contains('sidebar-collapsed');
-            if (collapsed && window.innerWidth >= 768) return;
+            // A collapsed sidebar shows its submenus in the flyout instead; top-bar menus open either way.
+            if (inSidebar && collapsed && window.innerWidth >= 768) return;
 
             const willOpen = dropdown.classList.contains('hidden');
 
-            if (sidebar) {
+            closeTopbarDropdowns(inSidebar ? null : id);
+            if (inSidebar) {
                 sidebar.querySelectorAll('[data-dropdown]').forEach(function(otherBtn) {
                     const otherId = otherBtn.getAttribute('data-dropdown');
                     if (otherId === id) return;
@@ -842,14 +845,47 @@
             });
         })();
 
+        // Top-bar menus (language, user, more tools): the [data-dropdown] buttons outside #sidebar.
+        function topbarDropdownButtons() {
+            return Array.prototype.filter.call(document.querySelectorAll('[data-dropdown]'), function(btn) {
+                return !btn.closest('#sidebar');
+            });
+        }
+
+        function closeTopbarDropdowns(exceptId) {
+            topbarDropdownButtons().forEach(function(btn) {
+                const id = btn.getAttribute('data-dropdown');
+                if (id === exceptId) return;
+                const menu = document.getElementById(id);
+                if (menu) menu.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+
         document.addEventListener('click', function(e) {
-            var dropdownBtn = e.target.closest('#sidebar [data-dropdown]');
+            var dropdownBtn = e.target.closest('[data-dropdown]');
             if (dropdownBtn) {
                 toggleDropdown(dropdownBtn.getAttribute('data-dropdown'), e);
                 return;
             }
+            var insideTopbarMenu = topbarDropdownButtons().some(function(btn) {
+                const menu = document.getElementById(btn.getAttribute('data-dropdown'));
+                return menu && menu.contains(e.target);
+            });
+            if (!insideTopbarMenu) closeTopbarDropdowns();
             var noPropEl = e.target.closest('[data-no-propagation]');
             if (noPropEl) e.stopPropagation();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            var open = topbarDropdownButtons().filter(function(btn) {
+                const menu = document.getElementById(btn.getAttribute('data-dropdown'));
+                return menu && !menu.classList.contains('hidden');
+            });
+            if (!open.length) return;
+            closeTopbarDropdowns();
+            open[0].focus();
         });
     </script>
 
