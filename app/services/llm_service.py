@@ -105,6 +105,7 @@ class AIProviderConfig:
     context_limit: int
     system_prompt: str
     routing_strategy: str = ""
+    reasoning_effort: str = ""
 
     @classmethod
     def from_settings(cls) -> "AIProviderConfig":
@@ -123,6 +124,7 @@ class AIProviderConfig:
             "timeout_seconds": self.timeout_seconds,
             "context_limit": self.context_limit,
             "routing_strategy": self.routing_strategy or None,
+            "reasoning_effort": self.reasoning_effort or None,
         }
 
     def chat_completions_url(self) -> str:
@@ -361,6 +363,8 @@ class LLMService:
             "temperature": 0.2,
             "max_tokens": max_tokens,
         }
+        if self.config.reasoning_effort:
+            payload["reasoning_effort"] = self.config.reasoning_effort
         try:
             response = requests.post(url, headers=headers, json=payload, timeout=self.config.timeout_seconds)
             response.raise_for_status()

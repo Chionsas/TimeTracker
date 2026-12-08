@@ -160,6 +160,7 @@ Used by the server-side AI helper (`/api/ai/*`, Admin → System Settings). In t
 - AI_API_KEY: Required when `AI_PROVIDER=openai_compatible`. Empty for Ollama.
 - AI_TIMEOUT_SECONDS: HTTP timeout for provider requests. Default in root compose: `60`.
 - AI_CONTEXT_LIMIT: Max recent time entries included in context. Default: `40`.
+- AI_REASONING_EFFORT: Sent to the provider as `reasoning_effort` (e.g. `none`, `low`, `medium`, `high`). Unset by default, so the provider decides. `none` turns off thinking on reasoning models such as Gemma 4 or Qwen 3 on Ollama, which otherwise can take tens of seconds per reply.
 - OLLAMA_KEEP_ALIVE: Passed to the `ollama` service (how long models stay loaded). Default: `5m`.
 
 ### Analytics & Telemetry (optional)

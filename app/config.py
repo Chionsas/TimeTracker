@@ -410,6 +410,10 @@ class Config:
     AI_API_KEY = os.getenv("AI_API_KEY", "").strip()
     AI_TIMEOUT_SECONDS = max(1, int(os.getenv("AI_TIMEOUT_SECONDS", "30")))
     AI_CONTEXT_LIMIT = max(5, int(os.getenv("AI_CONTEXT_LIMIT", "40")))
+    # Sent as the OpenAI-compatible "reasoning_effort" only when set: thinking models
+    # (e.g. Gemma 4 on Ollama) otherwise spend tens of seconds on hidden reasoning,
+    # while some providers reject the field for models that do not reason.
+    AI_REASONING_EFFORT = os.getenv("AI_REASONING_EFFORT", "").strip().lower()
     AI_SYSTEM_PROMPT = os.getenv(
         "AI_SYSTEM_PROMPT",
         "You are TimeTracker's AI helper. Be concise, explain assumptions, and return suggested actions only when the user asks for changes.",

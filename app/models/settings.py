@@ -534,6 +534,8 @@ class Settings(db.Model):
         if routing_strategy not in ROUTING_STRATEGIES:
             routing_strategy = ""
 
+        reasoning_effort = (cfg("AI_REASONING_EFFORT", "") or "").strip().lower()
+
         try:
             timeout = max(1, int(timeout))
         except (TypeError, ValueError):
@@ -554,6 +556,7 @@ class Settings(db.Model):
             "context_limit": context_limit,
             "system_prompt": system_prompt,
             "routing_strategy": routing_strategy,
+            "reasoning_effort": reasoning_effort,
             "suggested_models": list(preset.get("suggested_models") or []),
             "requires_key": bool(preset.get("requires_key")),
             "preset_base_url": (preset.get("base_url") or ""),
