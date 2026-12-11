@@ -10,6 +10,8 @@ _NATIVE_CLIENT_ALLOWED_ENDPOINTS = frozenset(
         "auth.login",
         "auth.logout",
         "static",
+        # gettext() catalog for the portal's own scripts (toasts, confirm dialog)
+        "i18n.catalog_js",
         "setup.initial_setup",
         "main.health_check",
         "main.readiness_check",

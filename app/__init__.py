@@ -824,6 +824,7 @@ def create_app(config=None):
                 "auth.two_factor",
                 "auth.two_factor_setup",
                 "static",
+                "i18n.catalog_js",
                 "setup.initial_setup",
                 "main.health_check",
                 "main.readiness_check",
@@ -866,6 +867,7 @@ def create_app(config=None):
             skip_routes = [
                 "setup.initial_setup",
                 "static",
+                "i18n.catalog_js",
                 "auth.login",
                 "auth.logout",
                 "main.health_check",
