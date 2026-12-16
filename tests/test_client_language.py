@@ -40,9 +40,7 @@ def test_visitor_switch_overrides_client_language_only_in_portal(app, client, te
     client_id = _portal_client(test_client, "de")
     with client.session_transaction() as sess:
         sess["client_portal_id"] = client_id
-    resp = client.post(
-        "/client-portal/language", data={"language": "fr", "next": "/client-portal/dashboard"}
-    )
+    resp = client.post("/client-portal/language", data={"language": "fr", "next": "/client-portal/dashboard"})
     assert resp.status_code in (302, 303)
     assert resp.headers["Location"].endswith("/client-portal/dashboard")
     with client.session_transaction() as sess:
@@ -125,3 +123,29 @@ def test_portal_shows_notifications_in_visitor_language(app, client, test_client
     assert "Pasiektas etapas: M1" in html
     assert "Projekto etapas" in html  # type badge
     assert "Milestone Reached" not in html
+
+
+@pytest.mark.routes
+def test_notification_amount_follows_display_locale(app, test_client):
+    from flask_babel import force_locale
+
+    from app.models.client_notification import ClientNotification
+    from app.services.client_notification_service import ClientNotificationService, _text
+    from app.utils.i18n_helpers import N_
+
+    with app.test_request_context():
+        ClientNotificationService().create_notification(
+            client_id=test_client.id,
+            notification_type="invoice_paid",
+            title=_text(N_("Invoice Paid: %(invoice_number)s"), invoice_number="INV-1"),
+            message=_text(
+                N_("Payment of %(amount)s %(currency)s has been received for invoice %(invoice_number)s."),
+                amount=1325.0,
+                currency="EUR",
+                invoice_number="INV-1",
+            ),
+        )
+        stored = ClientNotification.query.filter_by(client_id=test_client.id).one()
+        assert "1,325.00 EUR" in stored.message  # not "1325.0"
+        with force_locale("lt"):
+            assert "1\xa0325,00 EUR" in stored.localized("message")

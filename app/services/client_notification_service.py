@@ -12,7 +12,12 @@ from flask_babel import gettext as _
 
 from app import db
 from app.models import Client, Contact
-from app.models.client_notification import ClientNotification, ClientNotificationPreferences, NotificationType
+from app.models.client_notification import (
+    ClientNotification,
+    ClientNotificationPreferences,
+    NotificationType,
+    format_params,
+)
 from app.utils.email import send_template_email
 from app.utils.i18n_helpers import N_, in_client_locale
 
@@ -59,7 +64,7 @@ class ClientNotificationService:
             # JSON keeps str/int/float; amounts are Decimal, and "%s" shows both the same.
             params = {k: v if v is None or isinstance(v, (str, int, float)) else str(v) for k, v in params.items()}
             i18n[field] = [message, params]
-            return _(message, **params)
+            return _(message, **format_params(params))
 
         title = render("title", title)
         message = render("message", message)

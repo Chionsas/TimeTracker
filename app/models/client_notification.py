@@ -5,7 +5,7 @@ Client Notification models for client portal notifications
 import enum
 from datetime import datetime
 
-from flask_babel import gettext
+from flask_babel import format_decimal, gettext
 
 from app import db
 from app.utils.timezone import now_in_app_timezone
@@ -25,6 +25,18 @@ class NotificationType(enum.Enum):
     COMMENT_ADDED = "comment_added"
     FILE_UPLOADED = "file_uploaded"
     GENERAL = "general"
+
+
+def format_params(params):
+    """Notification parameters as shown to people: an ``amount`` in the current
+    locale's number format ("1,234.50" in en, "1 234,50" in lt)."""
+    amount = params.get("amount")
+    if amount is None:
+        return params
+    try:
+        return {**params, "amount": format_decimal(float(amount), format="#,##0.00")}
+    except (TypeError, ValueError):
+        return params
 
 
 class ClientNotification(db.Model):
@@ -74,7 +86,7 @@ class ClientNotification(db.Model):
         if not entry:
             return getattr(self, field)
         message, params = entry
-        return gettext(message, **params)
+        return gettext(message, **format_params(params))
 
     def mark_as_read(self):
         """Mark notification as read"""
