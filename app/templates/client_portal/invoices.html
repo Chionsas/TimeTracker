@@ -27,7 +27,7 @@
            bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-700
            {% endif %}">
             <i class="fas fa-list"></i>
-            <span>{{ _('All') }}</span>
+            <span>{{ pgettext('invoice filter', 'All') }}</span>
         </a>
         <a href="{{ url_for('client_portal.invoices', status='paid') }}"
            class="px-5 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 flex items-center space-x-2

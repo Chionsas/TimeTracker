@@ -20,7 +20,7 @@
     <div class="flex flex-wrap gap-2">
         <a href="{{ url_for('client_portal.issues', status='all') }}"
            class="px-3 py-1.5 rounded text-sm {% if status_filter == 'all' %}bg-primary text-white{% else %}bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark{% endif %}">
-            {{ _('All') }}
+            {{ pgettext('issue filter', 'All') }}
         </a>
         <a href="{{ url_for('client_portal.issues', status='open') }}"
            class="px-3 py-1.5 rounded text-sm {% if status_filter == 'open' %}bg-primary text-white{% else %}bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark{% endif %}">

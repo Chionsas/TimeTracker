@@ -28516,6 +28516,16 @@ msgstr "Atmesta"
 msgid "All"
 msgstr "Visi"
 
+#: app/templates/client_portal/invoices.html:30
+msgctxt "invoice filter"
+msgid "All"
+msgstr "Visos"
+
+#: app/templates/client_portal/issues.html:23
+msgctxt "issue filter"
+msgid "All"
+msgstr "Visos"
+
 #: app/templates/client_portal/approvals.html:172
 #: app/templates/client_portal/notifications.html:108
 #: app/templates/email/client_notification.html:20
