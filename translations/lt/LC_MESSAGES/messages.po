@@ -7052,7 +7052,7 @@ msgstr "Kiekis"
 #: app/templates/invoices/_draft_other_items.html:134
 #: app/templates/invoices/edit_issued.html:42
 msgid "Unit price"
-msgstr "Vieneto kaina"
+msgstr "Kaina"
 
 #: app/routes/invoices.py:3697 app/templates/invoices/_draft_line.html:52
 msgid "Line VAT rate"
@@ -28731,7 +28731,7 @@ msgstr "Sąskaitos faktūros eilutės"
 #: app/utils/pdf_generator.py:1211 app/utils/pdf_generator_fallback.py:265
 #: app/utils/pdf_generator_fallback.py:617
 msgid "Unit Price"
-msgstr "Vieneto kaina"
+msgstr "Kaina"
 
 #: app/templates/client_portal/invoice_detail.html:111
 #: app/templates/payment_gateways/pay.html:3
