@@ -8,6 +8,7 @@ from app import db
 from app.models.gamification import Badge, Leaderboard
 from app.services.gamification_service import GamificationService
 from app.utils.db import safe_commit
+from app.utils.i18n_helpers import N_
 from app.utils.permissions import admin_or_permission_required
 
 gamification_bp = Blueprint("gamification", __name__)
@@ -18,8 +19,8 @@ def ensure_default_gamification_data():
     if Badge.query.count() == 0:
         defaults = [
             (
-                "First Entry",
-                "Log your first time entry",
+                N_("First Entry"),
+                N_("Log your first time entry"),
                 "fa-play",
                 "milestone",
                 {"type": "milestone", "milestone_type": "first_time_entry"},
@@ -27,8 +28,8 @@ def ensure_default_gamification_data():
                 "common",
             ),
             (
-                "10 Hours Tracked",
-                "Track 10 billable hours",
+                N_("10 Hours Tracked"),
+                N_("Track 10 billable hours"),
                 "fa-clock",
                 "achievement",
                 {"type": "time_tracked", "target_hours": 10},
@@ -36,8 +37,8 @@ def ensure_default_gamification_data():
                 "common",
             ),
             (
-                "100 Hours Tracked",
-                "Track 100 billable hours",
+                N_("100 Hours Tracked"),
+                N_("Track 100 billable hours"),
                 "fa-trophy",
                 "achievement",
                 {"type": "time_tracked", "target_hours": 100},
@@ -45,8 +46,8 @@ def ensure_default_gamification_data():
                 "rare",
             ),
             (
-                "7-Day Streak",
-                "Log time 7 days in a row",
+                N_("7-Day Streak"),
+                N_("Log time 7 days in a row"),
                 "fa-fire",
                 "streak",
                 {"type": "streak", "target_days": 7},
@@ -54,8 +55,8 @@ def ensure_default_gamification_data():
                 "rare",
             ),
             (
-                "First Task",
-                "Complete your first task",
+                N_("First Task"),
+                N_("Complete your first task"),
                 "fa-check",
                 "milestone",
                 {"type": "milestone", "milestone_type": "first_task"},
@@ -63,8 +64,8 @@ def ensure_default_gamification_data():
                 "common",
             ),
             (
-                "First Invoice",
-                "Create your first invoice",
+                N_("First Invoice"),
+                N_("Create your first invoice"),
                 "fa-file-invoice",
                 "milestone",
                 {"type": "milestone", "milestone_type": "first_invoice"},
@@ -72,8 +73,8 @@ def ensure_default_gamification_data():
                 "common",
             ),
             (
-                "Task Master",
-                "Complete 25 tasks",
+                N_("Task Master"),
+                N_("Complete 25 tasks"),
                 "fa-tasks",
                 "achievement",
                 {"type": "tasks_completed", "target_count": 25},
@@ -81,8 +82,8 @@ def ensure_default_gamification_data():
                 "epic",
             ),
             (
-                "Project Closer",
-                "Complete a project",
+                N_("Project Closer"),
+                N_("Complete a project"),
                 "fa-flag-checkered",
                 "achievement",
                 {"type": "projects_completed", "target_count": 1},
@@ -106,8 +107,8 @@ def ensure_default_gamification_data():
     if Leaderboard.query.filter_by(name="Weekly Hours").count() == 0:
         db.session.add(
             Leaderboard(
-                name="Weekly Hours",
-                description="Hours tracked this week",
+                name=N_("Weekly Hours"),
+                description=N_("Hours tracked this week"),
                 leaderboard_type="time_tracked",
                 period="weekly",
                 scope="global",

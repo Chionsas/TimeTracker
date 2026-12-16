@@ -47,7 +47,7 @@
     <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
         <div class="flex items-center justify-between mb-2">
             <i class="fas fa-sack-dollar text-amber-500"></i>
-            <span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-sky-100 text-sky-700"><i class="fas fa-info-circle mr-1"></i>Info</span>
+            <span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-sky-100 text-sky-700"><i class="fas fa-info-circle mr-1"></i>{{ _('Info') }}</span>
         </div>
         <div class="text-2xl font-semibold text-amber-600" id="totalRevenue">-</div>
         <div class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('Potential Revenue') }}</div>
@@ -347,7 +347,7 @@ class EnhancedAnalyticsDashboard {
         if (!element) return;
         const isPositive = Number(change) >= 0;
         element.className = `inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${isPositive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
-        element.innerHTML = `<i class="fas fa-arrow-${isPositive ? 'up' : 'down'} mr-1"></i>${Math.abs(change || 0).toFixed(1)}%`;
+        element.innerHTML = `<i class="fas fa-arrow-${isPositive ? 'up' : 'down'} mr-1"></i>${formatNumber(Math.abs(change || 0), 1)}%`;
     }
 
     async loadInsights() {
@@ -414,7 +414,7 @@ class EnhancedAnalyticsDashboard {
                     plugins: { legend: { display: false }, tooltip: {
                         mode: 'index', intersect: false,
                         backgroundColor: 'rgba(255,255,255,0.9)', titleColor: '#111827', bodyColor: '#6b7280', borderColor: '#e5e7eb', borderWidth: 1, padding: 12,
-                        callbacks: { label: (c) => `${c.parsed.y.toFixed(1)}h` }
+                        callbacks: { label: (c) => `${formatNumber(c.parsed.y, 1)}h` }
                     }},
                     scales: { y: { beginAtZero: true, title: { display: true, text: i18n_analytics.hours_label || 'Hours' }, grid: { color: '#f3f4f6' } }, x: { title: { display: true, text: i18n_analytics.date_label || 'Date' }, grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45 } } },
                     interaction: { intersect: false, mode: 'index' }
@@ -744,7 +744,7 @@ class EnhancedAnalyticsDashboard {
                                 const label = ctx.label || '';
                                 const value = ctx.parsed || 0;
                                 const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-                                const pct = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                const pct = formatNumber(total > 0 ? (value / total) * 100 : 0, 1);
                                 return `${label}: ${formatMoney(value, this.currency)} (${pct}%)`;
                             }
                         }

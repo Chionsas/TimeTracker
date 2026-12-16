@@ -20,6 +20,7 @@ from app.utils.dexxter_export import (
     is_dexxter_exported,
     mark_dexxter_exported,
 )
+from app.utils.i18n_helpers import N_
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class DexxterConnector(BaseConnector):
     """File-based Dexxter export — ZIP of invoices for manual upload."""
 
     display_name = "Dexxter"
-    description = "Export sales invoices as PDF (+ optional UBL) for upload into Dexxter"
+    description = N_("Export sales invoices as PDF (+ optional UBL) for upload into Dexxter")
     icon = "dexxter"
 
     @property

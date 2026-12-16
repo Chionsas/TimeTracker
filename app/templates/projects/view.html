@@ -168,7 +168,7 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">{{ _('Billing') }}</h3>
-                    <p>{{ _('Billable') if project.billable else _('Not Billable') }} {% if project.hourly_rate %}({{ "%.2f"|format(project.hourly_rate)|locale_decimal }}/hr){% endif %}</p>
+                    <p>{{ _('Billable') if project.billable else _('Not Billable') }} {% if project.hourly_rate %}({{ _('%(rate)s/h', rate="%.2f"|format(project.hourly_rate)|locale_decimal) }}){% endif %}</p>
                     {% if current_user.is_admin or has_any_permission('edit_projects', 'edit_all_projects', 'edit_own_projects') %}
                     <a href="{{ url_for('projects.list_rates', project_id=project.id) }}" class="text-sm text-primary hover:underline">{{ _('Manage rate overrides') }}</a>
                     {% endif %}

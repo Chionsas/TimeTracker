@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  TimeTracker\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 00:30+0200\n"
+"POT-Creation-Date: 2026-12-08 23:35+0200\n"
 "PO-Revision-Date: 2026-10-12 02:33+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: lt\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.14.0\n"
 
 #: app/__init__.py:681 app/routes/client_portal.py:104
 #: app/routes/client_portal.py:111 app/routes/client_portal.py:286
@@ -393,6 +393,12 @@ msgstr "DATEV paruoštas (Berater %(consultant)s, Mandant %(client)s)"
 #, python-format
 msgid "Generated DATEV export with %(count)d invoices"
 msgstr "Sugeneruotas DATEV eksportas, sąskaitų faktūrų: %(count)d"
+
+#: app/integrations/dexxter.py:34
+msgid "Export sales invoices as PDF (+ optional UBL) for upload into Dexxter"
+msgstr ""
+"Pardavimo sąskaitų eksportas PDF (ir, jei reikia, UBL) formatu įkėlimui į"
+" Dexxter"
 
 #: app/integrations/github.py:23
 msgid "Sync issues and track time from GitHub"
@@ -886,6 +892,47 @@ msgstr "Prisijungta prie Xero organizacijos: %(name)s"
 #: app/integrations/xero.py:204
 msgid "Failed to retrieve organisation information"
 msgstr "Nepavyko gauti organizacijos informacijos"
+
+#: app/models/kanban_column.py:218
+#: app/templates/analytics/dashboard_improved.html:118
+#: app/templates/analytics/dashboard_improved.html:223
+#: app/templates/tasks/create.html:90 app/templates/tasks/list.html:25
+#: app/templates/tasks/list.html:69 app/templates/tasks/list.html:195
+#: app/templates/tasks/my_tasks.html:40 app/templates/tasks/my_tasks.html:131
+#: app/utils/i18n_helpers.py:57 app/utils/i18n_helpers.py:69
+msgid "To Do"
+msgstr "Reikia atlikti"
+
+#: app/models/kanban_column.py:228
+#: app/templates/analytics/dashboard_improved.html:114
+#: app/templates/analytics/dashboard_improved.html:222
+#: app/templates/client_portal/issues.html:31 app/templates/issues/edit.html:40
+#: app/templates/issues/list.html:40 app/templates/issues/view.html:101
+#: app/templates/milestones/form.html:32 app/templates/tasks/list.html:26
+#: app/templates/tasks/list.html:70 app/templates/tasks/list.html:196
+#: app/templates/tasks/my_tasks.html:57 app/templates/tasks/my_tasks.html:132
+#: app/utils/i18n_helpers.py:58 app/utils/i18n_helpers.py:70
+msgid "In Progress"
+msgstr "Vykdoma"
+
+#: app/models/kanban_column.py:238 app/routes/integrations.py:1725
+#: app/routes/integrations.py:1726 app/routes/integrations.py:1727
+#: app/routes/integrations.py:1728 app/routes/integrations.py:1729
+#: app/routes/integrations.py:1730 app/routes/integrations.py:1731
+#: app/routes/integrations.py:1733 app/routes/integrations.py:1734
+#: app/templates/analytics/dashboard_improved.html:224
+#: app/templates/integrations/wizard_linear.html:87
+#: app/templates/tasks/list.html:71 app/templates/tasks/list.html:197
+#: app/templates/tasks/my_tasks.html:74 app/templates/tasks/my_tasks.html:133
+#: app/utils/i18n_helpers.py:59 app/utils/i18n_helpers.py:71
+msgid "Review"
+msgstr "Peržiūra"
+
+#: app/models/kanban_column.py:248 app/templates/tasks/list.html:72
+#: app/templates/tasks/list.html:198 app/templates/tasks/my_tasks.html:134
+#: app/utils/i18n_helpers.py:60 app/utils/i18n_helpers.py:72
+msgid "Done"
+msgstr "Atlikta"
 
 #: app/payments/mollie_provider.py:38
 msgid "Mollie API key not configured"
@@ -4518,27 +4565,99 @@ msgstr "Nuskaityto kvito duomenų nerasta. Pirmiausia nuskaityk kvitą."
 msgid "Expense created successfully from scanned receipt"
 msgstr "Išlaida sukurta pagal nuskaitytą kvitą"
 
-#: app/routes/gamification.py:231
+#: app/routes/gamification.py:22
+msgid "First Entry"
+msgstr "Pirmasis įrašas"
+
+#: app/routes/gamification.py:23
+msgid "Log your first time entry"
+msgstr "Užregistruok pirmąjį laiko įrašą"
+
+#: app/routes/gamification.py:31
+msgid "10 Hours Tracked"
+msgstr "10 valandų"
+
+#: app/routes/gamification.py:32
+msgid "Track 10 billable hours"
+msgstr "Užregistruok 10 apmokestinamų valandų"
+
+#: app/routes/gamification.py:40
+msgid "100 Hours Tracked"
+msgstr "100 valandų"
+
+#: app/routes/gamification.py:41
+msgid "Track 100 billable hours"
+msgstr "Užregistruok 100 apmokestinamų valandų"
+
+#: app/routes/gamification.py:49
+msgid "7-Day Streak"
+msgstr "7 dienos iš eilės"
+
+#: app/routes/gamification.py:50
+msgid "Log time 7 days in a row"
+msgstr "Registruok laiką 7 dienas iš eilės"
+
+#: app/routes/gamification.py:58
+msgid "First Task"
+msgstr "Pirmoji užduotis"
+
+#: app/routes/gamification.py:59
+msgid "Complete your first task"
+msgstr "Užbaik pirmąją užduotį"
+
+#: app/routes/gamification.py:67
+msgid "First Invoice"
+msgstr "Pirmoji sąskaita"
+
+#: app/routes/gamification.py:68
+msgid "Create your first invoice"
+msgstr "Sukurk pirmąją sąskaitą faktūrą"
+
+#: app/routes/gamification.py:76
+msgid "Task Master"
+msgstr "Užduočių meistras"
+
+#: app/routes/gamification.py:77
+msgid "Complete 25 tasks"
+msgstr "Užbaik 25 užduotis"
+
+#: app/routes/gamification.py:85
+msgid "Project Closer"
+msgstr "Projektų užbaigėjas"
+
+#: app/routes/gamification.py:86
+msgid "Complete a project"
+msgstr "Užbaik projektą"
+
+#: app/routes/gamification.py:110
+msgid "Weekly Hours"
+msgstr "Savaitės valandos"
+
+#: app/routes/gamification.py:111
+msgid "Hours tracked this week"
+msgstr "Šią savaitę užregistruotos valandos"
+
+#: app/routes/gamification.py:232
 msgid "Badge created"
 msgstr "Ženklelis sukurtas"
 
-#: app/routes/gamification.py:238
+#: app/routes/gamification.py:239
 msgid "Badge activated"
 msgstr "Ženklelis aktyvuotas"
 
-#: app/routes/gamification.py:238
+#: app/routes/gamification.py:239
 msgid "Badge deactivated"
 msgstr "Ženklelis išjungtas"
 
-#: app/routes/gamification.py:247
+#: app/routes/gamification.py:248
 msgid "Leaderboard activated"
 msgstr "Lyderių lentelė aktyvuota"
 
-#: app/routes/gamification.py:247
+#: app/routes/gamification.py:248
 msgid "Leaderboard deactivated"
 msgstr "Lyderių lentelė išjungta"
 
-#: app/routes/gamification.py:262
+#: app/routes/gamification.py:263
 msgid "Leaderboard created"
 msgstr "Lyderių lentelė sukurta"
 
@@ -5023,21 +5142,9 @@ msgstr "Sinchronizavimo konfigūracija"
 #: app/templates/admin/oidc_setup_wizard.html:41
 #: app/templates/admin/pdf_layout.html:1937
 #: app/templates/admin/quote_pdf_layout.html:1725
+#: app/utils/module_registry.py:64
 msgid "Advanced"
 msgstr "Išplėstiniai nustatymai"
-
-#: app/routes/integrations.py:1725 app/routes/integrations.py:1726
-#: app/routes/integrations.py:1727 app/routes/integrations.py:1728
-#: app/routes/integrations.py:1729 app/routes/integrations.py:1730
-#: app/routes/integrations.py:1731 app/routes/integrations.py:1733
-#: app/routes/integrations.py:1734
-#: app/templates/analytics/dashboard_improved.html:224
-#: app/templates/integrations/wizard_linear.html:87
-#: app/templates/tasks/list.html:71 app/templates/tasks/list.html:197
-#: app/templates/tasks/my_tasks.html:74 app/templates/tasks/my_tasks.html:133
-#: app/utils/i18n_helpers.py:59 app/utils/i18n_helpers.py:71
-msgid "Review"
-msgstr "Peržiūra"
 
 #: app/routes/integrations.py:1726
 msgid "Instance"
@@ -5123,7 +5230,7 @@ msgstr "Darbo erdvė"
 #: app/templates/projects/view.html:6 app/templates/reports/builder.html:421
 #: app/templates/reports/unpaid_hours_report.html:76
 #: app/templates/reports/unpaid_hours_report.html:97
-#: app/utils/permissions_seed.py:17
+#: app/utils/module_registry.py:305 app/utils/permissions_seed.py:17
 msgid "Projects"
 msgstr "Projektai"
 
@@ -9815,6 +9922,7 @@ msgstr "Įtraukta į sąskaitą"
 #: app/templates/timer/edit_timer.html:369
 #: app/templates/timer/manual_entry.html:108
 #: app/templates/timer/time_entries_overview.html:98
+#: app/templates/timer/time_entries_overview.html:124
 #: app/templates/timer/timer_page.html:190
 #: app/templates/timer/view_timer.html:81 app/utils/email.py:165
 msgid "Client"
@@ -11054,7 +11162,10 @@ msgstr "neapmokėti"
 msgid "Invalid billable status"
 msgstr "Netinkama apmokestinimo būsena"
 
-#: app/routes/timer.py:3730 app/templates/main/productivity_dashboard.html:73
+#: app/routes/timer.py:3730
+#: app/templates/integrations/activitywatch_inbox.html:24
+#: app/templates/integrations/activitywatch_rules.html:24
+#: app/templates/main/productivity_dashboard.html:73
 #: app/templates/main/widgets/insights.html:28
 #: app/templates/main/widgets/insights.html:52
 #: app/templates/main/widgets/today_progress.html:47
@@ -11063,6 +11174,8 @@ msgid "billable"
 msgstr "apmokestinamų"
 
 #: app/routes/timer.py:3730
+#: app/templates/integrations/activitywatch_inbox.html:24
+#: app/templates/integrations/activitywatch_rules.html:24
 msgid "non-billable"
 msgstr "neapmokestinami"
 
@@ -12158,6 +12271,18 @@ msgstr "Nepavyko patvirtinti sąskaitos faktūros"
 msgid "Error rejecting invoice"
 msgstr "Nepavyko atmesti sąskaitos faktūros"
 
+#: app/services/invoice_costs_service.py:36
+msgid "By cost"
+msgstr "Kiekviena sąnauda atskirai"
+
+#: app/services/invoice_costs_service.py:36
+msgid "By category"
+msgstr "Pagal kategoriją"
+
+#: app/services/invoice_costs_service.py:36
+msgid "One line"
+msgstr "Viena eilutė"
+
 #: app/services/invoice_reminder_service.py:200
 #, python-format
 msgid "Payment reminder – invoice %(number)s (%(num)d day overdue)"
@@ -13165,7 +13290,7 @@ msgstr "Š"
 msgid "Sun"
 msgstr "Sk"
 
-#: app/static/calendar.js:1389
+#: app/static/calendar.js:1389 app/templates/admin/webhooks/list.html:50
 #, python-format
 msgid "+%(count)s more"
 msgstr "ir dar %(count)s"
@@ -13434,6 +13559,7 @@ msgstr "Trukmė"
 #: app/templates/email/working_time_weekly_exceeded.html:7
 #: app/templates/time_entry_templates/list.html:68
 #: app/templates/time_entry_templates/view.html:60
+#: app/templates/weekly_goals/view.html:142
 #, python-format
 msgid "%(hours)s hours"
 msgstr "%(hours)s val."
@@ -13658,6 +13784,7 @@ msgstr "pasirinkta"
 #: app/templates/inventory/warehouses/view.html:31
 #: app/templates/invoices/_invoices_list.html:27
 #: app/templates/invoices/_invoices_list.html:142
+#: app/templates/invoices/_invoices_list_dialogs.html:56
 #: app/templates/invoices/view.html:108 app/templates/issues/view.html:16
 #: app/templates/issues/view.html:19 app/templates/kanban/columns.html:150
 #: app/templates/kanban/templates.html:47 app/templates/mileage/list.html:163
@@ -13805,6 +13932,7 @@ msgstr "Rodoma %(start)s-%(end)s iš %(total)s"
 #: app/templates/invoice_approvals/request.html:38
 #: app/templates/invoices/_draft_delete_cancel.html:33
 #: app/templates/invoices/_invoices_list_dialogs.html:29
+#: app/templates/invoices/_invoices_list_dialogs.html:53
 #: app/templates/invoices/_invoices_list_dialogs.html:83
 #: app/templates/invoices/_invoices_list_dialogs.html:115
 #: app/templates/invoices/_step1_summary.html:20
@@ -13940,22 +14068,24 @@ msgstr "Eksportavimas pradėtas"
 #: app/static/error-handling-enhanced.js:208
 #: app/static/error-handling-enhanced.js:544
 msgid "Service temporarily unavailable. Please try again in a few moments."
-msgstr "Paslauga laikinai nepasiekiama. Po kelių akimirkų bandyk dar kartą."
+msgstr ""
+"Paslauga laikinai nepasiekiama. Po kelių akimirkų galima bandyti dar "
+"kartą."
 
 #: app/static/error-handling-enhanced.js:209
 #: app/static/error-handling-enhanced.js:543
 msgid "The server is temporarily unavailable. Please try again later."
-msgstr "Serveris laikinai nepasiekiamas. Bandyk vėliau."
+msgstr "Serveris laikinai nepasiekiamas. Galima bandyti vėliau."
 
 #: app/static/error-handling-enhanced.js:210
 #: app/static/error-handling-enhanced.js:534
 msgid "Unable to connect to the server. Please check your internet connection."
-msgstr "Nepavyko prisijungti prie serverio. Patikrink interneto ryšį."
+msgstr "Nepavyko prisijungti prie serverio. Reikėtų patikrinti interneto ryšį."
 
 #: app/static/error-handling-enhanced.js:211
 #: app/static/error-handling-enhanced.js:545
 msgid "Request timeout. Please try again."
-msgstr "Baigėsi užklausos laukimo laikas. Bandyk dar kartą."
+msgstr "Baigėsi užklausos laukimo laikas. Galima bandyti dar kartą."
 
 #: app/static/error-handling-enhanced.js:254
 msgid "Connection restored. Processing queued operations..."
@@ -13978,8 +14108,8 @@ msgstr "Nežinoma klaida"
 #: app/static/error-handling-enhanced.js:502
 msgid "Maximum retry attempts reached. Please try again later or contact support."
 msgstr ""
-"Pasiektas didžiausias bandymų skaičius. Bandyk vėliau arba susisiek su "
-"palaikymo komanda."
+"Pasiektas didžiausias bandymų skaičius. Galima bandyti vėliau arba "
+"kreiptis į palaikymo komandą."
 
 #: app/static/error-handling-enhanced.js:503
 #: app/static/error-handling-enhanced.js:604
@@ -13994,11 +14124,13 @@ msgstr "Įvyko klaida"
 
 #: app/static/error-handling-enhanced.js:535
 msgid "Invalid request. Please check your input and try again."
-msgstr "Netinkama užklausa. Patikrink įvestus duomenis ir bandyk dar kartą."
+msgstr ""
+"Netinkama užklausa. Reikia patikrinti įvestus duomenis ir bandyti dar "
+"kartą."
 
 #: app/static/error-handling-enhanced.js:536
 msgid "You need to log in to access this feature."
-msgstr "Prisijunk, kad galėtum naudotis šia funkcija."
+msgstr "Šia funkcija galima naudotis tik prisijungus."
 
 #: app/static/error-handling-enhanced.js:537
 msgid "You don't have permission to perform this action."
@@ -14011,16 +14143,16 @@ msgstr "Prašomas išteklius nerastas."
 #: app/static/error-handling-enhanced.js:539
 msgid "This action conflicts with existing data. Please refresh and try again."
 msgstr ""
-"Šis veiksmas prieštarauja esamiems duomenims. Atnaujink puslapį ir bandyk"
-" dar kartą."
+"Šis veiksmas prieštarauja esamiems duomenims. Reikia atnaujinti puslapį "
+"ir bandyti dar kartą."
 
 #: app/static/error-handling-enhanced.js:540
 msgid "Validation error. Please check your input."
-msgstr "Duomenų tikrinimo klaida. Patikrink įvestus duomenis."
+msgstr "Duomenų tikrinimo klaida. Reikia patikrinti įvestus duomenis."
 
 #: app/static/error-handling-enhanced.js:541
 msgid "Too many requests. Please wait a moment and try again."
-msgstr "Per daug užklausų. Palauk akimirką ir bandyk dar kartą."
+msgstr "Per daug užklausų. Reikia akimirką palaukti ir bandyti dar kartą."
 
 #: app/static/error-handling-enhanced.js:542
 msgid "A server error occurred. Our team has been notified."
@@ -14149,8 +14281,8 @@ msgid ""
 "An unexpected error occurred. Please refresh the page or contact support "
 "if the problem persists."
 msgstr ""
-"Įvyko netikėta klaida. Atnaujink puslapį arba, jei problema kartojasi, "
-"susisiek su palaikymo komanda."
+"Įvyko netikėta klaida. Galima atnaujinti puslapį, o jei problema "
+"kartojasi – kreiptis į palaikymo komandą."
 
 #: app/static/error-handling-enhanced.js:904
 msgid "Application Error"
@@ -14161,8 +14293,8 @@ msgid ""
 "An operation failed unexpectedly. Please try again or contact support if "
 "the problem persists."
 msgstr ""
-"Operacija netikėtai nepavyko. Bandyk dar kartą arba, jei problema "
-"kartojasi, susisiek su palaikymo komanda."
+"Operacija netikėtai nepavyko. Galima bandyti dar kartą, o jei problema "
+"kartojasi – kreiptis į palaikymo komandą."
 
 #: app/static/error-handling-enhanced.js:929
 msgid "Operation Failed"
@@ -14174,8 +14306,8 @@ msgid ""
 "Some features may not work properly: %(features)s. Please update your "
 "browser."
 msgstr ""
-"Kai kurios funkcijos gali neveikti tinkamai: %(features)s. Atnaujink "
-"naršyklę."
+"Kai kurios funkcijos gali neveikti tinkamai: %(features)s. Reikėtų "
+"atnaujinti naršyklę."
 
 #: app/static/error-handling-enhanced.js:962
 msgid "Browser Compatibility"
@@ -15313,7 +15445,7 @@ msgstr "Pažymėk kelis elementus, kad atliktum masinius veiksmus"
 #: app/templates/partials/_sidebar.html:379
 #: app/templates/saved_filters/list.html:4
 #: app/templates/saved_filters/list.html:8
-#: app/templates/saved_filters/list.html:13
+#: app/templates/saved_filters/list.html:13 app/utils/module_registry.py:786
 msgid "Saved Filters"
 msgstr "Išsaugoti filtrai"
 
@@ -15328,6 +15460,7 @@ msgstr "Išsaugok dažnai naudojamus filtrus, kad greitai juos pasiektum"
 #: app/templates/time_entry_templates/list.html:8
 #: app/templates/time_entry_templates/list.html:13
 #: app/templates/time_entry_templates/view.html:8
+#: app/utils/module_registry.py:468
 msgid "Time Entry Templates"
 msgstr "Laiko įrašų šablonai"
 
@@ -15339,6 +15472,7 @@ msgstr "Kurk periodinių laiko įrašų šablonus"
 #: app/templates/kanban/board.html:9 app/templates/kanban/board.html:55
 #: app/templates/main/help.html:31 app/templates/main/help.html:346
 #: app/templates/partials/_sidebar.html:169 app/templates/tasks/_kanban.html:9
+#: app/utils/module_registry.py:401
 msgid "Kanban Board"
 msgstr "Kanban lenta"
 
@@ -15370,6 +15504,7 @@ msgstr ""
 #: app/templates/partials/_bottom_nav.html:115
 #: app/templates/partials/_bottom_nav.html:117
 #: app/templates/partials/_sidebar.html:78 app/templates/projects/view.html:35
+#: app/utils/module_registry.py:292
 msgid "Dashboard"
 msgstr "Apžvalga"
 
@@ -15391,6 +15526,7 @@ msgstr ""
 #: app/templates/main/about.html:27 app/templates/main/help.html:27
 #: app/templates/main/help.html:108 app/templates/main/help.html:266
 #: app/templates/timer/focus.html:6 app/templates/timer/manual_entry.html:7
+#: app/utils/module_registry.py:56 app/utils/module_registry.py:318
 msgid "Time Tracking"
 msgstr "Laiko apskaita"
 
@@ -15436,7 +15572,8 @@ msgstr ""
 #: app/templates/contacts/form.html:8 app/templates/contacts/list.html:8
 #: app/templates/contacts/view.html:8
 #: app/templates/partials/_bottom_nav.html:78
-#: app/templates/partials/_sidebar.html:204 app/utils/permissions_seed.py:13
+#: app/templates/partials/_sidebar.html:204 app/utils/module_registry.py:345
+#: app/utils/permissions_seed.py:13
 msgid "Clients"
 msgstr "Klientai"
 
@@ -15464,7 +15601,8 @@ msgstr ""
 #: app/templates/reports/builder.html:422 app/templates/tasks/create.html:16
 #: app/templates/tasks/edit.html:17 app/templates/tasks/list.html:7
 #: app/templates/tasks/list.html:12 app/templates/tasks/overdue.html:8
-#: app/templates/tasks/view.html:47 app/utils/permissions_seed.py:20
+#: app/templates/tasks/view.html:47 app/utils/module_registry.py:331
+#: app/utils/permissions_seed.py:20
 msgid "Tasks"
 msgstr "Užduotys"
 
@@ -16363,7 +16501,8 @@ msgstr "Naujas klientas"
 #: app/templates/reports/saved_views_list.html:8
 #: app/templates/reports/scheduled.html:8
 #: app/templates/reports/utilization.html:7
-#: app/templates/reports/week_in_review.html:6 app/utils/permissions_seed.py:18
+#: app/templates/reports/week_in_review.html:6 app/utils/module_registry.py:539
+#: app/utils/permissions_seed.py:18
 msgid "Reports"
 msgstr "Ataskaitos"
 
@@ -16433,6 +16572,7 @@ msgstr "Nėra interneto ryšio — tavo laikmatis serveryje vis dar veikia."
 #: app/templates/client_portal/activity_feed.html:4
 #: app/templates/client_portal/activity_feed.html:9
 #: app/templates/client_portal/activity_feed.html:14
+#: app/utils/module_registry.py:827
 msgid "Activity Feed"
 msgstr "Veiklos srautas"
 
@@ -17176,6 +17316,7 @@ msgstr "Failo pavadinimas"
 #: app/templates/tasks/_kanban.html:1396 app/templates/tasks/edit.html:276
 #: app/templates/time_entry_templates/view.html:118
 #: app/templates/timer/edit_timer.html:720 app/utils/email.py:1298
+#: app/utils/i18n_helpers.py:406
 msgid "Created"
 msgstr "Sukurta"
 
@@ -17794,7 +17935,7 @@ msgstr "REST API"
 #: app/templates/integrations/wizard_base.html:8
 #: app/templates/partials/_sidebar.html:133
 #: app/templates/partials/_sidebar.html:373
-#: app/templates/setup/initial_setup.html:265
+#: app/templates/setup/initial_setup.html:265 app/utils/module_registry.py:760
 msgid "Integrations"
 msgstr "Integracijos"
 
@@ -18172,7 +18313,7 @@ msgstr "Nepavyko išsiųsti bandomojo el. laiško. Patikrink konfigūraciją."
 #: app/templates/gamification/leaderboard.html:115
 #: app/templates/main/widgets/insights.html:88
 #: app/templates/partials/_sidebar.html:116
-#: app/templates/partials/_sidebar.html:406
+#: app/templates/partials/_sidebar.html:406 app/utils/module_registry.py:894
 msgid "Leaderboard"
 msgstr "Lyderių lentelė"
 
@@ -18732,18 +18873,18 @@ msgstr "Visos kategorijos"
 
 #: app/templates/admin/modules.html:195 app/templates/admin/modules.html:237
 #: app/templates/main/about.html:28 app/templates/main/help.html:28
-#: app/templates/main/help.html:190
+#: app/templates/main/help.html:190 app/utils/module_registry.py:57
 msgid "Project Management"
 msgstr "Projektų valdymas"
 
 #: app/templates/admin/modules.html:196 app/templates/admin/modules.html:238
 #: app/templates/contacts/templates_list.html:8
-#: app/templates/partials/_sidebar.html:196
+#: app/templates/partials/_sidebar.html:196 app/utils/module_registry.py:58
 msgid "CRM"
 msgstr "CRM"
 
 #: app/templates/admin/modules.html:197 app/templates/admin/modules.html:239
-#: app/templates/partials/_sidebar.html:237
+#: app/templates/partials/_sidebar.html:237 app/utils/module_registry.py:59
 msgid "Finance & Expenses"
 msgstr "Finansai ir išlaidos"
 
@@ -18777,7 +18918,8 @@ msgstr "Finansai ir išlaidos"
 #: app/templates/inventory/warehouses/form.html:6
 #: app/templates/inventory/warehouses/list.html:6
 #: app/templates/inventory/warehouses/view.html:6
-#: app/templates/partials/_sidebar.html:293 app/utils/permissions_seed.py:14
+#: app/templates/partials/_sidebar.html:293 app/utils/module_registry.py:60
+#: app/utils/module_registry.py:732 app/utils/permissions_seed.py:14
 msgid "Inventory"
 msgstr "Atsargos"
 
@@ -18786,11 +18928,12 @@ msgstr "Atsargos"
 #: app/templates/analytics/mobile_dashboard.html:3
 #: app/templates/analytics/mobile_dashboard.html:20
 #: app/templates/main/about.html:30 app/templates/partials/_sidebar.html:343
+#: app/utils/module_registry.py:61 app/utils/module_registry.py:746
 msgid "Analytics"
 msgstr "Analitika"
 
 #: app/templates/admin/modules.html:200 app/templates/admin/modules.html:242
-#: app/templates/partials/_sidebar.html:366
+#: app/templates/partials/_sidebar.html:366 app/utils/module_registry.py:62
 msgid "Tools & Data"
 msgstr "Įrankiai ir duomenys"
 
@@ -18830,7 +18973,7 @@ msgstr "Išjungta"
 msgid "Depends on:"
 msgstr "Priklauso nuo:"
 
-#: app/templates/admin/modules.html:323
+#: app/templates/admin/modules.html:324
 msgid ""
 "Disabling \"Reports\" hides the whole Reports submenu including Report "
 "Builder and Scheduled Reports."
@@ -18838,7 +18981,7 @@ msgstr ""
 "Išjungus „Ataskaitos“, paslepiamas visas ataskaitų submeniu, įskaitant "
 "ataskaitų kūrimo įrankį ir suplanuotas ataskaitas."
 
-#: app/templates/admin/modules.html:327 app/templates/auth/edit_profile.html:81
+#: app/templates/admin/modules.html:328 app/templates/auth/edit_profile.html:81
 #: app/templates/client_notes/edit.html:86 app/templates/comments/edit.html:80
 #: app/templates/issues/edit.html:83 app/templates/kanban/edit_column.html:97
 #: app/templates/projects/edit.html:131
@@ -18852,30 +18995,30 @@ msgstr ""
 msgid "Save Changes"
 msgstr "Išsaugoti pakeitimus"
 
-#: app/templates/admin/modules.html:332
+#: app/templates/admin/modules.html:333
 msgid "No modules available."
 msgstr "Nėra galimų modulių."
 
-#: app/templates/admin/modules.html:342
+#: app/templates/admin/modules.html:343
 #: app/templates/contacts/communication_form.html:42
 #: app/templates/deals/activity_form.html:27
 #: app/templates/invoices/_draft_costs.html:130
 #: app/templates/invoices/_draft_expenses.html:100
-#: app/templates/leads/activity_form.html:27
+#: app/templates/leads/activity_form.html:27 app/utils/i18n_helpers.py:395
 msgid "Note"
 msgstr "Pastaba"
 
-#: app/templates/admin/modules.html:344
+#: app/templates/admin/modules.html:345
 msgid "All modules are enabled by default."
 msgstr "Pagal numatytuosius nustatymus visi moduliai įjungti."
 
-#: app/templates/admin/modules.html:345
+#: app/templates/admin/modules.html:346
 msgid ""
 "Core modules cannot be disabled as they are required for the application "
 "to function."
 msgstr "Pagrindinių modulių išjungti negalima, nes be jų programa neveiks."
 
-#: app/templates/admin/modules.html:346
+#: app/templates/admin/modules.html:347
 msgid ""
 "Disabling a module affects all users system-wide. Disabled modules will "
 "not appear in the navigation sidebar."
@@ -18883,23 +19026,23 @@ msgstr ""
 "Išjungus modulį, pakeitimai taikomi visiems sistemos naudotojams. "
 "Išjungti moduliai nebus rodomi naršymo šoninėje juostoje."
 
-#: app/templates/admin/modules.html:560
+#: app/templates/admin/modules.html:561
 msgid "Enable all modules?"
 msgstr "Įjungti visus modulius?"
 
-#: app/templates/admin/modules.html:569
+#: app/templates/admin/modules.html:570
 msgid "Disable all modules? This may affect functionality."
 msgstr "Išjungti visus modulius? Tai gali sutrikdyti programos veikimą."
 
-#: app/templates/admin/modules.html:595
+#: app/templates/admin/modules.html:596
 msgid "Disable"
 msgstr "Išjungti"
 
-#: app/templates/admin/modules.html:595
+#: app/templates/admin/modules.html:596
 msgid "module(s) in this category?"
 msgstr "modulį (-ius) šioje kategorijoje?"
 
-#: app/templates/admin/modules.html:634
+#: app/templates/admin/modules.html:635
 #, python-format
 msgid ""
 "Cannot disable \"%(module)s\" because these modules depend on it: "
@@ -18908,7 +19051,7 @@ msgstr ""
 "Negalima išjungti modulio „%(module)s“, nes nuo jo priklauso šie "
 "moduliai: %(dependencies)s"
 
-#: app/templates/admin/modules.html:640
+#: app/templates/admin/modules.html:641
 msgid "Validation errors:"
 msgstr "Patikros klaidos:"
 
@@ -19184,7 +19327,8 @@ msgstr ""
 #: app/templates/leads/list.html:53 app/templates/leads/list.html:67
 #: app/templates/leads/view.html:51 app/templates/partials/_sidebar.html:410
 #: app/templates/quotes/pdf_default.html:45
-#: app/templates/setup/initial_setup.html:184 app/utils/pdf_generator.py:1171
+#: app/templates/setup/initial_setup.html:184 app/utils/i18n_helpers.py:393
+#: app/utils/pdf_generator.py:1171
 msgid "Email"
 msgstr "El. paštas"
 
@@ -21930,7 +22074,8 @@ msgstr "Laikmačiai"
 #: app/templates/invoices/view.html:116
 #: app/templates/partials/_bottom_nav.html:72
 #: app/templates/partials/_sidebar.html:250 app/templates/projects/view.html:57
-#: app/templates/reports/builder.html:423 app/utils/permissions_seed.py:15
+#: app/templates/reports/builder.html:423 app/utils/module_registry.py:578
+#: app/utils/permissions_seed.py:15
 msgid "Invoices"
 msgstr "Sąskaitos faktūros"
 
@@ -21945,6 +22090,7 @@ msgstr "Sąskaitos faktūros"
 #: app/templates/quotes/edit.html:8 app/templates/quotes/list.html:6
 #: app/templates/quotes/list.html:11 app/templates/quotes/template_form.html:10
 #: app/templates/quotes/templates.html:18 app/templates/quotes/view.html:8
+#: app/utils/module_registry.py:482
 msgid "Quotes"
 msgstr "Pasiūlymai"
 
@@ -22006,11 +22152,13 @@ msgstr "Laiko formatas"
 
 #: app/templates/admin/settings.html:95
 #: app/templates/setup/initial_setup.html:158
+#: app/templates/user/settings.html:633
 msgid "24-hour"
 msgstr "24 valandų"
 
 #: app/templates/admin/settings.html:96
 #: app/templates/setup/initial_setup.html:159
+#: app/templates/user/settings.html:634
 msgid "12-hour"
 msgstr "12 valandų"
 
@@ -22030,27 +22178,32 @@ msgid "No rounding (exact time)"
 msgstr "Be apvalinimo (tikslus laikas)"
 
 #: app/templates/admin/settings.html:113
-#: app/templates/setup/initial_setup.html:216
+#: app/templates/setup/initial_setup.html:216 app/utils/time_rounding.py:249
+#: app/utils/time_rounding.py:275
 msgid "5 minutes"
 msgstr "5 minutės"
 
 #: app/templates/admin/settings.html:114
-#: app/templates/setup/initial_setup.html:217
+#: app/templates/setup/initial_setup.html:217 app/utils/time_rounding.py:250
+#: app/utils/time_rounding.py:276
 msgid "10 minutes"
 msgstr "10 minučių"
 
 #: app/templates/admin/settings.html:115
-#: app/templates/setup/initial_setup.html:218
+#: app/templates/setup/initial_setup.html:218 app/utils/time_rounding.py:251
+#: app/utils/time_rounding.py:277
 msgid "15 minutes"
 msgstr "15 minučių"
 
 #: app/templates/admin/settings.html:116
-#: app/templates/setup/initial_setup.html:219
+#: app/templates/setup/initial_setup.html:219 app/utils/time_rounding.py:252
+#: app/utils/time_rounding.py:278
 msgid "30 minutes"
 msgstr "30 minučių"
 
 #: app/templates/admin/settings.html:117
-#: app/templates/setup/initial_setup.html:220
+#: app/templates/setup/initial_setup.html:220 app/utils/time_rounding.py:253
+#: app/utils/time_rounding.py:279
 msgid "1 hour"
 msgstr "1 valanda"
 
@@ -22923,7 +23076,7 @@ msgid "Tab"
 msgstr "Tabuliacija"
 
 #: app/templates/admin/settings.html:793 app/templates/kiosk/base.html:6
-#: app/templates/kiosk/login.html:41
+#: app/templates/kiosk/login.html:41 app/utils/module_registry.py:881
 msgid "Kiosk Mode"
 msgstr "Kiosko režimas"
 
@@ -23487,8 +23640,9 @@ msgstr "Sukurk naują naudotojo paskyrą."
 #: app/templates/admin/user_form.html:27
 #: app/templates/admin/users/roles.html:41
 #: app/templates/audit_logs/entity_history.html:43
-#: app/templates/audit_logs/view.html:36 app/templates/deals/view.html:206
-#: app/templates/kanban/columns.html:94 app/templates/kanban/columns.html:133
+#: app/templates/audit_logs/list.html:94 app/templates/audit_logs/view.html:36
+#: app/templates/deals/view.html:206 app/templates/kanban/columns.html:94
+#: app/templates/kanban/columns.html:133
 #: app/templates/partials/_sidebar.html:361
 #: app/templates/partials/_topbar.html:35
 #: app/templates/setup/initial_setup.html:202 app/utils/permissions_seed.py:19
@@ -23881,7 +24035,7 @@ msgstr "Privalomas"
 #: app/templates/invoices/view.html:881 app/templates/kanban/columns.html:203
 #: app/templates/kiosk/dashboard.html:326
 #: app/templates/kiosk/dashboard.html:338
-#: app/templates/projects/archive.html:41
+#: app/templates/projects/archive.html:41 app/templates/projects/edit.html:75
 #: app/templates/timer/time_entries_overview.html:212
 #: app/templates/timer/timer_page.html:219
 #: app/templates/timer/timer_page.html:236
@@ -24200,6 +24354,7 @@ msgstr "Sąskaitų faktūrų el. laiškų šablonų tvarkymas"
 #: app/templates/admin/roles/list.html:144
 #: app/templates/admin/roles/view.html:65
 #: app/templates/audit_logs/entity_history.html:79
+#: app/templates/audit_logs/list.html:163
 #: app/templates/budget/dashboard.html:92
 #: app/templates/client_portal/invoices.html:135
 #: app/templates/client_portal/quotes.html:67
@@ -24546,6 +24701,7 @@ msgid "HTML templates"
 msgstr "HTML šablonai"
 
 #: app/templates/admin/invoice_templates/_tabs.html:11
+#: app/utils/invoice_templates.py:227 app/utils/invoice_templates.py:235
 msgid "Visual layout"
 msgstr "Vizualusis maketas"
 
@@ -24556,7 +24712,10 @@ msgid "New template"
 msgstr "Naujas šablonas"
 
 #: app/templates/admin/invoice_templates/edit.html:17
-#: app/templates/components/ui.html:45
+#: app/templates/components/ui.html:45 app/templates/projects/add_cost.html:9
+#: app/templates/projects/add_rate.html:9
+#: app/templates/projects/edit_cost.html:9
+#: app/templates/projects/edit_rate.html:9
 msgid "Breadcrumb"
 msgstr "Naršymo kelias"
 
@@ -24723,7 +24882,7 @@ msgstr "Naudoja"
 #: app/templates/audit_logs/list.html:48 app/templates/deals/view.html:99
 #: app/templates/reports/saved_views_list.html:31
 #: app/templates/reports/saved_views_list.html:62
-#: app/templates/tasks/edit.html:277
+#: app/templates/tasks/edit.html:277 app/utils/i18n_helpers.py:406
 msgid "Updated"
 msgstr "Atnaujinta"
 
@@ -25020,8 +25179,9 @@ msgstr ""
 "tiesiogiai."
 
 #: app/templates/admin/roles/form.html:124
-msgid "Hide"
-msgstr "Slėpti"
+#, python-format
+msgid "Hide %(module)s"
+msgstr "Slėpti modulį „%(module)s“"
 
 #: app/templates/admin/roles/form.html:143
 msgid "Update Role"
@@ -25551,6 +25711,11 @@ msgstr "palyginti su ankstesniu laikotarpiu"
 msgid "of total"
 msgstr "visų"
 
+#: app/templates/analytics/dashboard_improved.html:50
+#: app/utils/i18n_helpers.py:336 app/utils/i18n_helpers.py:342
+msgid "Info"
+msgstr "Informacija"
+
 #: app/templates/analytics/dashboard_improved.html:53
 #: app/templates/analytics/dashboard_improved.html:154
 msgid "Potential Revenue"
@@ -25588,26 +25753,6 @@ msgstr "Užduočių būsenos apžvalga"
 #: app/templates/analytics/dashboard_improved.html:110
 msgid "Tasks Completed"
 msgstr "Atliktos užduotys"
-
-#: app/templates/analytics/dashboard_improved.html:114
-#: app/templates/analytics/dashboard_improved.html:222
-#: app/templates/client_portal/issues.html:31 app/templates/issues/edit.html:40
-#: app/templates/issues/list.html:40 app/templates/issues/view.html:101
-#: app/templates/milestones/form.html:32 app/templates/tasks/list.html:26
-#: app/templates/tasks/list.html:70 app/templates/tasks/list.html:196
-#: app/templates/tasks/my_tasks.html:57 app/templates/tasks/my_tasks.html:132
-#: app/utils/i18n_helpers.py:58 app/utils/i18n_helpers.py:70
-msgid "In Progress"
-msgstr "Vykdoma"
-
-#: app/templates/analytics/dashboard_improved.html:118
-#: app/templates/analytics/dashboard_improved.html:223
-#: app/templates/tasks/create.html:90 app/templates/tasks/list.html:25
-#: app/templates/tasks/list.html:69 app/templates/tasks/list.html:195
-#: app/templates/tasks/my_tasks.html:40 app/templates/tasks/my_tasks.html:131
-#: app/utils/i18n_helpers.py:57 app/utils/i18n_helpers.py:69
-msgid "To Do"
-msgstr "Reikia atlikti"
 
 #: app/templates/analytics/dashboard_improved.html:124
 msgid "Revenue by Project"
@@ -25715,7 +25860,7 @@ msgstr "Atlikta"
 #: app/templates/weekly_goals/view.html:73 app/utils/i18n_helpers.py:61
 #: app/utils/i18n_helpers.py:73 app/utils/i18n_helpers.py:110
 #: app/utils/i18n_helpers.py:122 app/utils/i18n_helpers.py:308
-#: app/utils/i18n_helpers.py:319
+#: app/utils/i18n_helpers.py:319 app/utils/i18n_helpers.py:373
 msgid "Cancelled"
 msgstr "Atšaukta"
 
@@ -25782,6 +25927,8 @@ msgstr "Pateikė"
 #: app/templates/tasks/edit.html:256 app/templates/tasks/edit.html:268
 #: app/templates/timer/calendar.html:968 app/templates/user/settings.html:493
 #: app/templates/user/settings.html:508
+#: app/templates/weekly_goals/create.html:38
+#: app/templates/weekly_goals/edit.html:54
 msgid "hours"
 msgstr "val."
 
@@ -26050,7 +26197,7 @@ msgstr "Visi naudotojai"
 msgid "All Actions"
 msgstr "Visi veiksmai"
 
-#: app/templates/audit_logs/list.html:49
+#: app/templates/audit_logs/list.html:49 app/utils/i18n_helpers.py:406
 msgid "Deleted"
 msgstr "Ištrinta"
 
@@ -27184,7 +27331,7 @@ msgstr "Sąskaita"
 #: app/templates/billing_entities/index.html:69
 #: app/templates/client_portal/issues.html:27 app/templates/deals/list.html:25
 #: app/templates/issues/edit.html:39 app/templates/issues/list.html:39
-#: app/templates/issues/view.html:100
+#: app/templates/issues/view.html:100 app/utils/i18n_helpers.py:373
 msgid "Open"
 msgstr "Atvira"
 
@@ -27355,7 +27502,7 @@ msgid "Save series"
 msgstr "Išsaugoti seriją"
 
 #: app/templates/budget/dashboard.html:7
-#: app/templates/partials/_sidebar.html:285
+#: app/templates/partials/_sidebar.html:285 app/utils/module_registry.py:717
 msgid "Budget Alerts"
 msgstr "Biudžeto įspėjimai"
 
@@ -27704,7 +27851,7 @@ msgstr "Įvykio tipas"
 #: app/templates/calendar/event_form.html:107
 #: app/templates/contacts/communication_form.html:41
 #: app/templates/deals/activity_form.html:30
-#: app/templates/leads/activity_form.html:30
+#: app/templates/leads/activity_form.html:30 app/utils/i18n_helpers.py:394
 msgid "Meeting"
 msgstr "Susitikimas"
 
@@ -27803,7 +27950,7 @@ msgstr "Kalendoriaus integracijos"
 #: app/templates/calendar/view.html:12 app/templates/calendar/view.html:17
 #: app/templates/partials/_bottom_nav.html:30
 #: app/templates/partials/_sidebar.html:127 app/templates/timer/calendar.html:3
-#: app/templates/timer/calendar.html:24
+#: app/templates/timer/calendar.html:24 app/utils/module_registry.py:360
 msgid "Calendar"
 msgstr "Kalendorius"
 
@@ -27926,6 +28073,7 @@ msgid "Optional notes"
 msgstr "Pastabos (nebūtina)"
 
 #: app/templates/chat/index.html:3 app/templates/chat/index.html:26
+#: app/utils/module_registry.py:854
 msgid "Team Chat"
 msgstr "Komandos pokalbiai"
 
@@ -28029,6 +28177,7 @@ msgstr "Žinutė… (@paminėjimas, vilk failus)"
 #: app/templates/chat/index.html:85
 #: app/templates/components/persistent_chat_widget.html:36
 #: app/templates/contacts/communication_form.html:43
+#: app/utils/i18n_helpers.py:396
 msgid "Message"
 msgstr "Žinutė"
 
@@ -28057,7 +28206,7 @@ msgid "Private channel"
 msgstr "Privatus kanalas"
 
 #: app/templates/client_entities/_client_card.html:6
-#: app/templates/partials/_sidebar.html:402
+#: app/templates/partials/_sidebar.html:402 app/utils/module_registry.py:606
 msgid "Legal entities"
 msgstr "Juridiniai asmenys"
 
@@ -28213,6 +28362,7 @@ msgstr "Pažymėti kaip svarbią"
 #: app/templates/client_portal/set_password.html:39
 #: app/templates/client_portal/time_entries.html:4
 #: app/templates/client_portal/time_entries.html:8
+#: app/utils/module_registry.py:867
 msgid "Client Portal"
 msgstr "Klientų portalas"
 
@@ -28397,7 +28547,8 @@ msgstr "Šios būsenos patvirtinimų nerasta."
 #: app/templates/integrations/wizard_gitlab.html:136
 #: app/templates/issues/edit.html:6 app/templates/issues/list.html:7
 #: app/templates/issues/list.html:12 app/templates/issues/new.html:7
-#: app/templates/partials/_sidebar.html:166 app/utils/permissions_seed.py:16
+#: app/templates/partials/_sidebar.html:166 app/utils/module_registry.py:441
+#: app/utils/permissions_seed.py:16
 msgid "Issues"
 msgstr "Problemos"
 
@@ -29885,7 +30036,7 @@ msgstr "Kliento informacija ir susiję projektai."
 #: app/templates/contacts/list.html:10 app/templates/contacts/list.html:15
 #: app/templates/contacts/view.html:10
 #: app/templates/integrations/wizard_xero.html:102
-#: app/templates/partials/_sidebar.html:210
+#: app/templates/partials/_sidebar.html:210 app/utils/module_registry.py:496
 msgid "Contacts"
 msgstr "Kontaktai"
 
@@ -30515,6 +30666,11 @@ msgstr "Pagalbos piktogramos ieškok apatiniame dešiniajame kampe"
 msgid "Selected"
 msgstr "Pasirinkta"
 
+#: app/templates/components/multi_select.html:59
+#, python-format
+msgid "%(label)s: options"
+msgstr "%(label)s: parinktys"
+
 #: app/templates/components/multi_select.html:80
 msgid "Select all"
 msgstr "Pažymėti visus"
@@ -30626,6 +30782,12 @@ msgstr "Duomenų nėra"
 #: app/templates/components/project_forecast.html:99
 msgid "Velocity"
 msgstr "Sparta"
+
+#: app/templates/components/project_forecast.html:100
+#: app/templates/components/project_forecast.html:313
+#, python-format
+msgid "%(hours)s h/day"
+msgstr "%(hours)s val. per dieną"
 
 #: app/templates/components/project_forecast.html:102
 msgid "Burn rate"
@@ -30987,7 +31149,7 @@ msgstr "Nėra — pradėti nuo tuščio"
 
 #: app/templates/contacts/communication_form.html:40
 #: app/templates/deals/activity_form.html:28
-#: app/templates/leads/activity_form.html:28
+#: app/templates/leads/activity_form.html:28 app/utils/i18n_helpers.py:392
 msgid "Call"
 msgstr "Skambutis"
 
@@ -31138,6 +31300,7 @@ msgstr "Bendravimo šablonai"
 #: app/templates/invoices/peppol_inbox.html:37
 #: app/templates/mileage/form.html:8 app/templates/milestones/form.html:9
 #: app/templates/per_diem/form.html:8 app/templates/per_diem/rate_form.html:8
+#: app/utils/i18n_helpers.py:380
 msgid "New"
 msgstr "Naujas"
 
@@ -31249,7 +31412,7 @@ msgstr "Pridėti veiklą"
 #: app/templates/deals/list.html:4 app/templates/deals/list.html:8
 #: app/templates/deals/list.html:13 app/templates/deals/pipeline.html:8
 #: app/templates/deals/view.html:8 app/templates/partials/_bottom_nav.html:54
-#: app/templates/partials/_sidebar.html:218
+#: app/templates/partials/_sidebar.html:218 app/utils/module_registry.py:510
 msgid "Deals"
 msgstr "Sandoriai"
 
@@ -31376,11 +31539,12 @@ msgstr "Srauto rodinys"
 msgid "All Statuses"
 msgstr "Visos būsenos"
 
-#: app/templates/deals/list.html:26
+#: app/templates/deals/list.html:26 app/utils/i18n_helpers.py:373
 msgid "Won"
 msgstr "Laimėtas"
 
-#: app/templates/deals/list.html:27
+#: app/templates/deals/list.html:27 app/utils/i18n_helpers.py:373
+#: app/utils/i18n_helpers.py:384
 msgid "Lost"
 msgstr "Prarastas"
 
@@ -32074,6 +32238,7 @@ msgid "Quote %(number)s will expire in %(days)s."
 msgstr "Pasiūlymui %(number)s galioti liko %(days)s."
 
 #: app/templates/email/quote_expiring.html:78
+#: app/templates/gamification/leaderboard.html:83
 #, python-format
 msgid "%(num)s day"
 msgid_plural "%(num)s days"
@@ -32666,7 +32831,7 @@ msgstr "Ar tikrai nori išjungti šią kategoriją?"
 #: app/templates/invoices/new.html:252 app/templates/invoices/view.html:291
 #: app/templates/main/help.html:33 app/templates/partials/_bottom_nav.html:48
 #: app/templates/partials/_sidebar.html:266
-#: app/templates/reports/builder.html:424
+#: app/templates/reports/builder.html:424 app/utils/module_registry.py:677
 msgid "Expenses"
 msgstr "Išlaidos"
 
@@ -33191,11 +33356,18 @@ msgid "Badge"
 msgstr "Ženklelis"
 
 #: app/templates/gamification/_badge.html:28
+#: app/templates/gamification/leaderboard.html:75
+#: app/templates/main/widgets/insights.html:75
+msgid "pts"
+msgstr "tšk."
+
+#: app/templates/gamification/_badge.html:28
 #: app/templates/gamification/_badge.html:32
 msgid "Locked"
 msgstr "Užrakinta"
 
 #: app/templates/gamification/leaderboard.html:6
+#: app/utils/module_registry.py:895
 msgid "Badges and rankings"
 msgstr "Ženkleliai ir reitingai"
 
@@ -33237,14 +33409,49 @@ msgstr ""
 "Ženkleliai skiriami už laiko apskaitą, užbaigtas užduotis ir dienas iš "
 "eilės."
 
-#: app/templates/gamification/leaderboard.html:75
-#: app/templates/main/widgets/insights.html:75
-msgid "pts"
-msgstr "tšk."
+#: app/templates/gamification/leaderboard.html:73
+msgid "common"
+msgstr "įprastas"
+
+#: app/templates/gamification/leaderboard.html:73
+msgid "rare"
+msgstr "retas"
+
+#: app/templates/gamification/leaderboard.html:73
+msgid "epic"
+msgstr "epinis"
+
+#: app/templates/gamification/leaderboard.html:73
+msgid "legendary"
+msgstr "legendinis"
 
 #: app/templates/gamification/leaderboard.html:78
 msgid "Earned"
 msgstr "Gauta"
+
+#: app/templates/gamification/leaderboard.html:83
+#, python-format
+msgid "%(num)s hour"
+msgid_plural "%(num)s hours"
+msgstr[0] "%(num)s valanda"
+msgstr[1] "%(num)s valandos"
+msgstr[2] "%(num)s valandų"
+
+#: app/templates/gamification/leaderboard.html:83
+#, python-format
+msgid "%(num)s task"
+msgid_plural "%(num)s tasks"
+msgstr[0] "%(num)s užduotis"
+msgstr[1] "%(num)s užduotys"
+msgstr[2] "%(num)s užduočių"
+
+#: app/templates/gamification/leaderboard.html:83
+#, python-format
+msgid "%(num)s project"
+msgid_plural "%(num)s projects"
+msgstr[0] "%(num)s projektas"
+msgstr[1] "%(num)s projektai"
+msgstr[2] "%(num)s projektų"
 
 #: app/templates/gamification/leaderboard.html:91
 msgid "Not earned yet"
@@ -33268,6 +33475,7 @@ msgstr "Reitingų dar nėra."
 
 #: app/templates/gantt/view.html:4 app/templates/gantt/view.html:8
 #: app/templates/gantt/view.html:19 app/templates/partials/_sidebar.html:162
+#: app/utils/module_registry.py:387
 msgid "Gantt Chart"
 msgstr "Ganto diagrama"
 
@@ -33289,7 +33497,7 @@ msgstr "Nepavyko įkelti Ganto diagramos. Bandyk dar kartą."
 msgid "Import/Export Data"
 msgstr "Duomenų importas / eksportas"
 
-#: app/templates/import_export/index.html:8
+#: app/templates/import_export/index.html:8 app/utils/module_registry.py:773
 msgid "Import/Export"
 msgstr "Importas / eksportas"
 
@@ -33792,6 +34000,12 @@ msgstr "Importuotų veiklų patvirtinimas arba atmetimas"
 msgid "Rules"
 msgstr "Taisyklės"
 
+#: app/templates/integrations/activitywatch_inbox.html:23
+#: app/templates/integrations/activitywatch_rules.html:24
+#, python-format
+msgid "project %(id)s"
+msgstr "projektas %(id)s"
+
 #: app/templates/integrations/activitywatch_inbox.html:35
 msgid "Discard"
 msgstr "Atmesti"
@@ -33816,6 +34030,10 @@ msgstr "Peržiūrėti gautuosius"
 #: app/templates/integrations/activitywatch_rules.html:18
 msgid "Your rules"
 msgstr "Tavo taisyklės"
+
+#: app/templates/integrations/activitywatch_rules.html:24
+msgid "default project"
+msgstr "numatytasis projektas"
 
 #: app/templates/integrations/activitywatch_rules.html:32
 msgid "No rules yet. Unmatched events use the default project."
@@ -34062,6 +34280,7 @@ msgid "My Calendar"
 msgstr "Mano kalendorius"
 
 #: app/templates/integrations/caldav_setup.html:73
+#: app/utils/module_registry.py:279
 msgid "Authentication"
 msgstr "Autentifikavimas"
 
@@ -35357,6 +35576,7 @@ msgstr "TimeTracker → QuickBooks (tik eksportas)"
 #: app/templates/payments/list.html:12
 #: app/templates/payments/reconciliation_queue.html:6
 #: app/templates/payments/reconciliation_upload.html:6
+#: app/utils/module_registry.py:649
 msgid "Payments"
 msgstr "Mokėjimai"
 
@@ -36987,7 +37207,7 @@ msgid "Total Quantity"
 msgstr "Bendras kiekis"
 
 #: app/templates/invoice_approvals/list.html:8
-#: app/templates/partials/_sidebar.html:254
+#: app/templates/partials/_sidebar.html:254 app/utils/module_registry.py:592
 msgid "Invoice Approvals"
 msgstr "Sąskaitų patvirtinimai"
 
@@ -37574,8 +37794,9 @@ msgid "Period"
 msgstr "Laikotarpis"
 
 #: app/templates/invoices/_draft_header.html:55
+#: app/templates/invoices/_invoices_list.html:69
 #: app/templates/invoices/_invoices_list_dialogs.html:72
-#: app/utils/i18n_helpers.py:106
+#: app/templates/invoices/list.html:63 app/utils/i18n_helpers.py:106
 msgid "Issued"
 msgstr "Išrašyta"
 
@@ -38103,6 +38324,7 @@ msgstr "Iš dalies apmokėta"
 msgid "Fully Paid"
 msgstr "Visiškai apmokėta"
 
+#: app/templates/invoices/_invoices_list.html:102
 #: app/templates/invoices/_invoices_list.html:103
 #: app/templates/invoices/list.html:84 app/utils/i18n_helpers.py:133
 #: app/utils/i18n_helpers.py:144
@@ -38414,6 +38636,7 @@ msgstr ""
 "sąnaudų rodymo būdą, sąnaudų eilutės sukuriamos iš naujo."
 
 #: app/templates/invoices/_step1_summary.html:30
+#: app/utils/invoice_time_entry_items.py:126
 msgid "Don't add any hours"
 msgstr "Nepridėti valandų"
 
@@ -39451,6 +39674,10 @@ msgstr "Užbaigta?"
 msgid "WIP Limit"
 msgstr "Vykdomų užduočių limitas"
 
+#: app/templates/kanban/columns.html:101
+msgid "Reorder"
+msgstr "Keisti tvarką"
+
 #: app/templates/kanban/columns.html:102
 msgid "Drag to reorder"
 msgstr "Vilk, kad pakeistum tvarką"
@@ -39967,7 +40194,7 @@ msgstr "Įprastas prisijungimas"
 #: app/templates/leads/list.html:13 app/templates/leads/source_analytics.html:8
 #: app/templates/leads/source_analytics.html:28 app/templates/leads/view.html:8
 #: app/templates/partials/_bottom_nav.html:60
-#: app/templates/partials/_sidebar.html:222
+#: app/templates/partials/_sidebar.html:222 app/utils/module_registry.py:524
 msgid "Leads"
 msgstr "Potencialūs klientai"
 
@@ -40646,7 +40873,7 @@ msgstr "Visi valdikliai jau yra apžvalgoje."
 #: app/templates/main/dashboard.html:439
 #: app/templates/main/widgets/_grid_item.html:3
 #: app/templates/main/widgets/workday.html:8
-#: app/templates/timer/timer_page.html:21
+#: app/templates/timer/timer_page.html:21 app/utils/module_registry.py:428
 msgid "Workday"
 msgstr "Darbo diena"
 
@@ -42931,6 +43158,7 @@ msgid "Project hours this week"
 msgstr "Projektų valandos šią savaitę"
 
 #: app/templates/main/widgets/insights.html:34
+#: app/templates/reports/summary.html:20
 msgid "Month's Hours"
 msgstr "Mėnesio valandos"
 
@@ -43231,12 +43459,9 @@ msgid "Days Left"
 msgstr "Liko dienų"
 
 #: app/templates/main/widgets/weekly_goal.html:40
-msgid "Need"
-msgstr "Reikia"
-
-#: app/templates/main/widgets/weekly_goal.html:40
-msgid "to reach goal"
-msgstr "tikslui pasiekti"
+#, python-format
+msgid "Need %(hours)s h a day to reach the goal"
+msgstr "Kad pasiektum tikslą, reikia %(hours)s val. per dieną"
 
 #: app/templates/main/widgets/weekly_goal.html:47
 msgid "No Weekly Goal"
@@ -43283,6 +43508,7 @@ msgstr "Pradėti darbo dieną"
 
 #: app/templates/mileage/form.html:7 app/templates/mileage/list.html:6
 #: app/templates/mileage/view.html:6 app/templates/partials/_sidebar.html:279
+#: app/utils/module_registry.py:691
 msgid "Mileage"
 msgstr "Rida"
 
@@ -43725,7 +43951,7 @@ msgstr "Papildoma navigacija"
 #: app/templates/recurring_tasks/list.html:4
 #: app/templates/recurring_tasks/list.html:8
 #: app/templates/recurring_tasks/list.html:13
-#: app/templates/recurring_tasks/view.html:8
+#: app/templates/recurring_tasks/view.html:8 app/utils/module_registry.py:840
 msgid "Recurring Tasks"
 msgstr "Periodinės užduotys"
 
@@ -43825,7 +44051,7 @@ msgstr "Pomodoro tipo susikaupimo sesijos; atskirai nuo projektų laikmačio"
 msgid "More work"
 msgstr "Kiti darbai"
 
-#: app/templates/partials/_sidebar.html:153
+#: app/templates/partials/_sidebar.html:153 app/utils/module_registry.py:813
 msgid "Time Approvals"
 msgstr "Laiko patvirtinimai"
 
@@ -43838,6 +44064,7 @@ msgstr "Lankomumo korekcijos"
 #: app/templates/project_templates/list.html:4
 #: app/templates/project_templates/list.html:8
 #: app/templates/project_templates/list.html:13
+#: app/utils/module_registry.py:373
 msgid "Project Templates"
 msgstr "Projektų šablonai"
 
@@ -43846,7 +44073,7 @@ msgid "Team Schedule"
 msgstr "Komandos tvarkaraštis"
 
 #: app/templates/partials/_sidebar.html:172
-#: app/templates/weekly_goals/index.html:8
+#: app/templates/weekly_goals/index.html:8 app/utils/module_registry.py:415
 msgid "Weekly Goals"
 msgstr "Savaitės tikslai"
 
@@ -43859,6 +44086,7 @@ msgstr "Darbuotojai"
 #: app/templates/workflows/templates_list.html:8
 #: app/templates/workflows/view.html:8
 #: app/templates/workflows/visual_builder.html:16
+#: app/utils/module_registry.py:800
 msgid "Workflows"
 msgstr "Darbo eigos"
 
@@ -43887,7 +44115,7 @@ msgstr "Bendravimo šablonai"
 #: app/templates/partials/_sidebar.html:257
 #: app/templates/payment_gateways/list.html:4
 #: app/templates/payment_gateways/list.html:8
-#: app/templates/payment_gateways/list.html:13
+#: app/templates/payment_gateways/list.html:13 app/utils/module_registry.py:663
 msgid "Payment Gateways"
 msgstr "Mokėjimų tarpininkai"
 
@@ -43897,12 +44125,14 @@ msgstr "Mokėjimų tarpininkai"
 #: app/templates/recurring_invoices/list.html:6
 #: app/templates/recurring_invoices/list.html:11
 #: app/templates/recurring_invoices/view.html:6
+#: app/utils/module_registry.py:621
 msgid "Recurring Invoices"
 msgstr "Periodinės sąskaitos"
 
 #: app/templates/partials/_sidebar.html:282 app/templates/per_diem/form.html:7
 #: app/templates/per_diem/list.html:6 app/templates/per_diem/rate_form.html:6
 #: app/templates/per_diem/rates_list.html:6 app/templates/per_diem/view.html:6
+#: app/utils/module_registry.py:704
 msgid "Per Diem"
 msgstr "Dienpinigiai"
 
@@ -43916,6 +44146,7 @@ msgstr "Rezervacijos"
 #: app/templates/reports/index.html:204
 #: app/templates/reports/iterative_view.html:9
 #: app/templates/reports/saved_views_list.html:9
+#: app/utils/module_registry.py:552
 msgid "Report Builder"
 msgstr "Ataskaitų kūrimo įrankis"
 
@@ -43930,7 +44161,7 @@ msgstr "Išsaugoti rodiniai"
 #: app/templates/reports/index.html:159 app/templates/reports/index.html:217
 #: app/templates/reports/index.html:265 app/templates/reports/scheduled.html:4
 #: app/templates/reports/scheduled.html:9
-#: app/templates/reports/scheduled.html:14
+#: app/templates/reports/scheduled.html:14 app/utils/module_registry.py:565
 msgid "Scheduled Reports"
 msgstr "Suplanuotos ataskaitos"
 
@@ -44357,6 +44588,11 @@ msgstr "Kita šalis"
 #: app/templates/payments/reconciliation_queue.html:32
 msgid "Suggestions"
 msgstr "Siūlomi atitikmenys"
+
+#: app/templates/payments/reconciliation_queue.html:49
+#, python-format
+msgid "score %(score)s"
+msgstr "įvertinimas %(score)s"
 
 #: app/templates/payments/reconciliation_queue.html:66
 msgid "Select invoice"
@@ -45922,6 +46158,11 @@ msgstr "Etapų laiko juosta"
 msgid "Not Billable"
 msgstr "Neapmokestinamas"
 
+#: app/templates/projects/view.html:171
+#, python-format
+msgid "%(rate)s/h"
+msgstr "%(rate)s/val."
+
 #: app/templates/projects/view.html:173
 msgid "Manage rate overrides"
 msgstr "Tvarkyti atskirus įkainius"
@@ -47309,6 +47550,7 @@ msgid "Variance (h)"
 msgstr "Nuokrypis (val.)"
 
 #: app/templates/reports/estimates_vs_actuals.html:61
+#: app/utils/invoice_time_entry_items.py:122
 msgid "By task"
 msgstr "Pagal užduotį"
 
@@ -48002,6 +48244,26 @@ msgstr "Nepavyko patikrinti slaptažodžio"
 #: app/templates/reports/shared_view.html:82
 msgid "Failed to load report"
 msgstr "Nepavyko įkelti ataskaitos"
+
+#: app/templates/reports/summary.html:18
+msgid "Today's Hours"
+msgstr "Šiandienos valandos"
+
+#: app/templates/reports/summary.html:18
+msgid "Logged today"
+msgstr "Užregistruota šiandien"
+
+#: app/templates/reports/summary.html:19
+msgid "Week's Hours"
+msgstr "Savaitės valandos"
+
+#: app/templates/reports/summary.html:19
+msgid "Logged this week"
+msgstr "Užregistruota šią savaitę"
+
+#: app/templates/reports/summary.html:20
+msgid "Logged this month"
+msgstr "Užregistruota šį mėnesį"
 
 #: app/templates/reports/summary.html:27
 msgid "Time by project (last 30 days)"
@@ -49044,12 +49306,6 @@ msgstr "Filtruoti užduotis"
 #: app/templates/tasks/list.html:63 app/templates/tasks/my_tasks.html:125
 msgid "e.g. bug, frontend"
 msgstr "pvz., klaida, sąsaja"
-
-#: app/templates/tasks/list.html:72 app/templates/tasks/list.html:198
-#: app/templates/tasks/my_tasks.html:134 app/utils/i18n_helpers.py:60
-#: app/utils/i18n_helpers.py:72
-msgid "Done"
-msgstr "Atlikta"
 
 #: app/templates/tasks/list.html:114
 msgid "Overdue only"
@@ -50563,6 +50819,7 @@ msgid "Status & Billing"
 msgstr "Būsena ir sąskaitos"
 
 #: app/templates/timesheet/day.html:2 app/templates/timesheet/week.html:2
+#: app/utils/module_registry.py:454
 msgid "Timesheet"
 msgstr "Darbo laiko žiniaraštis"
 
@@ -53475,9 +53732,82 @@ msgstr "Įspėjimas: išnaudota 80 % biudžeto"
 msgid "Budget Limit Reached"
 msgstr "Pasiektas biudžeto limitas"
 
-#: app/utils/i18n_helpers.py:336 app/utils/i18n_helpers.py:342
-msgid "Info"
-msgstr "Informacija"
+#: app/utils/i18n_helpers.py:361
+msgid "Prospecting"
+msgstr "Paieška"
+
+#: app/utils/i18n_helpers.py:362
+msgid "Qualification"
+msgstr "Vertinimas"
+
+#: app/utils/i18n_helpers.py:363
+msgid "Proposal"
+msgstr "Pasiūlymas"
+
+#: app/utils/i18n_helpers.py:364
+msgid "Negotiation"
+msgstr "Derybos"
+
+#: app/utils/i18n_helpers.py:365
+msgid "Closed Won"
+msgstr "Uždarytas – laimėtas"
+
+#: app/utils/i18n_helpers.py:366
+msgid "Closed Lost"
+msgstr "Uždarytas – prarastas"
+
+#: app/utils/i18n_helpers.py:381
+msgid "Contacted"
+msgstr "Susisiekta"
+
+#: app/utils/i18n_helpers.py:382
+msgid "Qualified"
+msgstr "Tinkamas"
+
+#: app/utils/i18n_helpers.py:383
+msgid "Converted"
+msgstr "Paverstas sandoriu"
+
+#: app/utils/i18n_helpers.py:397
+msgid "Stage change"
+msgstr "Etapo pakeitimas"
+
+#: app/utils/i18n_helpers.py:398
+msgid "Status change"
+msgstr "Būsenos pakeitimas"
+
+#: app/utils/i18n_helpers.py:399
+msgid "Score change"
+msgstr "Įvertinimo pakeitimas"
+
+#: app/utils/invoice_templates.py:36
+msgid ""
+"Logo, seller and client, line table with hours and rate, totals with VAT,"
+" bank details"
+msgstr ""
+"Logotipas, pardavėjas ir pirkėjas, eilučių lentelė su valandomis ir "
+"įkainiu, sumos su PVM, banko rekvizitai"
+
+#: app/utils/invoice_templates.py:226 app/utils/invoice_templates.py:237
+#, python-format
+msgid "%(name)s (built-in)"
+msgstr "%(name)s (integruotas)"
+
+#: app/utils/invoice_time_entry_items.py:121
+msgid "One line per entry"
+msgstr "Kiekvienas įrašas atskira eilute"
+
+#: app/utils/invoice_time_entry_items.py:123
+msgid "By person"
+msgstr "Pagal asmenį"
+
+#: app/utils/invoice_time_entry_items.py:124
+msgid "By task and person"
+msgstr "Pagal užduotį ir asmenį"
+
+#: app/utils/invoice_time_entry_items.py:125
+msgid "One line per project"
+msgstr "Viena eilutė projektui"
 
 #: app/utils/module_helpers.py:48
 msgid "Authentication required."
@@ -53492,6 +53822,264 @@ msgstr "Modulis „%(module)s“ išjungtas."
 #, python-format
 msgid "Module '%(module)s' is disabled. Enable it in Settings."
 msgstr "Modulis „%(module)s“ išjungtas. Įjunk jį nustatymuose."
+
+#: app/utils/module_registry.py:55
+msgid "Core"
+msgstr "Pagrindiniai"
+
+#: app/utils/module_registry.py:63 app/utils/permissions_seed.py:12
+msgid "Administration"
+msgstr "Administravimas"
+
+#: app/utils/module_registry.py:280
+msgid "User authentication and profile management"
+msgstr "Naudotojų autentifikavimas ir profilių valdymas"
+
+#: app/utils/module_registry.py:293
+msgid "Main dashboard"
+msgstr "Pagrindinė apžvalga"
+
+#: app/utils/module_registry.py:306
+msgid "Project management"
+msgstr "Projektų valdymas"
+
+#: app/utils/module_registry.py:319
+msgid "Time entry and timer management"
+msgstr "Laiko įrašai ir laikmatis"
+
+#: app/utils/module_registry.py:332
+msgid "Task management"
+msgstr "Užduočių valdymas"
+
+#: app/utils/module_registry.py:346
+msgid "Client management"
+msgstr "Klientų valdymas"
+
+#: app/utils/module_registry.py:361
+msgid "Calendar view and integrations"
+msgstr "Kalendoriaus rodinys ir integracijos"
+
+#: app/utils/module_registry.py:374
+msgid "Project template system"
+msgstr "Projektų šablonai"
+
+#: app/utils/module_registry.py:388
+msgid "Gantt chart visualization"
+msgstr "Ganto diagrama"
+
+#: app/utils/module_registry.py:402
+msgid "Kanban task board"
+msgstr "Kanban užduočių lenta"
+
+#: app/utils/module_registry.py:416
+msgid "Weekly time goals tracking"
+msgstr "Savaitės laiko tikslų sekimas"
+
+#: app/utils/module_registry.py:429
+msgid "Attendance clock-in/out and working time tracking"
+msgstr "Darbo pradžios ir pabaigos žymėjimas, darbo laiko apskaita"
+
+#: app/utils/module_registry.py:442
+msgid "Issue and bug tracking"
+msgstr "Problemų ir klaidų sekimas"
+
+#: app/utils/module_registry.py:455
+msgid ""
+"Day view and week grid of your own hours: Track time, Start and Stop on a"
+" row"
+msgstr ""
+"Tavo valandų dienos rodinys ir savaitės lentelė: laiko registravimas, "
+"paleidimas ir sustabdymas eilutėje"
+
+#: app/utils/module_registry.py:469
+msgid "Reusable time entry templates"
+msgstr "Pakartotinai naudojami laiko įrašų šablonai"
+
+#: app/utils/module_registry.py:483
+msgid "Quote management"
+msgstr "Pasiūlymų valdymas"
+
+#: app/utils/module_registry.py:497
+msgid "Contact management"
+msgstr "Kontaktų valdymas"
+
+#: app/utils/module_registry.py:511
+msgid "Deal pipeline management"
+msgstr "Sandorių srauto valdymas"
+
+#: app/utils/module_registry.py:525
+msgid "Lead management"
+msgstr "Potencialių klientų valdymas"
+
+#: app/utils/module_registry.py:540
+msgid "Standard reports"
+msgstr "Standartinės ataskaitos"
+
+#: app/utils/module_registry.py:553
+msgid "Custom report builder"
+msgstr "Savų ataskaitų kūrimo įrankis"
+
+#: app/utils/module_registry.py:566
+msgid "Automated report scheduling"
+msgstr "Automatinis ataskaitų planavimas"
+
+#: app/utils/module_registry.py:579
+msgid "Invoice management"
+msgstr "Sąskaitų faktūrų valdymas"
+
+#: app/utils/module_registry.py:593
+msgid "Invoice approval workflow"
+msgstr "Sąskaitų patvirtinimo eiga"
+
+#: app/utils/module_registry.py:607
+msgid ""
+"Several legal entities that issue invoices, each with its own details and"
+" payment accounts"
+msgstr ""
+"Keli sąskaitas išrašantys juridiniai asmenys, kiekvienas su savo "
+"rekvizitais ir mokėjimo sąskaitomis"
+
+#: app/utils/module_registry.py:622
+msgid "Recurring invoice management"
+msgstr "Periodinių sąskaitų valdymas"
+
+#: app/utils/module_registry.py:635
+msgid "Client legal entities"
+msgstr "Klientų juridiniai asmenys"
+
+#: app/utils/module_registry.py:636
+msgid "Several legal entities per client; an invoice picks one as Bill to"
+msgstr ""
+"Keli juridiniai asmenys vienam klientui; sąskaitoje vienas jų parenkamas "
+"kaip pirkėjas"
+
+#: app/utils/module_registry.py:650
+msgid "Payment tracking"
+msgstr "Mokėjimų apskaita"
+
+#: app/utils/module_registry.py:664
+msgid "Payment gateway integration"
+msgstr "Mokėjimų tarpininkų integracija"
+
+#: app/utils/module_registry.py:678
+msgid "Expense tracking"
+msgstr "Išlaidų apskaita"
+
+#: app/utils/module_registry.py:692
+msgid "Mileage tracking"
+msgstr "Ridos apskaita"
+
+#: app/utils/module_registry.py:705
+msgid "Per diem expense tracking"
+msgstr "Dienpinigių apskaita"
+
+#: app/utils/module_registry.py:718
+msgid "Project budget monitoring"
+msgstr "Projektų biudžeto stebėjimas"
+
+#: app/utils/module_registry.py:733
+msgid "Inventory management"
+msgstr "Atsargų valdymas"
+
+#: app/utils/module_registry.py:747
+msgid "Analytics dashboard"
+msgstr "Analitikos apžvalga"
+
+#: app/utils/module_registry.py:761
+msgid "External integrations"
+msgstr "Išorinės integracijos"
+
+#: app/utils/module_registry.py:774
+msgid "Data import and export"
+msgstr "Duomenų importas ir eksportas"
+
+#: app/utils/module_registry.py:787
+msgid "Saved filter management"
+msgstr "Išsaugotų filtrų valdymas"
+
+#: app/utils/module_registry.py:801
+msgid "Automation workflows"
+msgstr "Automatizuotos darbo eigos"
+
+#: app/utils/module_registry.py:814
+msgid "Time entry approval workflow"
+msgstr "Laiko įrašų patvirtinimo eiga"
+
+#: app/utils/module_registry.py:828
+msgid "Activity stream"
+msgstr "Veiklos srautas"
+
+#: app/utils/module_registry.py:841
+msgid "Automated recurring tasks"
+msgstr "Automatinės periodinės užduotys"
+
+#: app/utils/module_registry.py:855
+msgid "Team messaging"
+msgstr "Komandos pokalbiai"
+
+#: app/utils/module_registry.py:868
+msgid "Client-facing portal"
+msgstr "Portalas klientams"
+
+#: app/utils/module_registry.py:882
+msgid "Kiosk interface"
+msgstr "Kiosko sąsaja"
+
+#: app/utils/overwork_notes.py:17
+#, python-format
+msgid ""
+"Saved. That's %(hours)s %(day)s – more than a usual day. Overtime counts,"
+" so it's logged as is."
+msgstr ""
+"Išsaugota. Tai %(hours)s %(day)s – daugiau nei įprasta darbo diena. "
+"Viršvalandžiai irgi skaičiuojasi, todėl įrašyta kaip yra."
+
+#: app/utils/overwork_notes.py:18
+#, python-format
+msgid ""
+"Saved. %(hours)s %(day)s – a long one. Hope it was worth it, and that the"
+" next day is lighter."
+msgstr ""
+"Išsaugota. %(hours)s %(day)s – ilga diena. Tikimės, kad buvo verta, o "
+"kita diena bus lengvesnė."
+
+#: app/utils/overwork_notes.py:19
+#, python-format
+msgid "Saved. %(hours)s %(day)s. Overtime noted – go get some air."
+msgstr ""
+"Išsaugota. %(hours)s %(day)s. Viršvalandžiai užfiksuoti – eik pakvėpuoti "
+"grynu oru."
+
+#: app/utils/overwork_notes.py:23
+#, python-format
+msgid ""
+"Saved. %(hours)s %(day)s is a lot. Logging it is right, but this pace "
+"doesn't last – take a proper break, and if it keeps happening, tell your "
+"lead so the plan can change."
+msgstr ""
+"Išsaugota. %(hours)s %(day)s – tai daug. Gerai, kad tai užregistravai, "
+"bet tokio tempo ilgai neišlaikysi – padaryk tikrą pertrauką, o jei taip "
+"kartojasi, pasakyk vadovui, kad būtų galima pakeisti planą."
+
+#: app/utils/overwork_notes.py:27
+#, python-format
+msgid ""
+"Saved, but hey – %(hours)s in one day. Nothing should be on fire enough "
+"for this to be normal. Close the laptop, eat something, get some sleep. "
+"The work will still be here tomorrow."
+msgstr ""
+"Išsaugota, bet klausyk – %(hours)s per vieną dieną. Joks gaisras neturėtų"
+" būti toks didelis, kad tai taptų įprasta. Uždaryk nešiojamąjį "
+"kompiuterį, pavalgyk, išsimiegok. Darbas niekur nedings ir rytoj."
+
+#: app/utils/overwork_notes.py:30
+#, python-format
+msgid ""
+"%(hours)s %(day)s. Logged. Now please stop – the release will survive an "
+"evening without you."
+msgstr ""
+"%(hours)s %(day)s. Užregistruota. O dabar prašau sustoti – naujoji "
+"versija išgyvens vieną vakarą be tavęs."
 
 #: app/utils/overwork_notes.py:63
 #, python-format
@@ -53527,10 +54115,6 @@ msgstr "Prekės / paslaugos:"
 #: app/utils/route_helpers.py:116
 msgid "Please log in to access this page"
 msgstr "Prisijunk, kad pasiektum šį puslapį"
-
-#: app/utils/permissions_seed.py:12
-msgid "Administration"
-msgstr "Administravimas"
 
 #: app/utils/permissions_seed.py:28
 msgid "View own time entries"
@@ -53939,4 +54523,48 @@ msgstr "Nepavyko sukurti atsiskaitymo sesijos: %(error)s"
 #, python-format
 msgid "Description must be at least %(min_length)s characters"
 msgstr "Aprašymas per trumpas. Mažiausias simbolių skaičius: %(min_length)s"
+
+#: app/utils/time_rounding.py:248
+msgid "No rounding / use system default"
+msgstr "Neapvalinti / naudoti sistemos numatytąjį"
+
+#: app/utils/time_rounding.py:260
+msgid "Round to nearest"
+msgstr "Iki artimiausio"
+
+#: app/utils/time_rounding.py:260
+msgid "Round the total duration to the nearest interval"
+msgstr "Bendra trukmė apvalinama iki artimiausio intervalo"
+
+#: app/utils/time_rounding.py:261
+msgid "Always round up"
+msgstr "Visada į didesnę pusę"
+
+#: app/utils/time_rounding.py:261
+msgid "Always round the total duration up to the next interval"
+msgstr "Bendra trukmė visada apvalinama aukštyn iki kito intervalo"
+
+#: app/utils/time_rounding.py:262
+msgid "Always round down"
+msgstr "Visada į mažesnę pusę"
+
+#: app/utils/time_rounding.py:262
+msgid "Always round the total duration down to the previous interval"
+msgstr "Bendra trukmė visada apvalinama žemyn iki ankstesnio intervalo"
+
+#: app/utils/time_rounding.py:265
+msgid "Round start/end to boundaries"
+msgstr "Pradžia ir pabaiga – iki intervalo ribų"
+
+#: app/utils/time_rounding.py:266
+msgid ""
+"Round start time down and end time up to interval markers (e.g. "
+"09:46–09:54 → 09:45–09:55)"
+msgstr ""
+"Pradžia apvalinama žemyn, pabaiga – aukštyn iki intervalo žymų (pvz., "
+"09:46–09:54 → 09:45–09:55)"
+
+#: app/utils/time_rounding.py:274
+msgid "No minimum"
+msgstr "Be minimumo"
 

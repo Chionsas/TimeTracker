@@ -354,6 +354,59 @@ def get_client_statuses():
     return [("active", _("Active")), ("inactive", _("Inactive"))]
 
 
+# CRM: deal stages and statuses, lead statuses
+def get_deal_stage_display(stage):
+    """Get translated display name for a deal pipeline stage"""
+    stage_map = {
+        "prospecting": _("Prospecting"),
+        "qualification": _("Qualification"),
+        "proposal": _("Proposal"),
+        "negotiation": _("Negotiation"),
+        "closed_won": _("Closed Won"),
+        "closed_lost": _("Closed Lost"),
+    }
+    return stage_map.get(stage, (stage or "").replace("_", " ").title())
+
+
+def get_deal_status_display(status):
+    """Get translated display name for deal status"""
+    status_map = {"open": _("Open"), "won": _("Won"), "lost": _("Lost"), "cancelled": _("Cancelled")}
+    return status_map.get(status, (status or "").title())
+
+
+def get_lead_status_display(status):
+    """Get translated display name for lead status"""
+    status_map = {
+        "new": _("New"),
+        "contacted": _("Contacted"),
+        "qualified": _("Qualified"),
+        "converted": _("Converted"),
+        "lost": _("Lost"),
+    }
+    return status_map.get(status, (status or "").title())
+
+
+def get_crm_activity_type_display(activity_type):
+    """Get translated display name for a CRM activity or communication type"""
+    type_map = {
+        "call": _("Call"),
+        "email": _("Email"),
+        "meeting": _("Meeting"),
+        "note": _("Note"),
+        "message": _("Message"),
+        "stage_change": _("Stage change"),
+        "status_change": _("Status change"),
+        "score_change": _("Score change"),
+    }
+    return type_map.get(activity_type, (activity_type or "").replace("_", " ").title())
+
+
+def get_audit_action_display(action):
+    """Get translated display name for an audit log action"""
+    action_map = {"created": _("Created"), "updated": _("Updated"), "deleted": _("Deleted")}
+    return action_map.get(action, action)
+
+
 # Generic Status Badge Classes
 def get_status_badge_class(status, status_type="generic"):
     """Get Tailwind CSS badge classes for status"""
@@ -423,5 +476,10 @@ def register_i18n_filters(app):
     app.jinja_env.filters["alert_type"] = get_alert_type_display
     app.jinja_env.filters["alert_level"] = get_alert_level_display
     app.jinja_env.filters["client_status"] = get_client_status_display
+    app.jinja_env.filters["deal_stage"] = get_deal_stage_display
+    app.jinja_env.filters["deal_status"] = get_deal_status_display
+    app.jinja_env.filters["lead_status"] = get_lead_status_display
+    app.jinja_env.filters["crm_activity_type"] = get_crm_activity_type_display
+    app.jinja_env.filters["audit_action"] = get_audit_action_display
     app.jinja_env.filters["status_badge"] = get_status_badge_class
     app.jinja_env.filters["priority_badge"] = get_priority_badge_class

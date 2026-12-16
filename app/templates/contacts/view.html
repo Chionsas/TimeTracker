@@ -89,13 +89,13 @@
                 <div class="border-l-4 border-primary pl-4 py-2">
                     <div class="flex justify-between items-start">
                         <div>
-                            <h3 class="font-medium">{{ comm.subject or comm.type|title }}</h3>
+                            <h3 class="font-medium">{{ comm.subject or comm.type|crm_activity_type }}</h3>
                             <p class="text-sm text-text-muted-light dark:text-text-muted-dark">{{ comm.communication_date|user_datetime }}</p>
                             {% if comm.content %}
                             <p class="mt-2 text-sm">{{ comm.content }}</p>
                             {% endif %}
                         </div>
-                        <span class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded">{{ comm.type|title }}</span>
+                        <span class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded">{{ comm.type|crm_activity_type }}</span>
                     </div>
                 </div>
                 {% endfor %}

@@ -4,6 +4,8 @@ import math
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
 
+from app.utils.i18n_helpers import N_
+
 
 def round_time_duration(duration_seconds: int, rounding_minutes: int = 1, rounding_method: str = "nearest") -> int:
     """
@@ -243,25 +245,25 @@ def format_rounding_interval(minutes: int) -> str:
 def get_available_rounding_intervals() -> list:
     """Get the list of available rounding intervals."""
     return [
-        (1, "No rounding / use system default"),
-        (5, "5 minutes"),
-        (10, "10 minutes"),
-        (15, "15 minutes"),
-        (30, "30 minutes"),
-        (60, "1 hour"),
+        (1, N_("No rounding / use system default")),
+        (5, N_("5 minutes")),
+        (10, N_("10 minutes")),
+        (15, N_("15 minutes")),
+        (30, N_("30 minutes")),
+        (60, N_("1 hour")),
     ]
 
 
 def get_available_rounding_methods() -> list:
     """Get the list of available rounding methods."""
     return [
-        ("nearest", "Round to nearest", "Round the total duration to the nearest interval"),
-        ("up", "Always round up", "Always round the total duration up to the next interval"),
-        ("down", "Always round down", "Always round the total duration down to the previous interval"),
+        ("nearest", N_("Round to nearest"), N_("Round the total duration to the nearest interval")),
+        ("up", N_("Always round up"), N_("Always round the total duration up to the next interval")),
+        ("down", N_("Always round down"), N_("Always round the total duration down to the previous interval")),
         (
             "boundary",
-            "Round start/end to boundaries",
-            "Round start time down and end time up to interval markers (e.g. 09:46–09:54 → 09:45–09:55)",
+            N_("Round start/end to boundaries"),
+            N_("Round start time down and end time up to interval markers (e.g. 09:46–09:54 → 09:45–09:55)"),
         ),
     ]
 
@@ -269,10 +271,10 @@ def get_available_rounding_methods() -> list:
 def get_available_minimum_durations() -> list:
     """Get the list of available minimum billable durations."""
     return [
-        (0, "No minimum"),
-        (5, "5 minutes"),
-        (10, "10 minutes"),
-        (15, "15 minutes"),
-        (30, "30 minutes"),
-        (60, "1 hour"),
+        (0, N_("No minimum")),
+        (5, N_("5 minutes")),
+        (10, N_("10 minutes")),
+        (15, N_("15 minutes")),
+        (30, N_("30 minutes")),
+        (60, N_("1 hour")),
     ]

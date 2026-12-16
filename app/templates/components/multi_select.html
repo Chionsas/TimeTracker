@@ -56,7 +56,7 @@
     <div
         class="multi-select-dropdown absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg hidden"
         role="listbox"
-        aria-label="{{ _(label) }} options"
+        aria-label="{{ _('%(label)s: options', label=_(label)) }}"
     >
         {# Search box #}
         {% if show_search and items|length > 5 %}

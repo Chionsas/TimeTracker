@@ -14,6 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 from app.models import InvoiceItem, TimeEntry
+from app.utils.i18n_helpers import N_
 from app.utils.prepaid_hours import ProcessedTimeEntry
 
 QUANTITY_STEP = Decimal("0.01")
@@ -117,12 +118,12 @@ LAYOUT_NONE = "none"
 HOURS_LAYOUTS = (LAYOUT_DETAILED, LAYOUT_TASK, LAYOUT_PERSON, LAYOUT_TASK_PERSON, LAYOUT_PROJECT, LAYOUT_NONE)
 
 HOURS_LAYOUT_LABELS = {
-    LAYOUT_DETAILED: "One line per entry",
-    LAYOUT_TASK: "By task",
-    LAYOUT_PERSON: "By person",
-    LAYOUT_TASK_PERSON: "By task and person",
-    LAYOUT_PROJECT: "One line per project",
-    LAYOUT_NONE: "Don't add any hours",
+    LAYOUT_DETAILED: N_("One line per entry"),
+    LAYOUT_TASK: N_("By task"),
+    LAYOUT_PERSON: N_("By person"),
+    LAYOUT_TASK_PERSON: N_("By task and person"),
+    LAYOUT_PROJECT: N_("One line per project"),
+    LAYOUT_NONE: N_("Don't add any hours"),
 }
 
 DEFAULT_LINE_TEMPLATES = {

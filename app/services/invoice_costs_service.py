@@ -26,13 +26,14 @@ from app.services.invoice_time_service import (
     InvoiceTimeError,
     InvoiceTimeService,
 )
+from app.utils.i18n_helpers import N_
 
 COSTS_BY_COST = "cost"
 COSTS_BY_CATEGORY = "category"
 COSTS_ONE_LINE = "one_line"
 COSTS_LAYOUTS = (COSTS_BY_COST, COSTS_BY_CATEGORY, COSTS_ONE_LINE)
 COSTS_LAYOUT_LABELS = OrderedDict(
-    [(COSTS_BY_COST, "By cost"), (COSTS_BY_CATEGORY, "By category"), (COSTS_ONE_LINE, "One line")]
+    [(COSTS_BY_COST, N_("By cost")), (COSTS_BY_CATEGORY, N_("By category")), (COSTS_ONE_LINE, N_("One line"))]
 )
 ONE_LINE_DESCRIPTION = "Project costs"
 NO_CATEGORY = "Other"

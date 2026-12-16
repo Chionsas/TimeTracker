@@ -34,7 +34,7 @@
             <tr>
                 <th class="p-3 text-left sticky left-0 bg-card-light dark:bg-card-dark">{{ _('Person') }}</th>
                 {% for day in days %}
-                <th class="p-3 text-left">{{ day.strftime('%a') }}<br><span class="text-xs font-normal text-text-muted-light dark:text-text-muted-dark">{{ day|format_date }}</span></th>
+                <th class="p-3 text-left">{{ day|dateformat('EEE') }}<br><span class="text-xs font-normal text-text-muted-light dark:text-text-muted-dark">{{ day|format_date }}</span></th>
                 {% endfor %}
             </tr>
         </thead>

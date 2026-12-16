@@ -98,13 +98,13 @@
           <tbody id="columnsList" role="rowgroup" aria-live="polite">
             {% for column in columns %}
             <tr data-column-id="{{ column.id }}" role="row">
-              <td class="px-4 py-3 align-middle" aria-label="Reorder">
+              <td class="px-4 py-3 align-middle" aria-label="{{ _('Reorder') }}">
                 <button type="button" class="text-text-muted-light dark:text-text-muted-dark" aria-label="{{ _('Drag to reorder') }}" title="{{ _('Drag to reorder') }}">
                   <i class="fas fa-grip-vertical" style="cursor: move;"></i>
                 </button>
               </td>
               <td class="px-4 py-3"><code>{{ column.key }}</code></td>
-              <td class="px-4 py-3"><strong>{{ column.label }}</strong></td>
+              <td class="px-4 py-3"><strong>{{ _(column.label) }}</strong></td>
               <td class="px-4 py-3"><i class="{{ column.icon }}"></i> <span class="text-text-muted-light dark:text-text-muted-dark text-xs">{{ column.icon }}</span></td>
               <td class="px-4 py-3"><span class="inline-flex items-center px-2 py-1 rounded text-xs bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark">{{ column.color }}</span></td>
               <td class="px-4 py-3">

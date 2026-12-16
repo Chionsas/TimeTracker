@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
+from app.utils.i18n_helpers import N_
+
 
 class ModulePreset(str, Enum):
     """
@@ -42,6 +44,25 @@ class ModuleCategory(Enum):
     TOOLS = "tools"
     ADMIN = "admin"
     ADVANCED = "advanced"
+
+    @property
+    def label(self) -> str:
+        """English heading for the category, translated with ``_()`` where shown."""
+        return _CATEGORY_LABELS.get(self, self.value.replace("_", " ").capitalize())
+
+
+_CATEGORY_LABELS = {
+    ModuleCategory.CORE: N_("Core"),
+    ModuleCategory.TIME_TRACKING: N_("Time Tracking"),
+    ModuleCategory.PROJECT_MANAGEMENT: N_("Project Management"),
+    ModuleCategory.CRM: N_("CRM"),
+    ModuleCategory.FINANCE: N_("Finance & Expenses"),
+    ModuleCategory.INVENTORY: N_("Inventory"),
+    ModuleCategory.ANALYTICS: N_("Analytics"),
+    ModuleCategory.TOOLS: N_("Tools & Data"),
+    ModuleCategory.ADMIN: N_("Administration"),
+    ModuleCategory.ADVANCED: N_("Advanced"),
+}
 
 
 @dataclass
@@ -255,8 +276,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="auth",
-                name="Authentication",
-                description="User authentication and profile management",
+                name=N_("Authentication"),
+                description=N_("User authentication and profile management"),
                 category=ModuleCategory.CORE,
                 blueprint_name="auth",
                 default_enabled=True,
@@ -268,8 +289,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="main",
-                name="Dashboard",
-                description="Main dashboard",
+                name=N_("Dashboard"),
+                description=N_("Main dashboard"),
                 category=ModuleCategory.CORE,
                 blueprint_name="main",
                 default_enabled=True,
@@ -281,8 +302,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="projects",
-                name="Projects",
-                description="Project management",
+                name=N_("Projects"),
+                description=N_("Project management"),
                 category=ModuleCategory.CORE,
                 blueprint_name="projects",
                 default_enabled=True,
@@ -294,8 +315,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="timer",
-                name="Time Tracking",
-                description="Time entry and timer management",
+                name=N_("Time Tracking"),
+                description=N_("Time entry and timer management"),
                 category=ModuleCategory.CORE,
                 blueprint_name="timer",
                 default_enabled=True,
@@ -307,8 +328,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="tasks",
-                name="Tasks",
-                description="Task management",
+                name=N_("Tasks"),
+                description=N_("Task management"),
                 category=ModuleCategory.CORE,
                 blueprint_name="tasks",
                 default_enabled=True,
@@ -321,8 +342,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="clients",
-                name="Clients",
-                description="Client management",
+                name=N_("Clients"),
+                description=N_("Client management"),
                 category=ModuleCategory.CRM,
                 blueprint_name="clients",
                 default_enabled=True,
@@ -336,8 +357,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="calendar",
-                name="Calendar",
-                description="Calendar view and integrations",
+                name=N_("Calendar"),
+                description=N_("Calendar view and integrations"),
                 category=ModuleCategory.TIME_TRACKING,
                 blueprint_name="calendar",
                 default_enabled=True,
@@ -349,8 +370,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="project_templates",
-                name="Project Templates",
-                description="Project template system",
+                name=N_("Project Templates"),
+                description=N_("Project template system"),
                 category=ModuleCategory.PROJECT_MANAGEMENT,
                 blueprint_name="project_templates",
                 default_enabled=True,
@@ -363,8 +384,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="gantt",
-                name="Gantt Chart",
-                description="Gantt chart visualization",
+                name=N_("Gantt Chart"),
+                description=N_("Gantt chart visualization"),
                 category=ModuleCategory.PROJECT_MANAGEMENT,
                 blueprint_name="gantt",
                 default_enabled=True,
@@ -377,8 +398,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="kanban",
-                name="Kanban Board",
-                description="Kanban task board",
+                name=N_("Kanban Board"),
+                description=N_("Kanban task board"),
                 category=ModuleCategory.PROJECT_MANAGEMENT,
                 blueprint_name="kanban",
                 default_enabled=True,
@@ -391,8 +412,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="weekly_goals",
-                name="Weekly Goals",
-                description="Weekly time goals tracking",
+                name=N_("Weekly Goals"),
+                description=N_("Weekly time goals tracking"),
                 category=ModuleCategory.TIME_TRACKING,
                 blueprint_name="weekly_goals",
                 default_enabled=True,
@@ -404,8 +425,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="workday",
-                name="Workday",
-                description="Attendance clock-in/out and working time tracking",
+                name=N_("Workday"),
+                description=N_("Attendance clock-in/out and working time tracking"),
                 category=ModuleCategory.TIME_TRACKING,
                 blueprint_name="workday",
                 default_enabled=True,
@@ -417,8 +438,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="issues",
-                name="Issues",
-                description="Issue and bug tracking",
+                name=N_("Issues"),
+                description=N_("Issue and bug tracking"),
                 category=ModuleCategory.PROJECT_MANAGEMENT,
                 blueprint_name="issues",
                 default_enabled=True,
@@ -430,8 +451,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="timesheet",
-                name="Timesheet",
-                description="Day view and week grid of your own hours: Track time, Start and Stop on a row",
+                name=N_("Timesheet"),
+                description=N_("Day view and week grid of your own hours: Track time, Start and Stop on a row"),
                 category=ModuleCategory.TIME_TRACKING,
                 blueprint_name="timesheet",
                 default_enabled=True,
@@ -444,8 +465,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="time_entry_templates",
-                name="Time Entry Templates",
-                description="Reusable time entry templates",
+                name=N_("Time Entry Templates"),
+                description=N_("Reusable time entry templates"),
                 category=ModuleCategory.TIME_TRACKING,
                 blueprint_name="time_entry_templates",
                 default_enabled=True,
@@ -458,8 +479,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="quotes",
-                name="Quotes",
-                description="Quote management",
+                name=N_("Quotes"),
+                description=N_("Quote management"),
                 category=ModuleCategory.CRM,
                 blueprint_name="quotes",
                 default_enabled=True,
@@ -472,8 +493,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="contacts",
-                name="Contacts",
-                description="Contact management",
+                name=N_("Contacts"),
+                description=N_("Contact management"),
                 category=ModuleCategory.CRM,
                 blueprint_name="contacts",
                 default_enabled=True,
@@ -486,8 +507,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="deals",
-                name="Deals",
-                description="Deal pipeline management",
+                name=N_("Deals"),
+                description=N_("Deal pipeline management"),
                 category=ModuleCategory.CRM,
                 blueprint_name="deals",
                 default_enabled=True,
@@ -500,8 +521,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="leads",
-                name="Leads",
-                description="Lead management",
+                name=N_("Leads"),
+                description=N_("Lead management"),
                 category=ModuleCategory.CRM,
                 blueprint_name="leads",
                 default_enabled=True,
@@ -515,8 +536,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="reports",
-                name="Reports",
-                description="Standard reports",
+                name=N_("Reports"),
+                description=N_("Standard reports"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="reports",
                 default_enabled=True,
@@ -528,8 +549,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="custom_reports",
-                name="Report Builder",
-                description="Custom report builder",
+                name=N_("Report Builder"),
+                description=N_("Custom report builder"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="custom_reports",
                 default_enabled=True,
@@ -541,8 +562,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="scheduled_reports",
-                name="Scheduled Reports",
-                description="Automated report scheduling",
+                name=N_("Scheduled Reports"),
+                description=N_("Automated report scheduling"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="scheduled_reports",
                 default_enabled=True,
@@ -554,8 +575,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="invoices",
-                name="Invoices",
-                description="Invoice management",
+                name=N_("Invoices"),
+                description=N_("Invoice management"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="invoices",
                 default_enabled=True,
@@ -568,8 +589,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="invoice_approvals",
-                name="Invoice Approvals",
-                description="Invoice approval workflow",
+                name=N_("Invoice Approvals"),
+                description=N_("Invoice approval workflow"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="invoice_approvals",
                 default_enabled=True,
@@ -582,8 +603,10 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="billing_entities",
-                name="Legal entities",
-                description="Several legal entities that issue invoices, each with its own details and payment accounts",
+                name=N_("Legal entities"),
+                description=N_(
+                    "Several legal entities that issue invoices, each with its own details and payment accounts"
+                ),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="billing_entities",
                 default_enabled=False,
@@ -597,8 +620,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="recurring_invoices",
-                name="Recurring Invoices",
-                description="Recurring invoice management",
+                name=N_("Recurring Invoices"),
+                description=N_("Recurring invoice management"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="recurring_invoices",
                 default_enabled=True,
@@ -611,8 +634,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="client_entities",
-                name="Client legal entities",
-                description="Several legal entities per client; an invoice picks one as Bill to",
+                name=N_("Client legal entities"),
+                description=N_("Several legal entities per client; an invoice picks one as Bill to"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="client_entities",
                 default_enabled=False,
@@ -625,8 +648,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="payments",
-                name="Payments",
-                description="Payment tracking",
+                name=N_("Payments"),
+                description=N_("Payment tracking"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="payments",
                 default_enabled=True,
@@ -639,8 +662,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="payment_gateways",
-                name="Payment Gateways",
-                description="Payment gateway integration",
+                name=N_("Payment Gateways"),
+                description=N_("Payment gateway integration"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="payment_gateways",
                 default_enabled=True,
@@ -653,8 +676,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="expenses",
-                name="Expenses",
-                description="Expense tracking",
+                name=N_("Expenses"),
+                description=N_("Expense tracking"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="expenses",
                 default_enabled=True,
@@ -667,8 +690,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="mileage",
-                name="Mileage",
-                description="Mileage tracking",
+                name=N_("Mileage"),
+                description=N_("Mileage tracking"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="mileage",
                 default_enabled=True,
@@ -680,8 +703,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="per_diem",
-                name="Per Diem",
-                description="Per diem expense tracking",
+                name=N_("Per Diem"),
+                description=N_("Per diem expense tracking"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="per_diem",
                 default_enabled=True,
@@ -693,8 +716,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="budget_alerts",
-                name="Budget Alerts",
-                description="Project budget monitoring",
+                name=N_("Budget Alerts"),
+                description=N_("Project budget monitoring"),
                 category=ModuleCategory.FINANCE,
                 blueprint_name="budget_alerts",
                 default_enabled=True,
@@ -708,8 +731,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="inventory",
-                name="Inventory",
-                description="Inventory management",
+                name=N_("Inventory"),
+                description=N_("Inventory management"),
                 category=ModuleCategory.INVENTORY,
                 blueprint_name="inventory",
                 default_enabled=True,
@@ -722,8 +745,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="analytics",
-                name="Analytics",
-                description="Analytics dashboard",
+                name=N_("Analytics"),
+                description=N_("Analytics dashboard"),
                 category=ModuleCategory.ANALYTICS,
                 blueprint_name="analytics",
                 default_enabled=True,
@@ -736,8 +759,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="integrations",
-                name="Integrations",
-                description="External integrations",
+                name=N_("Integrations"),
+                description=N_("External integrations"),
                 category=ModuleCategory.TOOLS,
                 blueprint_name="integrations",
                 default_enabled=True,
@@ -749,8 +772,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="import_export",
-                name="Import/Export",
-                description="Data import and export",
+                name=N_("Import/Export"),
+                description=N_("Data import and export"),
                 category=ModuleCategory.TOOLS,
                 blueprint_name="import_export",
                 default_enabled=True,
@@ -762,8 +785,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="saved_filters",
-                name="Saved Filters",
-                description="Saved filter management",
+                name=N_("Saved Filters"),
+                description=N_("Saved filter management"),
                 category=ModuleCategory.TOOLS,
                 blueprint_name="saved_filters",
                 default_enabled=True,
@@ -776,8 +799,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="workflows",
-                name="Workflows",
-                description="Automation workflows",
+                name=N_("Workflows"),
+                description=N_("Automation workflows"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="workflows",
                 default_enabled=True,
@@ -789,8 +812,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="time_approvals",
-                name="Time Approvals",
-                description="Time entry approval workflow",
+                name=N_("Time Approvals"),
+                description=N_("Time entry approval workflow"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="time_approvals",
                 default_enabled=True,
@@ -803,8 +826,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="activity_feed",
-                name="Activity Feed",
-                description="Activity stream",
+                name=N_("Activity Feed"),
+                description=N_("Activity stream"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="activity_feed",
                 default_enabled=True,
@@ -816,8 +839,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="recurring_tasks",
-                name="Recurring Tasks",
-                description="Automated recurring tasks",
+                name=N_("Recurring Tasks"),
+                description=N_("Automated recurring tasks"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="recurring_tasks",
                 default_enabled=True,
@@ -830,8 +853,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="team_chat",
-                name="Team Chat",
-                description="Team messaging",
+                name=N_("Team Chat"),
+                description=N_("Team messaging"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="team_chat",
                 default_enabled=True,
@@ -843,8 +866,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="client_portal",
-                name="Client Portal",
-                description="Client-facing portal",
+                name=N_("Client Portal"),
+                description=N_("Client-facing portal"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="client_portal",
                 default_enabled=True,
@@ -857,8 +880,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="kiosk",
-                name="Kiosk Mode",
-                description="Kiosk interface",
+                name=N_("Kiosk Mode"),
+                description=N_("Kiosk interface"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="kiosk",
                 default_enabled=True,
@@ -870,8 +893,8 @@ class ModuleRegistry:
         cls.register(
             ModuleDefinition(
                 id="gamification",
-                name="Leaderboard",
-                description="Badges and rankings",
+                name=N_("Leaderboard"),
+                description=N_("Badges and rankings"),
                 category=ModuleCategory.ADVANCED,
                 blueprint_name="gamification",
                 default_enabled=True,

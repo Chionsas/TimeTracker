@@ -40,7 +40,7 @@
             <div>
                 <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ _('Action') }}</dt>
                 <dd class="mt-1">
-                    {{ badge(audit_log.action, audit_log.get_color()) }}
+                    {{ badge(audit_log.action|audit_action, audit_log.get_color()) }}
                 </dd>
             </div>
             <div>

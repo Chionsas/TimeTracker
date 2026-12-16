@@ -20,7 +20,7 @@
 {{ page_header(
     icon_class='fas fa-handshake',
     title_text=deal.name,
-    subtitle_text=deal.client.name if deal.client else (deal.stage|replace('_', ' ')|title),
+    subtitle_text=deal.client.name if deal.client else (deal.stage|deal_stage),
     breadcrumbs=breadcrumbs,
     actions_html=actions_html
 ) }}
@@ -48,13 +48,13 @@
                 <div>
                     <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">{{ _('Stage') }}</h3>
                     <span class="px-2 py-1 text-xs rounded {% if deal.stage == 'closed_won' %}bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200{% elif deal.stage == 'closed_lost' %}bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200{% else %}bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200{% endif %}">
-                        {{ deal.stage|replace('_', ' ')|title }}
+                        {{ deal.stage|deal_stage }}
                     </span>
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">{{ _('Status') }}</h3>
                     <span class="px-2 py-1 text-xs rounded {% if deal.status == 'won' %}bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200{% elif deal.status == 'lost' %}bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200{% else %}bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200{% endif %}">
-                        {{ deal.status|title }}
+                        {{ deal.status|deal_status }}
                     </span>
                 </div>
                 {% if deal.value is not none and deal.value %}
@@ -153,7 +153,7 @@
                 <div class="border-l-4 border-primary pl-4 py-2">
                     <div class="flex justify-between items-start">
                         <div>
-                            <h3 class="font-medium">{{ activity.subject or activity.type|replace('_', ' ')|title }}</h3>
+                            <h3 class="font-medium">{{ activity.subject or activity.type|crm_activity_type }}</h3>
                             <p class="text-sm text-text-muted-light dark:text-text-muted-dark">
                                 {{ activity.activity_date|user_datetime if activity.activity_date else '' }}
                                 {% if activity.creator %}
@@ -164,7 +164,7 @@
                             <p class="mt-2 text-sm whitespace-pre-wrap">{{ activity.description }}</p>
                             {% endif %}
                         </div>
-                        <span class="px-2 py-1 text-xs rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">{{ activity.type|replace('_', ' ')|title }}</span>
+                        <span class="px-2 py-1 text-xs rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">{{ activity.type|crm_activity_type }}</span>
                     </div>
                 </div>
                 {% endfor %}

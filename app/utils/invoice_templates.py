@@ -25,12 +25,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from flask_babel import gettext as _
+
 from app import db
+from app.utils.i18n_helpers import N_
 
 VISUAL = "visual"
 BUILTIN_DIR = Path(__file__).resolve().parent.parent / "templates" / "invoices" / "html_builtin"
 BUILTIN_DESCRIPTIONS = {
-    "simple": "Logo, seller and client, line table with hours and rate, totals with VAT, bank details",
+    "simple": N_("Logo, seller and client, line table with hours and rate, totals with VAT, bank details"),
 }
 DRAFT = "draft"
 
@@ -220,13 +223,19 @@ def template_choices() -> List[Tuple[str, str]]:
     from app.models import InvoiceHtmlTemplate
 
     choices = [(t.ref, t.name) for t in InvoiceHtmlTemplate.active().order_by(InvoiceHtmlTemplate.name).all()]
-    choices += [(f"builtin:{n}", f"{n} (built-in)") for n in builtin_names()]
-    choices.append((VISUAL, "Visual layout"))
+    choices += [(f"builtin:{n}", _("%(name)s (built-in)", name=n)) for n in builtin_names()]
+    choices.append((VISUAL, _("Visual layout")))
     return choices
 
 
 def ref_label(ref: Optional[str]) -> str:
-    return load_ref(ref).name
+    resolved = load_ref(ref)
+    kind, name = parse_ref(resolved.ref)
+    if resolved.is_visual:
+        return _("Visual layout")
+    if kind == "builtin":
+        return _("%(name)s (built-in)", name=name)
+    return resolved.name
 
 
 def _entities_with_templates() -> list:

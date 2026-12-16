@@ -139,7 +139,7 @@
                 </div>
                 <div class="flex items-center space-x-4">
                     <span class="text-sm text-gray-600 dark:text-gray-400">
-                        {{ "%.2f"|format(hours)|locale_decimal }} hours
+                        {{ _('%(hours)s hours', hours="%.2f"|format(hours)|locale_decimal) }}
                     </span>
                     <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                         {% set work_days = 5 if goal.exclude_weekends else 7 %}

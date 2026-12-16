@@ -28,7 +28,7 @@
                 <option value="" {% if not status %}selected{% endif %}>{{ _('Active') }}</option>
                 <option value="all" {% if status == 'all' %}selected{% endif %}>{{ _('All Statuses') }}</option>
                 {% for status_name in lead_statuses %}
-                <option value="{{ status_name }}" {% if status == status_name %}selected{% endif %}>{{ status_name|title }}</option>
+                <option value="{{ status_name }}" {% if status == status_name %}selected{% endif %}>{{ status_name|lead_status }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -73,7 +73,7 @@
                     </td>
                     <td class="py-3" data-label="{{ _('Status') }}">
                         <span class="px-2 py-1 text-xs rounded {% if lead.status == 'qualified' %}bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200{% elif lead.status == 'new' %}bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200{% else %}bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200{% endif %}">
-                            {{ lead.status|title }}
+                            {{ lead.status|lead_status }}
                         </span>
                     </td>
                     <td class="py-3" data-label="{{ _('Score') }}">

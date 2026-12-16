@@ -52,7 +52,7 @@
                         <option value="">{{ _('Select Category') }}</option>
                         {% for cat in categories %}
                         <option value="{{ cat }}" {% if expense and expense.category == cat %}selected{% endif %}>
-                            {{ cat|title }}
+                            {{ cat|expense_category }}
                         </option>
                         {% endfor %}
                     </select>
@@ -168,7 +168,7 @@
                         <option value="">{{ _('Select Method') }}</option>
                         {% for method in payment_methods %}
                         <option value="{{ method }}" {% if expense and expense.payment_method == method %}selected{% endif %}>
-                            {{ method.replace('_', ' ')|title }}
+                            {{ method|payment_method }}
                         </option>
                         {% endfor %}
                     </select>

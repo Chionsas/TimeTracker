@@ -140,7 +140,7 @@
                         <label for="rounding_method" class="form-label">{{ _('Rounding Method') }}</label>
                         <select name="rounding_method" id="rounding_method" class="form-input">
                             {% for method, label, description in rounding_methods %}
-                            <option value="{{ method }}" {% if (settings.rounding_method or 'nearest') == method %}selected{% endif %}>{{ label }}</option>
+                            <option value="{{ method }}" {% if (settings.rounding_method or 'nearest') == method %}selected{% endif %}>{{ _(label) }}</option>
                             {% endfor %}
                         </select>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ _('Default method when a user has not chosen one. Boundary rounds start down and end up to interval markers.') }}</p>
@@ -149,7 +149,7 @@
                         <label for="rounding_minimum_minutes" class="form-label">{{ _('Minimum Entry Duration') }}</label>
                         <select name="rounding_minimum_minutes" id="rounding_minimum_minutes" class="form-input">
                             {% for minutes, label in rounding_minimums %}
-                            <option value="{{ minutes }}" {% if (settings.rounding_minimum_minutes or 0) == minutes %}selected{% endif %}>{{ label }}</option>
+                            <option value="{{ minutes }}" {% if (settings.rounding_minimum_minutes or 0) == minutes %}selected{% endif %}>{{ _(label) }}</option>
                             {% endfor %}
                         </select>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ _('Default billable floor for short entries. Users inherit this unless they set their own.') }}</p>

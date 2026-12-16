@@ -129,7 +129,7 @@
                                 <br><small class="expense-description">{{ expense.description|e }}</small>
                             {% endif %}
                             {% if expense.category %}
-                                <br><small class="expense-category">{{ _('Expense') }}: {{ expense.category|title|e }}</small>
+                                <br><small class="expense-category">{{ _('Expense') }}: {{ expense.category|expense_category|e }}</small>
                             {% endif %}
                             {% if expense.vendor %}
                                 <br><small class="expense-vendor">{{ _('Vendor') }}: {{ expense.vendor|e }}</small>

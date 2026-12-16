@@ -107,7 +107,7 @@
                     <div class="border border-border-light dark:border-border-dark rounded-lg p-4 bg-bg-light dark:bg-bg-dark">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="font-semibold text-text-light dark:text-text-dark capitalize">
-                                {{ category.value.replace('_', ' ') }}
+                                {{ _(category.label) }}
                             </h4>
                             <button type="button" class="text-xs text-primary hover:underline" onclick="toggleCategoryModules(this)">{{ _("Toggle All") }}</button>
                         </div>
@@ -121,10 +121,10 @@
                                        class="mt-1 h-4 w-4 text-primary border-border-light dark:border-border-dark rounded focus:ring-primary bg-input-light dark:bg-input-dark">
                                 <div class="flex-1">
                                     <div class="text-sm font-medium text-text-light dark:text-text-dark">
-                                        {{ _('Hide') }} {{ module.name }}
+                                        {{ _('Hide %(module)s', module=_(module.name)) }}
                                     </div>
                                     {% if module.description %}
-                                    <div class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ module.description }}</div>
+                                    <div class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _(module.description) }}</div>
                                     {% endif %}
                                 </div>
                             </label>

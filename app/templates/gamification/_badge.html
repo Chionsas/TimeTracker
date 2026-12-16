@@ -3,16 +3,16 @@
    Optional: earned (bool, default true), size ('sm'|'md'|'lg'), show_label (bool).
 #}
 {% if badge is mapping %}
-  {% set name = badge.get('name', _('Badge')) %}
+  {% set name = _(badge.get('name')) if badge.get('name') else _('Badge') %}
   {% set icon_raw = badge.get('icon') or 'fa-medal' %}
   {% set rarity = (badge.get('rarity') or 'common')|lower %}
-  {% set description = badge.get('description') or '' %}
+  {% set description = _(badge.get('description')) if badge.get('description') else '' %}
   {% set points = badge.get('points', 0) %}
 {% else %}
-  {% set name = badge.name if badge else _('Badge') %}
+  {% set name = _(badge.name) if badge and badge.name else _('Badge') %}
   {% set icon_raw = (badge.icon if badge and badge.icon else 'fa-medal') %}
   {% set rarity = ((badge.rarity if badge and badge.rarity else 'common')|lower) %}
-  {% set description = (badge.description if badge and badge.description else '') %}
+  {% set description = (_(badge.description) if badge and badge.description else '') %}
   {% set points = (badge.points if badge and badge.points is defined else 0) %}
 {% endif %}
 {% set earned = earned if earned is defined else true %}
@@ -25,7 +25,7 @@
   {% set icon_class = 'fas fa-' ~ icon_raw %}
 {% endif %}
 {% set size_class = 'gamification-badge--sm' if size == 'sm' else ('gamification-badge--lg' if size == 'lg' else 'gamification-badge--md') %}
-{% set tip = name ~ ((' · ' ~ points ~ ' pts') if points else '') ~ ((' · ' ~ description) if description else '') ~ ((' · ' ~ _('Locked')) if not earned else '') %}
+{% set tip = name ~ ((' · ' ~ points ~ ' ' ~ _('pts')) if points else '') ~ ((' · ' ~ description) if description else '') ~ ((' · ' ~ _('Locked')) if not earned else '') %}
 <span class="gamification-badge gamification-badge--{{ rarity }} {{ size_class }}{% if not earned %} gamification-badge--locked{% endif %}"
       title="{{ tip }}"
       role="img"

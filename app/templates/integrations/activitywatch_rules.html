@@ -21,7 +21,7 @@
       <div class="border border-border-light dark:border-border-dark rounded p-3 flex justify-between gap-2">
         <div>
           <div class="font-medium">{{ r.name }} <span class="text-xs text-text-muted-light dark:text-text-muted-dark">#{{ r.priority }}</span></div>
-          <div class="text-xs">{{ r.pattern_type }}: {{ r.pattern_value }} → project {{ r.project_id or 'default' }} · {{ 'billable' if r.billable else 'non-billable' }}</div>
+          <div class="text-xs">{{ r.pattern_type }}: {{ r.pattern_value }} → {{ _('project %(id)s', id=r.project_id) if r.project_id else _('default project') }} · {{ _('Billable') if r.billable else _('Not Billable') }}</div>
         </div>
         <form method="POST" action="{{ url_for('integrations.activitywatch_rule_delete', rule_id=r.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

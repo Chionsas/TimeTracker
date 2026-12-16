@@ -23,7 +23,7 @@
         <div class="flex-shrink-0 w-80">
             <div class="bg-card-light dark:bg-card-dark rounded-lg shadow p-4">
                 <h3 class="font-semibold mb-3 text-sm uppercase text-text-muted-light dark:text-text-muted-dark">
-                    {{ stage|replace('_', ' ')|title }}
+                    {{ stage|deal_stage }}
                     <span class="ml-2 px-2 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-xs stage-count" data-stage="{{ stage }}">
                         {{ deals_by_stage[stage]|length }}
                     </span>

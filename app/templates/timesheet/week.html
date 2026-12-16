@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _('Timesheet') }} – {{ _('Week') }} {{ view.monday.strftime('%-d %b') }} – {{ app_name }}{% endblock %}
+{% block title %}{{ _('Timesheet') }} – {{ _('Week') }} {{ view.monday|dateformat('d MMM') }} – {{ app_name }}{% endblock %}
 
 {% block content %}
 <div id="timesheet-week" class="max-w-7xl">
@@ -9,7 +9,7 @@
       <a href="{{ url_for('timesheet.week', date=prev_week.isoformat()) }}" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark" aria-label="{{ _('Previous week') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
       <a href="{{ url_for('timesheet.week', date=next_week.isoformat()) }}" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark" aria-label="{{ _('Next week') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
       <h1 class="text-2xl font-semibold tracking-tight text-text-light dark:text-text-dark">
-        {%- if this_week %}{{ _('This week') }}: {% endif %}{{ view.days[0].strftime('%-d %b') }} – {{ view.days[6].strftime('%-d %b %Y') }}
+        {%- if this_week %}{{ _('This week') }}: {% endif %}{{ view.days[0]|dateformat('d MMM') }} – {{ view.days[6]|dateformat('d MMM y') }}
       </h1>
       {% if not this_week %}
       <a href="{{ url_for('timesheet.week') }}" class="px-3 py-2 text-sm rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark">{{ _('Back to this week') }}</a>

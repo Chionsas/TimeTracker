@@ -7,7 +7,7 @@
             <div class="p-4 border-b border-border-light dark:border-border-dark flex justify-between items-center bg-gradient-to-b from-background-light/60 dark:from-background-dark/40 to-transparent rounded-t-xl">
                 <h3 id="col-{{ col.key }}-title" class="text-base font-semibold flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ col.color or '#1B4D89' }}"></span>
-                    <span>{{ col.label }}</span>
+                    <span>{{ _(col.label) }}</span>
                 </h3>
                 <div class="flex items-center gap-2">
                     <span class="kanban-count bg-gray-200 dark:bg-gray-700 text-xs font-semibold px-2 py-1 rounded-full" data-status="{{ col.key }}" aria-live="polite" aria-atomic="true">
@@ -23,11 +23,11 @@
                     {% endif %}
                 </div>
             </div>
-            <div class="kanban-column-body p-3 space-y-3 overflow-y-auto max-h-[75vh] flex-grow" data-status="{{ col.key }}" role="list" aria-label="{{ _('Column') }}: {{ col.label }}" tabindex="0">
+            <div class="kanban-column-body p-3 space-y-3 overflow-y-auto max-h-[75vh] flex-grow" data-status="{{ col.key }}" role="list" aria-label="{{ _('Column') }}: {{ _(col.label) }}" tabindex="0">
                 {% set column_tasks = tasks|selectattr('status', 'equalto', col.key)|list %}
                 {% if column_tasks %}
                     {% for task in column_tasks %}
-                    <div class="kanban-card group bg-background-light dark:bg-background-dark p-4 rounded-lg shadow-sm border border-border-light dark:border-border-dark hover:shadow-md transition-all cursor-grab active:cursor-grabbing" draggable="true" data-task-id="{{ task.id }}" data-status="{{ task.status }}" data-project-id="{{ task.project_id }}" role="listitem" aria-grabbed="false" aria-label="{{ _('Task') }}: {{ task.name }} — {{ _('Status') }}: {{ col.label }}">
+                    <div class="kanban-card group bg-background-light dark:bg-background-dark p-4 rounded-lg shadow-sm border border-border-light dark:border-border-dark hover:shadow-md transition-all cursor-grab active:cursor-grabbing" draggable="true" data-task-id="{{ task.id }}" data-status="{{ task.status }}" data-project-id="{{ task.project_id }}" role="listitem" aria-grabbed="false" aria-label="{{ _('Task') }}: {{ task.name }} — {{ _('Status') }}: {{ _(col.label) }}">
                         <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="block">
                             <h4 class="font-semibold mb-2 group-hover:text-primary transition-colors">{{ task.name }}</h4>
                             {% if task.project %}
@@ -87,7 +87,7 @@
                 {% else %}
                 <div class="kanban-empty text-center text-text-muted-light dark:text-text-muted-dark py-10 px-4 border border-dashed border-border-light dark:border-border-dark rounded-lg" aria-live="polite">
                     <i class="fas fa-inbox text-2xl mb-3 opacity-50" aria-hidden="true"></i>
-                    <p class="font-medium text-text-light dark:text-text-dark mb-1">{{ _('No tasks in %(column)s', column=col.label) }}</p>
+                    <p class="font-medium text-text-light dark:text-text-dark mb-1">{{ _('No tasks in %(column)s', column=_(col.label)) }}</p>
                     <p class="text-sm mb-4">{{ _('Add a task here or drag one from another column.') }}</p>
                     <a href="{{ url_for('tasks.create_task', project_id=project_id if project_id is defined and project_id else none, status=col.key, next=kanban_return_url if kanban_return_url is defined else request.full_path) }}"
                        class="inline-flex items-center justify-center min-h-[44px] gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-primary text-white hover:opacity-90">

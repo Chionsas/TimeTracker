@@ -965,7 +965,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
         <div class="event-detail-row">
           <div class="event-detail-label">{{ _("Duration") }}</div>
-          <div class="event-detail-value">${(props.duration_hours != null ? Number(props.duration_hours) : 0).toFixed(2)} {{ _("hours") }}</div>
+          <div class="event-detail-value">${formatNumber(props.duration_hours != null ? props.duration_hours : 0, 2)} {{ _("hours") }}</div>
         </div>
         ${props.notes ? `<div class="event-detail-row"><div class="event-detail-label">{{ _("Notes") }}</div><div class="event-detail-value">${escapeHtml(props.notes)}</div></div>` : ''}
         ${props.tags ? `<div class="event-detail-row"><div class="event-detail-label">{{ _("Tags") }}</div><div class="event-detail-value">${escapeHtml(props.tags)}</div></div>` : ''}
@@ -1148,7 +1148,7 @@ document.addEventListener('DOMContentLoaded', function() {
               ? window.formatUserTime(new Date(event.end))
               : new Date(event.end).toLocaleTimeString('{{ current_user.preferred_language or "en" }}', window.getUserTimeLocaleOptions ? window.getUserTimeLocaleOptions() : { hour: '2-digit', minute: '2-digit' });
             const durationHours = event.extendedProps && event.extendedProps.duration_hours != null
-              ? Number(event.extendedProps.duration_hours).toFixed(2)
+              ? formatNumber(event.extendedProps.duration_hours, 2)
               : '';
 
             return `
@@ -1295,7 +1295,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const displayEl = document.getElementById('totalHoursDisplay');
     if (displayEl) {
-      displayEl.textContent = `${totalHours.toFixed(1)}h`;
+      displayEl.textContent = `${formatNumber(totalHours, 1)}h`;
     }
   }
 
@@ -1400,7 +1400,7 @@ document.addEventListener('DOMContentLoaded', function() {
         day: 'numeric'
       });
 
-      hoursLabel.textContent = `${dayHours.toFixed(1)}h / ${capacity.toFixed(0)}h (${percentage.toFixed(0)}%)`;
+      hoursLabel.textContent = `${formatNumber(dayHours, 1)}h / ${formatNumber(capacity, 0)}h (${formatNumber(percentage, 0)}%)`;
     }
   }
 

@@ -46,7 +46,7 @@
                         {% if sug %}
                         <ul class="space-y-1">
                             {% for s in sug %}
-                            <li>{{ s.invoice_number }} — {{ s.currency }} {{ '%.2f'|format(s.outstanding_amount)|locale_decimal }} <span class="text-gray-500">(score {{ s.score }})</span></li>
+                            <li>{{ s.invoice_number }} — {{ s.currency }} {{ '%.2f'|format(s.outstanding_amount)|locale_decimal }} <span class="text-gray-500">({{ _('score %(score)s', score=s.score) }})</span></li>
                             {% endfor %}
                         </ul>
                         {% else %}

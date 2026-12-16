@@ -49,7 +49,7 @@
             <input type="hidden" name="user_id" value="{{ selected_user_id }}">
             <select name="template_id" class="form-input text-sm">
                 {% for t in payroll_templates|default([]) %}
-                <option value="{{ t.id }}" {% if default_payroll_template and t.id == default_payroll_template.id %}selected{% endif %}>{{ t.name }} ({{ t.format }})</option>
+                <option value="{{ t.id }}" {% if default_payroll_template and t.id == default_payroll_template.id %}selected{% endif %}>{{ _(t.name) if t.is_builtin else t.name }} ({{ t.format }})</option>
                 {% else %}
                 <option value="">{{ _('Generic Payroll') }}</option>
                 {% endfor %}

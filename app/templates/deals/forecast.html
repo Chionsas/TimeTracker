@@ -45,7 +45,7 @@
         <tbody>
             {% for stage in pipeline_stages %}
             <tr class="border-b border-border-light dark:border-border-dark">
-                <td class="px-4 py-3">{{ stage|replace('_', ' ')|title }}</td>
+                <td class="px-4 py-3">{{ stage|deal_stage }}</td>
                 <td class="px-4 py-3">{{ by_stage[stage].count }}</td>
                 <td class="px-4 py-3">{{ '%.2f'|format(by_stage[stage].value)|locale_decimal }}</td>
                 <td class="px-4 py-3">{{ '%.2f'|format(by_stage[stage].weighted)|locale_decimal }}</td>

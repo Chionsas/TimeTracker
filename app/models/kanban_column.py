@@ -1,4 +1,5 @@
 from app import db
+from app.utils.i18n_helpers import N_
 from app.utils.timezone import now_in_app_timezone
 
 
@@ -214,7 +215,7 @@ class KanbanColumn(db.Model):
         default_columns = [
             {
                 "key": "todo",
-                "label": "To Do",
+                "label": N_("To Do"),
                 "icon": "fas fa-list-check",
                 "color": "secondary",
                 "position": 0,
@@ -224,7 +225,7 @@ class KanbanColumn(db.Model):
             },
             {
                 "key": "in_progress",
-                "label": "In Progress",
+                "label": N_("In Progress"),
                 "icon": "fas fa-spinner",
                 "color": "warning",
                 "position": 1,
@@ -234,7 +235,7 @@ class KanbanColumn(db.Model):
             },
             {
                 "key": "review",
-                "label": "Review",
+                "label": N_("Review"),
                 "icon": "fas fa-user-check",
                 "color": "info",
                 "position": 2,
@@ -244,7 +245,7 @@ class KanbanColumn(db.Model):
             },
             {
                 "key": "done",
-                "label": "Done",
+                "label": N_("Done"),
                 "icon": "fas fa-check-circle",
                 "color": "success",
                 "position": 3,

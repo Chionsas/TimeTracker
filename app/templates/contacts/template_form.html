@@ -27,7 +27,7 @@
                 <label class="block text-sm font-medium mb-2" for="type">{{ _('Type') }}</label>
                 <select class="form-input" id="type" name="type">
                     {% for t in ['email', 'call', 'meeting', 'note', 'message'] %}
-                    <option value="{{ t }}" {% if template and template.type == t %}selected{% endif %}>{{ t|title }}</option>
+                    <option value="{{ t }}" {% if template and template.type == t %}selected{% endif %}>{{ t|crm_activity_type }}</option>
                     {% endfor %}
                 </select>
             </div>

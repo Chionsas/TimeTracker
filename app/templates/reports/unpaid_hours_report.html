@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateSummary(summary) {
-        document.getElementById('summaryTotalHours').textContent = summary.total_unpaid_hours.toFixed(2);
+        document.getElementById('summaryTotalHours').textContent = formatNumber(summary.total_unpaid_hours, 2);
         document.getElementById('summaryEstimatedAmount').textContent = formatMoney(summary.total_estimated_amount, {{ currency|tojson }});
         document.getElementById('summaryClientsCount').textContent = summary.clients_count;
     }
@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const projectsHtml = data.projects.map(proj =>
                 `<div class="text-sm">
                     <span class="font-medium">${escapeHtml(proj.project_name)}</span>
-                    <span class="text-gray-600 dark:text-gray-400">: ${proj.hours.toFixed(2)}h</span>
+                    <span class="text-gray-600 dark:text-gray-400">: ${formatNumber(proj.hours, 2)}h</span>
                     ${proj.rate > 0 ? `<span class="text-gray-500 dark:text-gray-500">@ ${formatMoney(proj.rate, {{ currency|tojson }})}/h</span>` : ''}
                 </div>`
             ).join('');
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ${data.client_email ? `<div class="text-sm text-gray-600 dark:text-gray-400">${escapeHtml(data.client_email)}</div>` : ''}
                     </td>
                     <td class="p-3">
-                        <span class="font-semibold">${data.total_hours.toFixed(2)}</span> {{ _('hours') }}
+                        <span class="font-semibold">${formatNumber(data.total_hours, 2)}</span> {{ _('hours') }}
                     </td>
                     <td class="p-3">
                         <span class="font-semibold text-green-600 dark:text-green-400">${formatMoney(data.estimated_amount, {{ currency|tojson }})}</span>
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                                 <td class="p-2">${escapeHtml(entry.project)}</td>
                                                 <td class="p-2">${entry.task ? escapeHtml(entry.task) : '-'}</td>
                                                 <td class="p-2">${entry.start_time ? new Date(entry.start_time).toLocaleDateString() : '-'}</td>
-                                                <td class="p-2">${entry.duration_hours.toFixed(2)}h</td>
+                                                <td class="p-2">${formatNumber(entry.duration_hours, 2)}h</td>
                                                 <td class="p-2">${entry.notes ? escapeHtml(entry.notes) : '-'}</td>
                                             </tr>
                                         `).join('')}

@@ -52,7 +52,7 @@
                 <label for="stage" class="block text-sm font-medium mb-2">{{ _('Stage') }} *</label>
                 <select name="stage" id="stage" class="form-input" required>
                     {% for stage_name in pipeline_stages %}
-                    <option value="{{ stage_name }}" {% if deal and deal.stage == stage_name %}selected{% elif not deal and stage_name == 'prospecting' %}selected{% endif %}>{{ stage_name|replace('_', ' ')|title }}</option>
+                    <option value="{{ stage_name }}" {% if deal and deal.stage == stage_name %}selected{% elif not deal and stage_name == 'prospecting' %}selected{% endif %}>{{ stage_name|deal_stage }}</option>
                     {% endfor %}
                 </select>
             </div>

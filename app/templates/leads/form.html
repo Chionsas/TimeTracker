@@ -60,7 +60,7 @@
                 <label for="status" class="block text-sm font-medium mb-2">{{ _('Status') }} *</label>
                 <select name="status" id="status" class="form-input" required>
                     {% for status_name in lead_statuses %}
-                    <option value="{{ status_name }}" {% if lead and lead.status == status_name %}selected{% elif not lead and status_name == 'new' %}selected{% endif %}>{{ status_name|title }}</option>
+                    <option value="{{ status_name }}" {% if lead and lead.status == status_name %}selected{% elif not lead and status_name == 'new' %}selected{% endif %}>{{ status_name|lead_status }}</option>
                     {% endfor %}
                 </select>
             </div>

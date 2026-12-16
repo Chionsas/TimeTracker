@@ -20,8 +20,8 @@
       <div class="font-medium">{{ item.app_name or item.title or _('Activity') }}</div>
       <div class="text-xs text-text-muted-light dark:text-text-muted-dark">
         {{ item.started_at }} · {{ item.duration_seconds }}s
-        {% if item.suggested_project_id %}· project {{ item.suggested_project_id }}{% endif %}
-        · {{ 'billable' if item.suggested_billable else 'non-billable' }}
+        {% if item.suggested_project_id %}· {{ _('project %(id)s', id=item.suggested_project_id) }}{% endif %}
+        · {{ _('Billable') if item.suggested_billable else _('Not Billable') }}
       </div>
       {% if item.notes %}<div class="text-xs mt-1">{{ item.notes }}</div>{% endif %}
     </div>

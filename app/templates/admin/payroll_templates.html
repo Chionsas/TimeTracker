@@ -16,7 +16,7 @@
       <div class="border border-border-light dark:border-border-dark rounded p-4">
         <div class="flex justify-between items-start gap-2 mb-2">
           <div>
-            <div class="font-medium">{{ t.name }} {% if t.is_default %}<span class="text-xs text-primary">({{ _('default') }})</span>{% endif %}{% if t.is_builtin %} <span class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('built-in') }}</span>{% endif %}</div>
+            <div class="font-medium">{{ _(t.name) if t.is_builtin else t.name }} {% if t.is_default %}<span class="text-xs text-primary">({{ _('default') }})</span>{% endif %}{% if t.is_builtin %} <span class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('built-in') }}</span>{% endif %}</div>
             <div class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ t.grouping }} · {{ t.format }} · {{ t.delimiter }}</div>
           </div>
           {% if not t.is_builtin %}

@@ -225,7 +225,7 @@
                                 <label for="rounding_method" class="form-label">{{ _('Rounding method') }}</label>
                                 <select name="rounding_method" id="rounding_method" class="form-input">
                                     {% for method, label, description in rounding_methods %}
-                                    <option value="{{ method }}" {% if settings and (settings.rounding_method or 'nearest') == method %}selected{% endif %}>{{ label }}</option>
+                                    <option value="{{ method }}" {% if settings and (settings.rounding_method or 'nearest') == method %}selected{% endif %}>{{ _(label) }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -233,7 +233,7 @@
                                 <label for="rounding_minimum_minutes" class="form-label">{{ _('Minimum entry duration') }}</label>
                                 <select name="rounding_minimum_minutes" id="rounding_minimum_minutes" class="form-input">
                                     {% for minutes, label in rounding_minimums %}
-                                    <option value="{{ minutes }}" {% if settings and (settings.rounding_minimum_minutes or 0) == minutes %}selected{% endif %}>{{ label }}</option>
+                                    <option value="{{ minutes }}" {% if settings and (settings.rounding_minimum_minutes or 0) == minutes %}selected{% endif %}>{{ _(label) }}</option>
                                     {% endfor %}
                                 </select>
                             </div>

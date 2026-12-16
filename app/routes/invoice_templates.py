@@ -221,7 +221,9 @@ def _edit_context(**kwargs):
 def list_templates():
     templates = InvoiceHtmlTemplate.active().order_by(InvoiceHtmlTemplate.name).all()
     builtins = [
-        SimpleNamespace(name=n, ref=f"builtin:{n}", description=BUILTIN_DESCRIPTIONS.get(n, ""))
+        SimpleNamespace(
+            name=n, ref=f"builtin:{n}", description=_(BUILTIN_DESCRIPTIONS[n]) if n in BUILTIN_DESCRIPTIONS else ""
+        )
         for n in builtin_names()
     ]
     return render_template(
@@ -335,7 +337,12 @@ def view_builtin(name):
     if source is None:
         abort(404)
     form_state = SimpleNamespace(
-        id=None, name=name, description=BUILTIN_DESCRIPTIONS.get(name, ""), html=source, is_new=False, builtin=name
+        id=None,
+        name=name,
+        description=_(BUILTIN_DESCRIPTIONS[name]) if name in BUILTIN_DESCRIPTIONS else "",
+        html=source,
+        is_new=False,
+        builtin=name,
     )
     return render_template("admin/invoice_templates/edit.html", **_edit_context(template=form_state, readonly=True))
 
@@ -439,7 +446,7 @@ def duplicate_builtin(name):
     source = builtin_source(name)
     if source is None:
         abort(404)
-    return _duplicate(name, source, BUILTIN_DESCRIPTIONS.get(name))
+    return _duplicate(name, source, _(BUILTIN_DESCRIPTIONS[name]) if name in BUILTIN_DESCRIPTIONS else None)
 
 
 @invoice_templates_bp.route("/admin/invoice-templates/<int:template_id>/delete", methods=["POST"])

@@ -37,7 +37,7 @@
                 {% if current_week_goal.days_remaining > 0 and current_week_goal.remaining_hours > 0 %}
                 <div class="mt-2 text-sm text-text-muted-light dark:text-text-muted-dark">
                     <i class="fas fa-info-circle mr-1"></i>
-                    {{ _('Need') }} {{ current_week_goal.average_hours_per_day }}h/day {{ _('to reach goal') }}
+                    {{ _('Need %(hours)s h a day to reach the goal', hours=current_week_goal.average_hours_per_day|locale_decimal) }}
                 </div>
                 {% endif %}
             </div>

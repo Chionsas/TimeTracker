@@ -121,7 +121,7 @@
             {% if custom_field_definitions %}
             {% for definition in custom_field_definitions %}
             <div>
-                <label for="custom_field_{{ definition.field_key }}" class="form-label">{{ definition.label }} (Client)</label>
+                <label for="custom_field_{{ definition.field_key }}" class="form-label">{{ definition.label }} ({{ _('Client') }})</label>
                 <input type="text" name="custom_field_{{ definition.field_key }}" id="custom_field_{{ definition.field_key }}"
                        value="{{ filters.client_custom_field.get(definition.field_key, '') if filters.client_custom_field else '' }}"
                        class="form-input"

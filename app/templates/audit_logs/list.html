@@ -91,11 +91,11 @@
                         {% if log.user %}
                             {{ log.user.display_name }}
                         {% else %}
-                            <span class="text-gray-400">System</span>
+                            <span class="text-gray-400">{{ _('System') }}</span>
                         {% endif %}
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap" data-label="{{ _('Action') }}">
-                        {{ badge(log.action, log.get_color()) }}
+                        {{ badge(log.action|audit_action, log.get_color()) }}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100" data-label="{{ _('Entity') }}">
                         <a href="{{ url_for('audit_logs.entity_history', entity_type=log.entity_type, entity_id=log.entity_id) }}"
@@ -160,7 +160,7 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm" data-label="{{ _('Actions') }}">
                         <a href="{{ url_for('audit_logs.view_audit_log', log_id=log.id) }}"
                            class="text-primary hover:underline inline-flex items-center min-h-[44px]">
-                            <i class="fas fa-eye"></i> View
+                            <i class="fas fa-eye"></i> {{ _('View') }}
                         </a>
                     </td>
                 </tr>

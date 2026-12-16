@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ _('Timesheet') }} – {{ view.day.strftime('%a, %-d %b') }} – {{ app_name }}{% endblock %}
+{% block title %}{{ _('Timesheet') }} – {{ view.day|dateformat('EEE, d MMM') }} – {{ app_name }}{% endblock %}
 
 {% macro client_of(e) -%}
 {%- if e.project and e.project.client_obj %}{{ e.project.client_obj.name }}{% elif e.client %}{{ e.client.name }}{% endif -%}
@@ -13,7 +13,7 @@
     <a href="{{ url_for('timesheet.day', date=prev_day.isoformat()) }}" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark" aria-label="{{ _('Previous day') }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
     <a href="{{ url_for('timesheet.day', date=next_day.isoformat()) }}" class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark" aria-label="{{ _('Next day') }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
     <h1 class="text-2xl font-semibold tracking-tight text-text-light dark:text-text-dark">
-      {%- if view.is_today %}{{ _('Today') }}: {% endif %}{{ view.day.strftime('%A, %-d %b') }}
+      {%- if view.is_today %}{{ _('Today') }}: {% endif %}{{ view.day|dateformat('EEEE, d MMM') }}
     </h1>
     {% if not view.is_today %}
     <a href="{{ url_for('timesheet.day') }}" class="px-3 py-2 text-sm rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark hover:bg-background-light dark:hover:bg-background-dark">{{ _('Back to today') }}</a>
@@ -36,7 +36,7 @@
       <a href="{{ url_for('timesheet.day', date=tab.day.isoformat()) }}"
          {% if selected %}aria-current="date"{% endif %}
          class="px-3 pb-2 pt-1 text-sm leading-tight border-b-2 -mb-px {% if selected %}border-primary text-text-light dark:text-text-dark font-semibold{% else %}border-transparent text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark{% endif %}">
-        <span class="block {% if tab.day == view.today %}text-primary{% endif %}">{{ tab.day.strftime('%a') }}</span>
+        <span class="block {% if tab.day == view.today %}text-primary{% endif %}">{{ tab.day|dateformat('EEE') }}</span>
         <span class="block tabular-nums">{{ tab.total }}</span>
       </a>
       {% endfor %}
@@ -106,7 +106,7 @@
     <form id="ts-form" class="p-6 space-y-4" novalidate>
       <div>
         <h2 id="ts-dialog-title" class="text-lg font-semibold">{{ _('New time entry') }}</h2>
-        <p class="text-sm text-text-muted-light dark:text-text-muted-dark" data-ts-dialog-sub>{{ view.day.strftime('%A, %-d %b') }}</p>
+        <p class="text-sm text-text-muted-light dark:text-text-muted-dark" data-ts-dialog-sub>{{ view.day|dateformat('EEEE, d MMM') }}</p>
       </div>
       <label class="block">
         <span class="block text-sm font-medium mb-1">{{ _('Project') }}</span>

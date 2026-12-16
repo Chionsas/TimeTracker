@@ -263,7 +263,7 @@
                         {% set _has_deps = module.dependencies|length > 0 %}
                         <div class="module-card border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:shadow-md transition-shadow {% if not _module_enabled %}opacity-60{% endif %}"
                             data-module-id="{{ module.id }}"
-                            data-module-name="{{ module.name|lower }}"
+                            data-module-name="{{ _(module.name)|lower }}"
                             data-category="{{ category.value }}"
                             data-has-deps="{{ _has_deps|lower }}">
                             <div class="flex items-start gap-3">
@@ -279,7 +279,7 @@
                                         <i class="{{ module.icon }} text-gray-500 dark:text-gray-400"></i>
                                         {% endif %}
                                         <label for="module_enabled_{{ module.id }}" class="text-sm font-medium text-gray-900 dark:text-gray-100 cursor-pointer flex-1">
-                                            {{ module.name }}
+                                            {{ _(module.name) }}
                                         </label>
                                         {% if _module_enabled %}
                                         <span class="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-400 rounded">{{ _('Enabled') }}</span>
@@ -288,7 +288,7 @@
                                         {% endif %}
                                     </div>
                                     {% if module.description %}
-                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">{{ module.description }}</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">{{ _(module.description) }}</p>
                                     {% endif %}
                                     {% if _has_deps %}
                                     <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
@@ -296,15 +296,16 @@
                                         <span>{{ _('Depends on:') }}</span>
                                         <span class="font-medium" data-dependencies="{{ module.dependencies|join(',') }}">
                                             {% for dep_id in module.dependencies %}
-                                                {% set dep_name = dep_id %}
+                                                {# namespace: a plain set inside the inner loops would not outlive them #}
+                                                {% set dep = namespace(name=dep_id) %}
                                                 {% for cat, mods in modules_by_category.items() %}
                                                     {% for m in mods %}
                                                         {% if m.id == dep_id %}
-                                                            {% set dep_name = m.name %}
+                                                            {% set dep.name = _(m.name) %}
                                                         {% endif %}
                                                     {% endfor %}
                                                 {% endfor %}
-                                                {{ dep_name }}{% if not loop.last %}, {% endif %}
+                                                {{ dep.name }}{% if not loop.last %}, {% endif %}
                                             {% endfor %}
                                         </span>
                                     </div>
@@ -383,7 +384,7 @@ const moduleNames = {
     {% for category, modules in modules_by_category.items() %}
     {% for module in modules %}
     {% if not ns.first %},{% endif %}{% set ns.first = false %}
-    '{{ module.id }}': '{{ module.name }}'
+    '{{ module.id }}': {{ _(module.name)|tojson }}
     {% endfor %}
     {% endfor %}
 };

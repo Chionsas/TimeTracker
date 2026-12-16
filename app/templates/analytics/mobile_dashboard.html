@@ -507,14 +507,14 @@ class MobileAnalyticsDashboard {
             const totalHours = data.datasets[0].data.reduce((sum, hours) => sum + hours, 0);
             const avgDailyHours = totalHours / data.datasets[0].data.length;
 
-            document.getElementById('totalHours').textContent = totalHours.toFixed(1);
-            document.getElementById('avgDailyHours').textContent = avgDailyHours.toFixed(1);
+            document.getElementById('totalHours').textContent = formatNumber(totalHours, 1);
+            document.getElementById('avgDailyHours').textContent = formatNumber(avgDailyHours, 1);
 
             // Get billable data
             const billableResponse = await fetch(`/api/analytics/billable-vs-nonbillable?days=${this.timeRange}`);
             const billableData = await billableResponse.json();
             const billableHours = billableData.datasets[0].data[0];
-            document.getElementById('billableHours').textContent = billableHours.toFixed(1);
+            document.getElementById('billableHours').textContent = formatNumber(billableHours, 1);
 
             // Get project count
             const projectResponse = await fetch(`/api/analytics/hours-by-project?days=${this.timeRange}`);

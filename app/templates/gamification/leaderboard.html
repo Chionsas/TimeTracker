@@ -65,14 +65,14 @@
       {% include "gamification/_badge.html" %}
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-2">
-          <p class="font-medium text-text-light dark:text-text-dark truncate">{{ item.name }}</p>
+          <p class="font-medium text-text-light dark:text-text-dark truncate">{{ _(item.name) }}</p>
           <span class="text-xs shrink-0 px-1.5 py-0.5 rounded capitalize
             {% if item.rarity == 'legendary' %}bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200
             {% elif item.rarity == 'epic' %}bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200
             {% elif item.rarity == 'rare' %}bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200
-            {% else %}bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300{% endif %}">{{ item.rarity }}</span>
+            {% else %}bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300{% endif %}">{{ {'common': _('common'), 'rare': _('rare'), 'epic': _('epic'), 'legendary': _('legendary')}.get(item.rarity, item.rarity) }}</span>
         </div>
-        <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-0.5">{{ item.description or '' }} · {{ item.points }} {{ _('pts') }}</p>
+        <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-0.5">{{ _(item.description) if item.description else '' }} · {{ item.points }} {{ _('pts') }}</p>
         {% if item.earned %}
           <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2">
             <i class="fas fa-check-circle mr-1" aria-hidden="true"></i>{{ _('Earned') }}{% if item.earned_at %} · {{ item.earned_at[:10] }}{% endif %}
@@ -80,7 +80,7 @@
         {% elif item.unit and item.target %}
           <div class="mt-2">
             <div class="flex justify-between text-xs text-text-muted-light dark:text-text-muted-dark mb-1">
-              <span>{{ '%.0f'|format(item.current or 0) }} / {{ '%.0f'|format(item.target) }} {{ item.unit }}</span>
+              <span>{{ '%.0f'|format(item.current or 0) }} / {% if item.unit == 'hours' %}{{ ngettext('%(num)s hour', '%(num)s hours', item.target|int) }}{% elif item.unit == 'days' %}{{ ngettext('%(num)s day', '%(num)s days', item.target|int) }}{% elif item.unit == 'tasks' %}{{ ngettext('%(num)s task', '%(num)s tasks', item.target|int) }}{% elif item.unit == 'projects' %}{{ ngettext('%(num)s project', '%(num)s projects', item.target|int) }}{% else %}{{ '%.0f'|format(item.target) }} {{ item.unit }}{% endif %}</span>
               <span>{{ item.progress }}%</span>
             </div>
             <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -104,7 +104,7 @@
   <label class="sr-only" for="board_id">{{ _('Leaderboard') }}</label>
   <select id="board_id" name="board_id" class="form-input" onchange="this.form.submit()">
     {% for b in boards %}
-    <option value="{{ b.id }}" {% if board and b.id == board.id %}selected{% endif %}>{{ b.name }}</option>
+    <option value="{{ b.id }}" {% if board and b.id == board.id %}selected{% endif %}>{{ _(b.name) }}</option>
     {% endfor %}
   </select>
 </form>
@@ -112,7 +112,7 @@
 
 <div class="bg-card-light dark:bg-card-dark p-6 rounded-lg shadow-md border border-border-light dark:border-border-dark">
   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-    <h2 class="text-lg font-semibold text-text-light dark:text-text-dark">{{ board.name if board else _('Leaderboard') }}</h2>
+    <h2 class="text-lg font-semibold text-text-light dark:text-text-dark">{{ _(board.name) if board else _('Leaderboard') }}</h2>
     {% if board %}
     <p class="text-sm text-text-muted-light dark:text-text-muted-dark capitalize">
       {{ _(board.period.replace('_', ' ')) }} · {{ _(score_unit) }}
@@ -165,13 +165,13 @@
           </td>
           <td class="py-2.5">
             {% if score_unit == 'hours' %}
-              {{ '%.1f'|format(score) }}
+              {{ '%.1f'|format(score)|locale_decimal }}
             {% elif score_unit in ['tasks', 'projects', 'days', 'pts'] %}
               {{ '%.0f'|format(score) }}
             {% else %}
-              {{ '%.2f'|format(score) }}
+              {{ '%.2f'|format(score)|locale_decimal }}
             {% endif %}
-            <span class="text-text-muted-light dark:text-text-muted-dark text-xs">{{ _(score_unit)|locale_decimal }}</span>
+            <span class="text-text-muted-light dark:text-text-muted-dark text-xs">{{ _(score_unit) }}</span>
           </td>
         </tr>
         {% else %}

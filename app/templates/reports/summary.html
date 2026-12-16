@@ -15,9 +15,9 @@
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-    {{ info_card("Today's Hours", "%.2f"|format(today_hours)|locale_decimal, "Logged today") }}
-    {{ info_card("Week's Hours", "%.2f"|format(week_hours)|locale_decimal, "Logged this week") }}
-    {{ info_card("Month's Hours", "%.2f"|format(month_hours)|locale_decimal, "Logged this month") }}
+    {{ info_card(_("Today's Hours"), "%.2f"|format(today_hours)|locale_decimal, _("Logged today")) }}
+    {{ info_card(_("Week's Hours"), "%.2f"|format(week_hours)|locale_decimal, _("Logged this week")) }}
+    {{ info_card(_("Month's Hours"), "%.2f"|format(month_hours)|locale_decimal, _("Logged this month")) }}
 </div>
 
 <!-- Charts row -->
