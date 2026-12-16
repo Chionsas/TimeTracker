@@ -6,7 +6,7 @@
             <div>
                 <p class="text-sm font-medium text-blue-600 dark:text-blue-400 mb-1">{{ _('Active Projects') }}</p>
                 <p class="text-3xl font-bold text-blue-900 dark:text-blue-100">{{ total_projects }}</p>
-                <p class="text-xs text-blue-600/70 dark:text-blue-400/70 mt-1">{{ _('Total active') }}</p>
+                <p class="text-xs text-blue-600/70 dark:text-blue-400/70 mt-1">{{ npgettext('stat card', 'project', 'projects', total_projects) }}</p>
             </div>
             <div class="bg-blue-500/10 dark:bg-blue-400/10 p-4 rounded-full">
                 <i class="fas fa-folder-open text-blue-600 dark:text-blue-400 text-3xl"></i>
@@ -20,7 +20,7 @@
             <div>
                 <p class="text-sm font-medium text-green-600 dark:text-green-400 mb-1">{{ _('Total Hours') }}</p>
                 <p class="text-3xl font-bold text-green-900 dark:text-green-100">{{ "%.1f"|format(total_hours)|locale_decimal }}</p>
-                <p class="text-xs text-green-600/70 dark:text-green-400/70 mt-1">{{ _('Hours tracked') }}</p>
+                <p class="text-xs text-green-600/70 dark:text-green-400/70 mt-1">{{ _('hours') }}</p>
             </div>
             <div class="bg-green-500/10 dark:bg-green-400/10 p-4 rounded-full">
                 <i class="fas fa-clock text-green-600 dark:text-green-400 text-3xl"></i>
@@ -34,7 +34,7 @@
             <div>
                 <p class="text-sm font-medium text-purple-600 dark:text-purple-400 mb-1">{{ _('Total Invoices') }}</p>
                 <p class="text-3xl font-bold text-purple-900 dark:text-purple-100">{{ total_invoices }}</p>
-                <p class="text-xs text-purple-600/70 dark:text-purple-400/70 mt-1">{{ _('All invoices') }}</p>
+                <p class="text-xs text-purple-600/70 dark:text-purple-400/70 mt-1">{{ npgettext('stat card', 'invoice', 'invoices', total_invoices) }}</p>
             </div>
             <div class="bg-purple-500/10 dark:bg-purple-400/10 p-4 rounded-full">
                 <i class="fas fa-file-invoice text-purple-600 dark:text-purple-400 text-3xl"></i>

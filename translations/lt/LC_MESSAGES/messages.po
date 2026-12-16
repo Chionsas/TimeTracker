@@ -11957,7 +11957,7 @@ msgstr "Išrašyta nauja sąskaita faktūra: %(amount)s %(currency)s."
 #: app/templates/invoice_approvals/view.html:13
 #: app/templates/invoices/view.html:116 app/templates/payments/view.html:209
 msgid "View Invoice"
-msgstr "Peržiūrėti sąskaitą faktūrą"
+msgstr "Atverti sąskaitą faktūrą"
 
 #: app/services/client_notification_service.py:170
 #, python-format
@@ -12022,7 +12022,7 @@ msgstr "Parengtas naujas pasiūlymas: %(amount)s %(currency)s."
 #: app/templates/email/quote_expiring.html:94
 #: app/templates/email/quote_sent.html:82
 msgid "View Quote"
-msgstr "Peržiūrėti pasiūlymą"
+msgstr "Atverti pasiūlymą"
 
 #: app/services/client_notification_service.py:268
 #, python-format
@@ -12054,7 +12054,7 @@ msgstr "Projekte %(project)s išnaudota %(percentage).0f %% biudžeto."
 #: app/templates/projects/_projects_list.html:150
 #: app/templates/projects/list.html:251 app/templates/quotes/view.html:182
 msgid "View Project"
-msgstr "Peržiūrėti projektą"
+msgstr "Atverti projektą"
 
 #: app/services/client_service.py:77
 msgid "Could not create client due to a database error"
@@ -24388,7 +24388,7 @@ msgstr "Sąskaitų faktūrų el. laiškų šablonų tvarkymas"
 #: app/templates/weekly_goals/index.html:191
 #: app/templates/workflows/visual_builder.html:9
 msgid "View"
-msgstr "Peržiūrėti"
+msgstr "Atverti"
 
 #: app/templates/admin/email_templates/list.html:68
 msgid "No Email Templates Yet"
@@ -29060,7 +29060,7 @@ msgstr "Projektų ir sąskaitų faktūrų naujienos"
 #: app/templates/client_portal/notifications.html:41
 #: app/templates/client_portal/widgets/pending_actions.html:24
 msgid "Unread"
-msgstr "Neperskaityti"
+msgstr "Neskaityti"
 
 #: app/templates/client_portal/notifications.html:56
 msgid "Mark All as Read"
@@ -29076,7 +29076,7 @@ msgstr "Pranešimų nėra"
 
 #: app/templates/client_portal/notifications.html:143
 msgid "You have no unread notifications. All caught up!"
-msgstr "Neperskaitytų pranešimų nėra. Viskas peržiūrėta!"
+msgstr "Neskaitytų pranešimų nėra. Viskas peržiūrėta!"
 
 #: app/templates/client_portal/notifications.html:145
 msgid ""
@@ -29309,7 +29309,7 @@ msgstr "Laikas pagal datą (per paskutines %(days)s d.)"
 
 #: app/templates/client_portal/reports.html:234
 msgid "Recent Time Entries (Last 30 Days)"
-msgstr "Naujausi laiko įrašai (per paskutines 30 dienų)"
+msgstr "Pastarųjų 30 dienų laiko įrašai"
 
 #: app/templates/client_portal/reports.html:286
 msgid "No recent time entries."
@@ -29477,16 +29477,24 @@ msgid "Projects will appear here once they are created"
 msgstr "Projektai bus rodomi čia, kai bus sukurti"
 
 #: app/templates/client_portal/widgets/stats.html:9
-msgid "Total active"
-msgstr "Iš viso aktyvių"
+msgctxt "stat card"
+msgid "project"
+msgid_plural "projects"
+msgstr[0] "projektas"
+msgstr[1] "projektai"
+msgstr[2] "projektų"
 
 #: app/templates/client_portal/widgets/stats.html:35
 msgid "Total Invoices"
-msgstr "Iš viso sąskaitų faktūrų"
+msgstr "Iš viso sąskaitų"
 
 #: app/templates/client_portal/widgets/stats.html:37
-msgid "All invoices"
-msgstr "Visos sąskaitos faktūros"
+msgctxt "stat card"
+msgid "invoice"
+msgid_plural "invoices"
+msgstr[0] "sąskaita faktūra"
+msgstr[1] "sąskaitos faktūros"
+msgstr[2] "sąskaitų faktūrų"
 
 #: app/templates/client_portal/widgets/time_entries.html:8
 #: app/templates/user/profile.html:89
@@ -38322,7 +38330,7 @@ msgstr "Iš dalies apmokėta"
 #: app/templates/invoices/list.html:83 app/templates/payments/view.html:193
 #: app/utils/i18n_helpers.py:132 app/utils/i18n_helpers.py:143
 msgid "Fully Paid"
-msgstr "Visiškai apmokėta"
+msgstr "Apmokėta"
 
 #: app/templates/invoices/_invoices_list.html:102
 #: app/templates/invoices/_invoices_list.html:103

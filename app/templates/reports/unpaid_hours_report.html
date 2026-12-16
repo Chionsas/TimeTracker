@@ -99,7 +99,7 @@
                                 {% for project in data.projects %}
                                 <div class="text-sm">
                                     <span class="font-medium">{{ project.project.name }}</span>
-                                    <span class="text-gray-600 dark:text-gray-400">: {{ "%.2f"|format(project.hours)|locale_decimal }}h</span>
+                                    <span class="text-gray-600 dark:text-gray-400">: {{ "%.2f"|format(project.hours)|locale_decimal }} {{ _('h') }}</span>
                                     {% if project.rate > 0 %}
                                     <span class="text-gray-500 dark:text-gray-500">@ {{ project.rate|format_currency }}/h</span>
                                     {% endif %}
@@ -131,7 +131,7 @@
                                                 <td class="p-2">{{ entry.project.name if entry.project else _('No Project') }}</td>
                                                 <td class="p-2">{{ entry.task.name if entry.task else '-' }}</td>
                                                 <td class="p-2">{{ entry.start_time|user_date if entry.start_time else '-' }}</td>
-                                                <td class="p-2">{{ "%.2f"|format(entry.duration_hours)|locale_decimal }}h</td>
+                                                <td class="p-2">{{ "%.2f"|format(entry.duration_hours)|locale_decimal }} {{ _('h') }}</td>
                                                 <td class="p-2">{{ entry.notes or '-' }}</td>
                                             </tr>
                                             {% endfor %}

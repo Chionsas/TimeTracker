@@ -149,3 +149,32 @@ def test_notification_amount_follows_display_locale(app, test_client):
         assert "1,325.00 EUR" in stored.message  # not "1325.0"
         with force_locale("lt"):
             assert "1\xa0325,00 EUR" in stored.localized("message")
+
+
+@pytest.mark.parametrize(
+    "count,projects,invoices",
+    [
+        (1, "projektas", "sąskaita faktūra"),
+        (3, "projektai", "sąskaitos faktūros"),
+        (10, "projektų", "sąskaitų faktūrų"),
+    ],
+)
+def test_portal_stat_cards_count_nouns_in_lithuanian(app, count, projects, invoices):
+    from flask import render_template
+    from flask_babel import force_locale
+
+    sections = {"projects": True, "time_entries": True, "invoices": True}
+    with app.test_request_context(), force_locale("lt"):
+        html = render_template(
+            "client_portal/widgets/stats.html",
+            portal_sections=sections,
+            total_projects=count,
+            total_hours=0,
+            total_invoices=count,
+            unpaid_invoice_amount=0,
+            display_currency="EUR",
+        )
+    assert f">{projects}<" in html
+    assert f">{invoices}<" in html
+    assert ">val.<" in html
+    assert "Iš viso sąskaitų<" in html

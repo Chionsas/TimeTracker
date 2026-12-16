@@ -45,7 +45,7 @@
         <h2 class="text-lg font-semibold mt-6 mb-4">{{ _('Top contributors this month') }}</h2>
         <ul class="space-y-2">
             {% for person in health.contributors %}
-            <li class="flex justify-between"><span>{{ person.name }}</span><span>{{ "%.1f"|format(person.hours)|locale_decimal }}h</span></li>
+            <li class="flex justify-between"><span>{{ person.name }}</span><span>{{ "%.1f"|format(person.hours)|locale_decimal }} {{ _('h') }}</span></li>
             {% else %}
             <li class="text-text-muted-light dark:text-text-muted-dark">{{ _('No time logged this month.') }}</li>
             {% endfor %}

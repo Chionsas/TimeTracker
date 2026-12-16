@@ -16,7 +16,7 @@
                 </div>
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2 text-text-muted-light dark:text-text-muted-dark">
-                        <span class="font-medium">{{ current_week_goal.actual_hours }}h / {{ current_week_goal.target_hours }}h</span>
+                        <span class="font-medium">{{ current_week_goal.actual_hours }} {{ _('h') }} / {{ current_week_goal.target_hours }} {{ _('h') }}</span>
                         <span class="font-semibold text-text-light dark:text-text-dark">{{ current_week_goal.progress_percentage }}%</span>
                     </div>
                     <div class="w-full bg-background-light dark:bg-background-dark rounded-full h-2 overflow-hidden">
@@ -27,7 +27,7 @@
                 <div class="grid grid-cols-2 gap-3 text-sm mb-2">
                     <div class="bg-background-light dark:bg-background-dark rounded-tt p-3 border border-border-light dark:border-border-dark">
                         <div class="text-text-muted-light dark:text-text-muted-dark text-xs mb-1">{{ _('Remaining') }}</div>
-                        <div class="font-semibold text-text-light dark:text-text-dark">{{ current_week_goal.remaining_hours }}h</div>
+                        <div class="font-semibold text-text-light dark:text-text-dark">{{ current_week_goal.remaining_hours }} {{ _('h') }}</div>
                     </div>
                     <div class="bg-background-light dark:bg-background-dark rounded-tt p-3 border border-border-light dark:border-border-dark">
                         <div class="text-text-muted-light dark:text-text-muted-dark text-xs mb-1">{{ _('Days Left') }}</div>

@@ -29,7 +29,7 @@
             {% if summary.layout == 'none' %}
             <div class="text-sm">{{ _("Don't add any hours") }}</div>
             {% else %}
-            <div class="text-xl font-semibold tabular-nums">{{ hours_label(summary.billed_hours + summary.prepaid_hours) }} h</div>
+            <div class="text-xl font-semibold tabular-nums">{{ hours_label(summary.billed_hours + summary.prepaid_hours) }} {{ _('h') }}</div>
             {% if summary.prepaid_hours > 0 %}
             <div class="text-sm text-text-muted-light dark:text-text-muted-dark">{{ _('%(hours)s h of them from the prepaid plan', hours=hours_label(summary.prepaid_hours)) }}</div>
             {% endif %}

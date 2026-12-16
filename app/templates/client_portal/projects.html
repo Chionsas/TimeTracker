@@ -25,7 +25,7 @@
             <div class="flex items-start justify-between mb-2 min-w-0 gap-2">
                 <h3 class="text-xl font-bold line-clamp-2 flex-1 min-w-0 break-words">{{ stat.project.name }}</h3>
                 <span class="shrink-0 px-2.5 py-1 text-xs font-semibold rounded-full bg-white/20 backdrop-blur-sm">
-                    {{ stat.project.status|capitalize }}
+                    {{ stat.project.status|project_status }}
                 </span>
             </div>
             {% if stat.project.description %}
@@ -44,7 +44,7 @@
                         </div>
                         <div>
                             <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark">{{ _('Total Hours') }}</p>
-                            <p class="text-lg font-bold text-text-light dark:text-text-dark">{{ "%.2f"|format(stat.total_hours)|locale_decimal }}h</p>
+                            <p class="text-lg font-bold text-text-light dark:text-text-dark">{{ "%.2f"|format(stat.total_hours)|locale_decimal }} {{ _('h') }}</p>
                         </div>
                     </div>
                 </div>

@@ -17,7 +17,7 @@
                 </div>
                 <div class="rounded-lg bg-background-light dark:bg-background-dark p-3">
                     <p class="text-xs text-text-muted-light dark:text-text-muted-dark">{{ _('Hours billed') }}</p>
-                    <p class="text-xl font-semibold" id="tileHours" data-live>{{ hours_billed_text }} h</p>
+                    <p class="text-xl font-semibold" id="tileHours" data-live>{{ hours_billed_text }} {{ _('h') }}</p>
                 </div>
             </div>
             <form method="POST" action="{{ url_for('invoices.draft_notes_terms', invoice_id=invoice.id) }}" class="grid grid-cols-1 md:grid-cols-2 gap-3" data-draft-form data-autosave id="notesTermsForm">

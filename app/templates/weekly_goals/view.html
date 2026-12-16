@@ -39,7 +39,7 @@
                 <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ _('Target Hours') }}</h3>
                 <i class="fas fa-bullseye text-2xl text-blue-500"></i>
             </div>
-            <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ goal.target_hours }}h</p>
+            <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ goal.target_hours }} {{ _('h') }}</p>
         </div>
 
         <div class="bg-card-light dark:bg-card-dark rounded-lg shadow-md p-6">
@@ -47,7 +47,7 @@
                 <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">{{ _('Actual Hours') }}</h3>
                 <i class="fas fa-clock text-2xl text-green-500 dark:text-green-400"></i>
             </div>
-            <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ goal.actual_hours }}h</p>
+            <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ goal.actual_hours }} {{ _('h') }}</p>
         </div>
 
         <div class="bg-card-light dark:bg-card-dark rounded-lg shadow-md p-6">
@@ -84,7 +84,7 @@
 
         <div class="mb-4">
             <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-                <span>{{ goal.actual_hours }}h / {{ goal.target_hours }}h</span>
+                <span>{{ goal.actual_hours }} {{ _('h') }} / {{ goal.target_hours }} {{ _('h') }}</span>
                 <span>{{ goal.progress_percentage }}%</span>
             </div>
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
@@ -104,7 +104,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
             <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">{{ _('Remaining Hours') }}</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ goal.remaining_hours }}h</p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ goal.remaining_hours }} {{ _('h') }}</p>
             </div>
             <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">{{ _('Days Remaining') }}</p>
@@ -112,7 +112,7 @@
             </div>
             <div class="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">{{ _('Avg Hours/Day Needed') }}</p>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ goal.average_hours_per_day }}h</p>
+                <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ goal.average_hours_per_day }} {{ _('h') }}</p>
             </div>
         </div>
     </div>
@@ -206,7 +206,7 @@
                         {{ entry.duration_formatted }}
                     </p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                        {{ "%.2f"|format(entry.duration_seconds / 3600)|locale_decimal }}h
+                        {{ "%.2f"|format(entry.duration_seconds / 3600)|locale_decimal }} {{ _('h') }}
                     </p>
                 </div>
             </div>

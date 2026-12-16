@@ -81,11 +81,11 @@
             </div>
             <div>
                 <p class="text-sm opacity-90">{{ _('Target Hours') }}</p>
-                <p class="text-xl font-bold">{{ current_goal.target_hours }}h</p>
+                <p class="text-xl font-bold">{{ current_goal.target_hours }} {{ _('h') }}</p>
             </div>
             <div>
                 <p class="text-sm opacity-90">{{ _('Actual Hours') }}</p>
-                <p class="text-xl font-bold">{{ current_goal.actual_hours }}h</p>
+                <p class="text-xl font-bold">{{ current_goal.actual_hours }} {{ _('h') }}</p>
             </div>
         </div>
 
@@ -104,7 +104,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
                 <p class="text-sm opacity-90">{{ _('Remaining Hours') }}</p>
-                <p class="text-lg font-semibold">{{ current_goal.remaining_hours }}h</p>
+                <p class="text-lg font-semibold">{{ current_goal.remaining_hours }} {{ _('h') }}</p>
             </div>
             <div>
                 <p class="text-sm opacity-90">{{ _('Days Remaining') }}</p>
@@ -112,7 +112,7 @@
             </div>
             <div>
                 <p class="text-sm opacity-90">{{ _('Avg Hours/Day Needed') }}</p>
-                <p class="text-lg font-semibold">{{ current_goal.average_hours_per_day }}h</p>
+                <p class="text-lg font-semibold">{{ current_goal.average_hours_per_day }} {{ _('h') }}</p>
             </div>
         </div>
 
@@ -182,7 +182,7 @@
                             {% endif %}
                         </div>
                         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                            {{ _('Target') }}: {{ goal.target_hours }}h | {{ _('Actual') }}: {{ goal.actual_hours }}h
+                            {{ _('Target') }}: {{ goal.target_hours }} {{ _('h') }} | {{ _('Actual') }}: {{ goal.actual_hours }} {{ _('h') }}
                         </p>
                     </div>
                     <div class="flex space-x-2">

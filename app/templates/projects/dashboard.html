@@ -241,7 +241,7 @@
                     <span>{{ member.username }}</span>
                 </div>
                 <div class="flex items-center gap-4">
-                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ "%.1f"|format(member.total_hours)|locale_decimal }}h</span>
+                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ "%.1f"|format(member.total_hours)|locale_decimal }} {{ _('h') }}</span>
                     <span class="font-semibold">{{ "%.1f"|format(member.percentage)|locale_decimal }}%</span>
                 </div>
             </div>
@@ -327,7 +327,7 @@
             <div class="p-4 bg-bg-light dark:bg-bg-dark rounded-lg">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="font-medium">{{ member.username }}</h3>
-                    <span class="text-sm font-semibold text-primary">{{ "%.1f"|format(member.total_hours)|locale_decimal }}h</span>
+                    <span class="text-sm font-semibold text-primary">{{ "%.1f"|format(member.total_hours)|locale_decimal }} {{ _('h') }}</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 text-sm text-text-muted-light dark:text-text-muted-dark">
                     <div>

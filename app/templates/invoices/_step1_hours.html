@@ -2,7 +2,7 @@
 <div id="stepOneHoursTotal">
     <p class="text-sm">
         {% if summary.tracked_hours > 0 %}
-        <span class="text-2xl font-semibold tabular-nums">{{ hours_label(summary.tracked_hours) }} h</span>
+        <span class="text-2xl font-semibold tabular-nums">{{ hours_label(summary.tracked_hours) }} {{ _('h') }}</span>
         <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('to bill on the selected projects') }}</span>
         {% else %}
         <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('No unbilled hours on the selected projects in this period.') }}</span>
