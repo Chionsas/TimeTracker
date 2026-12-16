@@ -249,7 +249,7 @@
         var h = document.getElementById('supportStatHours');
         var e = document.getElementById('supportStatEntries');
         var r = document.getElementById('supportStatReports');
-        if (h) h.textContent = Number(cfg.stats.total_hours || 0).toFixed(1);
+        if (h) h.textContent = formatNumber(cfg.stats.total_hours || 0, 1);
         if (e) e.textContent = String(cfg.stats.time_entries_count != null ? cfg.stats.time_entries_count : 0);
         if (r) r.textContent = String(cfg.stats.reports_generated_count != null ? cfg.stats.reports_generated_count : 0);
         var social = document.getElementById('supportSocialLine');

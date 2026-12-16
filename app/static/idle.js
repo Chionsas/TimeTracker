@@ -355,7 +355,7 @@
     const runningMs = Date.now() - started;
     if (runningMs < getLongEntryThresholdMs()) return;
     longEntryNudgeShown = true;
-    const hours = (runningMs / (60 * 60 * 1000)).toFixed(1);
+    const hours = formatNumber(runningMs / (60 * 60 * 1000), 1);
     const msg = gettext('Your timer has been running for %(hours)s hours. Did you forget to stop it?', {hours: hours});
     buildReminderToast(
       'amber',

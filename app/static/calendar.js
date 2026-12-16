@@ -1480,7 +1480,7 @@ class Calendar {
         } else {
             const startStr = item.start ? formatDate(item.start) : '—';
             const endStr = item.end ? formatDate(item.end) : '—';
-            const duration = (props.duration_hours != null) ? Number(props.duration_hours).toFixed(2) : '—';
+            const duration = (props.duration_hours != null) ? formatNumber(props.duration_hours, 2) : '—';
             bodyEl.innerHTML = `
                 <div class="event-detail-row"><div class="event-detail-label">${gettext('Project')}</div><div class="event-detail-value">${this.escapeHtml(props.project_name || '')}</div></div>
                 ${props.task_name ? `<div class="event-detail-row"><div class="event-detail-label">${gettext('Task')}</div><div class="event-detail-value">${this.escapeHtml(props.task_name)}</div></div>` : ''}

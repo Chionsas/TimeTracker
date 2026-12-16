@@ -181,7 +181,7 @@ class ChartManager {
                                     return data.labels.map((label, i) => {
                                         const value = data.datasets[0].data[i];
                                         const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        const percentage = formatNumber((value / total) * 100, 1);
                                         return {
                                             text: `${label} (${percentage}%)`,
                                             fillStyle: data.datasets[0].backgroundColor[i],
@@ -203,7 +203,7 @@ class ChartManager {
                                 const label = context.label || '';
                                 const value = context.parsed;
                                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = ((value / total) * 100).toFixed(1);
+                                const percentage = formatNumber((value / total) * 100, 1);
                                 return `${label}: ${value} (${percentage}%)`;
                             }
                         }
@@ -266,7 +266,7 @@ class ChartManager {
                     ctx.fillStyle = options.color || '#1B4D89';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(`${percentage.toFixed(1)}%`, centerX, centerY - 20);
+                    ctx.fillText(`${formatNumber(percentage, 1)}%`, centerX, centerY - 20);
 
                     if (options.label) {
                         ctx.font = '12px sans-serif';
@@ -463,7 +463,7 @@ window.chartManager = new ChartManager();
 
 // Utility function to format hours
 function formatHours(hours) {
-    return `${hours.toFixed(1)}h`;
+    return `${formatNumber(hours, 1)}h`;
 }
 
 // Utility function to format currency
