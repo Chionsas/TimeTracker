@@ -256,15 +256,15 @@
         var overEl = $('[data-forecast-bar-over]');
         if (loggedEl) {
             loggedEl.style.width = loggedPct + '%';
-            loggedEl.setAttribute('title', '{{ _("Logged") }}: ' + fmtHours(loggedWithinBudget) + 'h');
+            loggedEl.setAttribute('title', '{{ _("Logged") }}: ' + fmtHours(loggedWithinBudget) + ' ' + {{ _('h')|tojson }});
         }
         if (projectedEl) {
             projectedEl.style.width = projectedPct + '%';
-            projectedEl.setAttribute('title', '{{ _("Projected remaining") }}: ' + fmtHours(projectedRemaining) + 'h');
+            projectedEl.setAttribute('title', '{{ _("Projected remaining") }}: ' + fmtHours(projectedRemaining) + ' ' + {{ _('h')|tojson }});
         }
         if (overEl) {
             overEl.style.width = overPct + '%';
-            overEl.setAttribute('title', '{{ _("Over budget") }}: ' + fmtHours(overHours) + 'h');
+            overEl.setAttribute('title', '{{ _("Over budget") }}: ' + fmtHours(overHours) + ' ' + {{ _('h')|tojson }});
         }
 
         $('[data-forecast-logged-hours]').textContent = fmtHours(totalLogged);
@@ -357,7 +357,7 @@
             remainingSub.textContent = '';
         } else {
             var parts = [];
-            if (f.budget_hours > 0) parts.push(fmtHours(f.hours_remaining) + 'h');
+            if (f.budget_hours > 0) parts.push(fmtHours(f.hours_remaining) + ' ' + {{ _('h')|tojson }});
             if (f.budget_amount > 0) parts.push(fmtMoney(f.budget_amount_remaining));
             remaining.textContent = parts.join(' / ');
             remaining.classList.remove('text-text-muted-light', 'dark:text-text-muted-dark');
@@ -449,9 +449,9 @@
                             },
                             label: function (item) {
                                 if (item.datasetIndex === 1) {
-                                    return '{{ _("Avg") }}: ' + fmtHours(item.parsed.y) + 'h';
+                                    return '{{ _("Avg") }}: ' + fmtHours(item.parsed.y) + ' ' + {{ _('h')|tojson }};
                                 }
-                                return fmtHours(item.parsed.y) + 'h';
+                                return fmtHours(item.parsed.y) + ' ' + {{ _('h')|tojson }};
                             },
                         },
                     },

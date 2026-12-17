@@ -1295,7 +1295,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const displayEl = document.getElementById('totalHoursDisplay');
     if (displayEl) {
-      displayEl.textContent = `${formatNumber(totalHours, 1)}h`;
+      displayEl.textContent = `${formatNumber(totalHours, 1)} ${ {{ _('h')|tojson }} }`;
     }
   }
 
@@ -1400,7 +1400,7 @@ document.addEventListener('DOMContentLoaded', function() {
         day: 'numeric'
       });
 
-      hoursLabel.textContent = `${formatNumber(dayHours, 1)}h / ${formatNumber(capacity, 0)}h (${formatNumber(percentage, 0)}%)`;
+      hoursLabel.textContent = `${formatNumber(dayHours, 1)} ${ {{ _('h')|tojson }} } / ${formatNumber(capacity, 0)} ${ {{ _('h')|tojson }} } (${formatNumber(percentage, 0)}%)`;
     }
   }
 

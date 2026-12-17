@@ -325,17 +325,17 @@ class EnhancedAnalyticsDashboard {
             this.currency = revenueData.currency || 'EUR';
 
             // totals
-            document.getElementById('totalHours').textContent = `${summaryData.total_hours}h`;
+            document.getElementById('totalHours').textContent = `${formatNumber(summaryData.total_hours, 1)} ${ {{ _('h')|tojson }} }`;
             this.updateChangeIndicator('totalHoursChange', summaryData.total_hours_change);
 
-            document.getElementById('billableHours').textContent = `${summaryData.billable_hours}h`;
+            document.getElementById('billableHours').textContent = `${formatNumber(summaryData.billable_hours, 1)} ${ {{ _('h')|tojson }} }`;
             this.updateChangeIndicator('billableHoursChange', summaryData.billable_hours_change);
             document.getElementById('billablePercentage').textContent = summaryData.billable_percentage;
 
             document.getElementById('totalRevenue').textContent = formatMoney(revenueData.total_revenue, this.currency);
             document.getElementById('avgHourlyRate').textContent = `${formatMoney(revenueData.avg_hourly_rate, this.currency)}/h`;
 
-            document.getElementById('avgDailyHours').textContent = `${summaryData.avg_daily_hours}h`;
+            document.getElementById('avgDailyHours').textContent = `${formatNumber(summaryData.avg_daily_hours, 1)} ${ {{ _('h')|tojson }} }`;
             document.getElementById('activeProjects').textContent = summaryData.active_projects;
         } catch (error) {
             console.error('Error loading summary cards:', error);
@@ -414,7 +414,7 @@ class EnhancedAnalyticsDashboard {
                     plugins: { legend: { display: false }, tooltip: {
                         mode: 'index', intersect: false,
                         backgroundColor: 'rgba(255,255,255,0.9)', titleColor: '#111827', bodyColor: '#6b7280', borderColor: '#e5e7eb', borderWidth: 1, padding: 12,
-                        callbacks: { label: (c) => `${formatNumber(c.parsed.y, 1)}h` }
+                        callbacks: { label: (c) => `${formatNumber(c.parsed.y, 1)} ${ {{ _('h')|tojson }} }` }
                     }},
                     scales: { y: { beginAtZero: true, title: { display: true, text: i18n_analytics.hours_label || 'Hours' }, grid: { color: '#f3f4f6' } }, x: { title: { display: true, text: i18n_analytics.date_label || 'Date' }, grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45 } } },
                     interaction: { intersect: false, mode: 'index' }
@@ -439,7 +439,7 @@ class EnhancedAnalyticsDashboard {
                 plugins: { legend: { position: 'bottom' }, tooltip: {
                     backgroundColor: 'rgba(255,255,255,0.9)', titleColor: '#111827', bodyColor: '#6b7280', borderColor: '#e5e7eb', borderWidth: 1, padding: 12,
                     callbacks: { label: (ctx) => {
-                        const label = ctx.label || ''; const value = ctx.parsed || 0; const total = ctx.dataset.data.reduce((a,b)=>a+b,0); const pct = total>0 ? ((value/total)*100).toFixed(1) : 0; return `${label}: ${value.toFixed(1)}h (${pct}%)`;
+                        const label = ctx.label || ''; const value = ctx.parsed || 0; const total = ctx.dataset.data.reduce((a,b)=>a+b,0); const pct = formatNumber(total>0 ? (value/total)*100 : 0, 1); return `${label}: ${formatNumber(value, 1)} ${ {{ _('h')|tojson }} } (${pct}%)`;
                     } }
                 }}
             }});

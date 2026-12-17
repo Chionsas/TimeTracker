@@ -881,8 +881,9 @@
             function formatWorkdayElapsed(seconds) {
                 var h = Math.floor(seconds / 3600);
                 var m = Math.floor((seconds % 3600) / 60);
-                if (h > 0) return h + 'h ' + m + 'm';
-                return m + 'm ' + (seconds % 60) + 's';
+                // A ticking clock (h:mm:ss) needs no unit, in any language.
+                var pad = function (n) { return String(n).padStart(2, '0'); };
+                return h + ':' + pad(m) + ':' + pad(seconds % 60);
             }
             function tickWorkday() {
                 var elapsedSec = Math.floor((Date.now() - ensureStartTime()) / 1000);
@@ -890,7 +891,7 @@
                 if (el) el.textContent = formatWorkdayElapsed(elapsedSec);
                 var wh = document.getElementById('workdayTodayHoursValue');
                 if (wh) {
-                    wh.textContent = formatNumber(baseWorkdayHours + (Date.now() - pageLoadMs) / 3600000) + 'h';
+                    wh.textContent = formatNumber(baseWorkdayHours + (Date.now() - pageLoadMs) / 3600000) + ' ' + {{ _('h')|tojson }};
                 }
             }
             tickWorkday();

@@ -766,10 +766,8 @@ function updateRoundingExample() {
     const formatTime = (mins) => {
         const hours = Math.floor(mins / 60);
         const remainingMins = mins % 60;
-        if (hours > 0) {
-            return remainingMins > 0 ? `${hours}h ${remainingMins}m` : `${hours}h`;
-        }
-        return `${remainingMins}m`;
+        // h:mm and the hour unit ("1:30 val."): one translatable word.
+        return `${hours}:${String(remainingMins).padStart(2, '0')} ${ {{ _('h')|tojson }} }`;
     };
 
     if (method === 'boundary') {

@@ -463,7 +463,7 @@ window.chartManager = new ChartManager();
 
 // Utility function to format hours
 function formatHours(hours) {
-    return `${formatNumber(hours, 1)}h`;
+    return `${formatNumber(hours, 1)} ${gettext('h')}`;
 }
 
 // Utility function to format currency

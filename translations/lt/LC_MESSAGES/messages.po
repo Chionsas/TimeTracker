@@ -30105,6 +30105,9 @@ msgstr "Likusios valandos"
 #: app/templates/tasks/edit.html:185 app/templates/tasks/edit.html:188
 #: app/templates/tasks/view.html:156 app/templates/tasks/view.html:278
 #: app/templates/tasks/view.html:282
+#: app/static/charts.js:466 app/static/dashboard-enhancements.js:370
+#: app/static/dashboard-enhancements.js:372
+#: app/static/dashboard-enhancements.js:380
 msgid "h"
 msgstr "val."
 

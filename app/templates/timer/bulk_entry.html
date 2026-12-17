@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (totalHours > 0) {
             const hoursStat = document.createElement('span');
             hoursStat.className = 'preview-stat';
-            hoursStat.textContent = `${formatNumber(totalHours, 1)}h ${L.totalHours}`;
+            hoursStat.textContent = `${formatNumber(totalHours, 1)} ${ {{ _('h')|tojson }} } ${L.totalHours}`;
             previewStats.appendChild(hoursStat);
         }
 

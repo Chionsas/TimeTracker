@@ -608,7 +608,7 @@ class AnalyticsDashboard {
         const summaryEl = document.getElementById('overtimeSummary');
         const daysLabelEl = document.getElementById('overtimeDaysLabel');
         if (summaryEl) {
-            summaryEl.textContent = formatNumber(summary.total_regular_hours || 0, 1) + 'h / ' + formatNumber(summary.total_overtime_hours || 0, 1) + 'h';
+            summaryEl.textContent = formatNumber(summary.total_regular_hours || 0, 1) + ' ' + {{ _('h')|tojson }} + ' / ' + formatNumber(summary.total_overtime_hours || 0, 1) + ' ' + {{ _('h')|tojson }};
         }
         if (daysLabelEl && data.users && data.users.length > 0) {
             const daysWithOt = data.users.reduce((s, u) => s + (u.days_with_overtime || 0), 0);
@@ -687,14 +687,14 @@ class AnalyticsDashboard {
             const totalHours = data.datasets[0].data.reduce((sum, hours) => sum + hours, 0);
             const avgDailyHours = totalHours / data.datasets[0].data.length;
 
-            document.getElementById('totalHours').textContent = formatNumber(totalHours, 1) + 'h';
-            document.getElementById('avgDailyHours').textContent = formatNumber(avgDailyHours, 1) + 'h';
+            document.getElementById('totalHours').textContent = formatNumber(totalHours, 1) + ' ' + {{ _('h')|tojson }};
+            document.getElementById('avgDailyHours').textContent = formatNumber(avgDailyHours, 1) + ' ' + {{ _('h')|tojson }};
 
             // Get billable data
             const billableResponse = await fetch(`/api/analytics/billable-vs-nonbillable?days=${this.timeRange}`);
             const billableData = await billableResponse.json();
             const billableHours = billableData.datasets[0].data[0];
-            document.getElementById('billableHours').textContent = formatNumber(billableHours, 1) + 'h';
+            document.getElementById('billableHours').textContent = formatNumber(billableHours, 1) + ' ' + {{ _('h')|tojson }};
 
             // Get project count
             const projectResponse = await fetch(`/api/analytics/hours-by-project?days=${this.timeRange}`);

@@ -305,9 +305,9 @@
 
     function fmtHours(h) {
         h = Number(h) || 0;
-        if (h >= 100) { return Math.round(h) + 'h'; }
-        if (h >= 10) { return formatNumber(h, 1) + 'h'; }
-        return formatNumber(h, 2).replace(/[.,]?0+$/, '') + 'h';
+        if (h >= 100) { return Math.round(h) + ' ' + {{ _('h')|tojson }}; }
+        if (h >= 10) { return formatNumber(h, 1) + ' ' + {{ _('h')|tojson }}; }
+        return formatNumber(h, 2).replace(/[.,]?0+$/, '') + ' ' + {{ _('h')|tojson }};
     }
 
     function addClasses(el, classNames) {
@@ -318,10 +318,10 @@
 
     function fmtMinutes(mins) {
         mins = Math.max(0, Math.round(Number(mins) || 0));
-        if (mins < 60) { return mins + 'm'; }
+        // h:mm and the hour unit ("1:30 val."): one translatable word.
         var h = Math.floor(mins / 60);
         var m = mins % 60;
-        return m === 0 ? h + 'h' : (h + 'h ' + m + 'm');
+        return h + ':' + String(m).padStart(2, '0') + ' ' + {{ _('h')|tojson }};
     }
 
     function fmtDateLabel(iso) {
@@ -832,7 +832,7 @@
 
         var longestSessionEl = document.getElementById('productivityLongestSession');
         if (longestSessionEl) {
-            longestSessionEl.textContent = formatNumber(Number(focus.longest_session_hours) || 0, 2) + 'h';
+            longestSessionEl.textContent = formatNumber(Number(focus.longest_session_hours) || 0, 2) + ' ' + {{ _('h')|tojson }};
         }
         var entriesPerDayEl = document.getElementById('productivityEntriesPerDay');
         if (entriesPerDayEl) {

@@ -367,9 +367,9 @@
             if (todayOvertimeEl && data.standard_hours_per_day !== undefined) {
                 if (data.today_overtime_hours > 0) {
                     todayOvertimeEl.style.display = '';
-                    todayOvertimeEl.innerHTML = '<span class="font-medium">+ ' + formatNumber(data.today_overtime_hours) + 'h ' + gettext('overtime') + '</span>';
+                    todayOvertimeEl.innerHTML = '<span class="font-medium">+ ' + formatNumber(data.today_overtime_hours) + ' ' + gettext('h') + ' ' + gettext('overtime') + '</span>';
                 } else {
-                    todayOvertimeEl.innerHTML = '<span class="text-blue-600/70 dark:text-blue-400/70">' + formatNumber(data.today_hours) + 'h / ' + formatNumber(data.standard_hours_per_day, 1) + 'h</span>';
+                    todayOvertimeEl.innerHTML = '<span class="text-blue-600/70 dark:text-blue-400/70">' + formatNumber(data.today_hours) + ' ' + gettext('h') + ' / ' + formatNumber(data.standard_hours_per_day, 1) + ' ' + gettext('h') + '</span>';
                     todayOvertimeEl.style.display = data.today_hours > 0 ? '' : 'none';
                 }
             }
@@ -377,7 +377,7 @@
             if (weekOvertimeEl && data.week_overtime_hours !== undefined) {
                 if (data.week_overtime_hours > 0) {
                     weekOvertimeEl.style.display = '';
-                    weekOvertimeEl.innerHTML = '<span class="font-medium">+ ' + formatNumber(data.week_overtime_hours) + 'h ' + gettext('overtime') + '</span>';
+                    weekOvertimeEl.innerHTML = '<span class="font-medium">+ ' + formatNumber(data.week_overtime_hours) + ' ' + gettext('h') + ' ' + gettext('overtime') + '</span>';
                 } else {
                     weekOvertimeEl.style.display = 'none';
                 }
