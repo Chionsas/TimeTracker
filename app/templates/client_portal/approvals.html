@@ -105,7 +105,7 @@
                                 {% elif approval.status.value == 'approved' %}fa-check-circle
                                 {% elif approval.status.value == 'rejected' %}fa-times-circle
                                 {% else %}fa-question{% endif %} mr-1"></i>
-                            {{ approval.status.value|title }}
+                            {{ _(approval.status.value|title) }}
                         </span>
                     </div>
 

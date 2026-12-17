@@ -178,3 +178,36 @@ def test_portal_stat_cards_count_nouns_in_lithuanian(app, count, projects, invoi
     assert f">{invoices}<" in html
     assert ">val.<" in html
     assert "Iš viso sąskaitų<" in html
+
+
+@pytest.mark.routes
+def test_portal_reports_show_project_status_in_lithuanian(app, client, test_client, project):
+    client_id = _portal_client(test_client, "lt")
+    project.client_id = client_id
+    project.status = "active"
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["client_portal_id"] = client_id
+    html = client.get("/client-portal/reports").get_data(as_text=True)
+    assert ">Aktyvus</span>" in html
+    assert ">Active</span>" not in html
+
+
+@pytest.mark.routes
+def test_portal_invoice_filters_are_plural_in_lithuanian(app, client, test_client):
+    client_id = _portal_client(test_client, "lt")
+    with client.session_transaction() as sess:
+        sess["client_portal_id"] = client_id
+    html = client.get("/client-portal/invoices").get_data(as_text=True)
+    for label in ("Visos", "Apmokėtos", "Neapmokėtos", "Pradelstos"):
+        assert f"<span>{label}</span>" in html
+
+
+@pytest.mark.routes
+def test_portal_login_prompts_in_lithuanian(app, client):
+    client.post("/client-portal/language", data={"language": "lt", "next": "/client-portal/login"})
+    html = client.get("/client-portal/login").get_data(as_text=True)
+    assert 'placeholder="Įveskite naudotojo vardą"' in html
+    assert 'placeholder="Įveskite slaptažodį"' in html
+    assert "portal_username" not in html
+    assert "Klientų portalas</h2>" in html

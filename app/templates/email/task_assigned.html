@@ -100,7 +100,7 @@
                 {% endif %}
                 <tr>
                     <td>{{ _('Status:') }}</td>
-                    <td>{{ task.status|replace('_', ' ')|title }}</td>
+                    <td>{{ task.status|task_status }}</td>
                 </tr>
             </table>
         </div>

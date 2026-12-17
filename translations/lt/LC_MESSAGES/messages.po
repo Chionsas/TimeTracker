@@ -3239,7 +3239,7 @@ msgstr "Iš viso valandų"
 #: app/routes/client_portal.py:1755 app/templates/client_portal/reports.html:60
 #: app/templates/invoices/list.html:25
 msgid "Total Invoiced"
-msgstr "Iš viso įtraukta į sąskaitas faktūras"
+msgstr "Sąskaitose"
 
 #: app/routes/client_portal.py:1756
 #: app/templates/client_portal/invoices.html:40
@@ -28521,6 +28521,21 @@ msgctxt "invoice filter"
 msgid "All"
 msgstr "Visos"
 
+#: app/templates/client_portal/invoices.html:40
+msgctxt "invoice filter"
+msgid "Paid"
+msgstr "Apmokėtos"
+
+#: app/templates/client_portal/invoices.html:50
+msgctxt "invoice filter"
+msgid "Unpaid"
+msgstr "Neapmokėtos"
+
+#: app/templates/client_portal/invoices.html:60
+msgctxt "invoice filter"
+msgid "Overdue"
+msgstr "Pradelstos"
+
 #: app/templates/client_portal/issues.html:23
 msgctxt "issue filter"
 msgid "All"
@@ -28922,7 +28937,7 @@ msgstr "Jūsų projektai ir sąskaitos faktūros"
 
 #: app/templates/client_portal/login.html:51
 msgid "Sign in to Client Portal"
-msgstr "Prisijungti prie klientų portalo"
+msgstr "Klientų portalas"
 
 #: app/templates/client_portal/login.html:52
 msgid "Enter your portal credentials to access your projects and invoices"
@@ -28930,10 +28945,13 @@ msgstr ""
 "Įveskite portalo prisijungimo duomenis, kad pasiektumėte savo projektus "
 "ir sąskaitas faktūras"
 
-#: app/templates/client_portal/login.html:62
 #: app/templates/clients/edit.html:202
 msgid "portal_username"
 msgstr "portal_username"
+
+#: app/templates/client_portal/login.html:62
+msgid "Enter your username"
+msgstr "Įveskite naudotojo vardą"
 
 #: app/templates/client_portal/login.html:68
 #: app/templates/client_portal/set_password.html:63

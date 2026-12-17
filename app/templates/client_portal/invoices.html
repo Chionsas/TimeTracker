@@ -37,7 +37,7 @@
            bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-700
            {% endif %}">
             <i class="fas fa-check-circle"></i>
-            <span>{{ _('Paid') }}</span>
+            <span>{{ pgettext('invoice filter', 'Paid') }}</span>
         </a>
         <a href="{{ url_for('client_portal.invoices', status='unpaid') }}"
            class="px-5 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 flex items-center space-x-2
@@ -47,7 +47,7 @@
            bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-700
            {% endif %}">
             <i class="fas fa-clock"></i>
-            <span>{{ _('Unpaid') }}</span>
+            <span>{{ pgettext('invoice filter', 'Unpaid') }}</span>
         </a>
         <a href="{{ url_for('client_portal.invoices', status='overdue') }}"
            class="px-5 py-2.5 rounded-lg font-medium text-sm transition-all duration-200 flex items-center space-x-2
@@ -57,7 +57,7 @@
            bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark hover:bg-gray-100 dark:hover:bg-gray-700
            {% endif %}">
             <i class="fas fa-exclamation-triangle"></i>
-            <span>{{ _('Overdue') }}</span>
+            <span>{{ pgettext('invoice filter', 'Overdue') }}</span>
         </a>
     </div>
 </div>

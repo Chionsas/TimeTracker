@@ -132,7 +132,7 @@
                         </div>
                     </td>
                     <td class="py-4 px-6">
-                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ (ph.project.status if ph.project else 'active')|capitalize }}</span>
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ (ph.project.status if ph.project else 'active')|project_status }}</span>
                     </td>
                     <td class="py-4 px-6">
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
@@ -184,7 +184,7 @@
         <div class="flex flex-wrap gap-3">
             {% for status, count in task_summary.by_status.items() %}
             <span class="inline-flex items-center px-4 py-2 rounded-lg bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark">
-                <span class="font-medium text-text-light dark:text-text-dark">{{ status|replace('_', ' ')|title }}</span>
+                <span class="font-medium text-text-light dark:text-text-dark">{{ status|task_status }}</span>
                 <span class="ml-2 text-sm text-text-muted-light dark:text-text-muted-dark">({{ count }})</span>
             </span>
             {% endfor %}

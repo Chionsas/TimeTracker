@@ -167,7 +167,7 @@
                                 {% elif payment.status == 'refunded' %}
                                 <span class="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-100">{{ _('Refunded') }}</span>
                                 {% else %}
-                                <span class="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">{{ payment.status|title }}</span>
+                                <span class="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">{{ _(payment.status|title) }}</span>
                                 {% endif %}
                             </td>
                             <td class="p-4" data-label="{{ _('Actions') }}">
