@@ -29031,7 +29031,7 @@ msgstr "Prisijunkite prie savo asmeninio portalo"
 
 #: app/templates/client_portal/login.html:42
 msgid "View your projects and invoices"
-msgstr "Jūsų projektai ir sąskaitos faktūros"
+msgstr "Projektai ir sąskaitos faktūros"
 
 #: app/templates/client_portal/login.html:51
 msgid "Sign in to Client Portal"
