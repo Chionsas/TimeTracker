@@ -29045,12 +29045,12 @@ msgstr ""
 
 #: app/templates/client_portal/login.html:62
 msgid "Enter your username"
-msgstr "Įveskite naudotojo vardą"
+msgstr "Vardas"
 
 #: app/templates/client_portal/login.html:68
 #: app/templates/client_portal/set_password.html:63
 msgid "Enter your password"
-msgstr "Įveskite slaptažodį"
+msgstr "Slaptažodis"
 
 #: app/templates/client_portal/login.html:75
 msgid "If you have a TimeTracker user account with portal access,"

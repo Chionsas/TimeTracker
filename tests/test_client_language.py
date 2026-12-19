@@ -207,7 +207,7 @@ def test_portal_invoice_filters_are_plural_in_lithuanian(app, client, test_clien
 def test_portal_login_prompts_in_lithuanian(app, client):
     client.post("/client-portal/language", data={"language": "lt", "next": "/client-portal/login"})
     html = client.get("/client-portal/login").get_data(as_text=True)
-    assert 'placeholder="Įveskite naudotojo vardą"' in html
-    assert 'placeholder="Įveskite slaptažodį"' in html
+    assert 'placeholder="Vardas"' in html
+    assert 'placeholder="Slaptažodis"' in html
     assert "portal_username" not in html
     assert "Klientų portalas</h2>" in html
