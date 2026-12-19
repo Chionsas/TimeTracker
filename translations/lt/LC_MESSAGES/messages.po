@@ -54715,3 +54715,7 @@ msgstr "Be minimumo"
 msgid "Use %(number)s."
 msgstr "Naudok %(number)s."
 
+
+#: app/static/i18n.js:96 app/static/i18n.js:102
+msgid "Please fill out this field."
+msgstr "Užpildykite šį lauką."

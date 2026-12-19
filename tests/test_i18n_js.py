@@ -160,11 +160,56 @@ RUNTIME_CHECK = textwrap.dedent(
     """
 )
 
+# The runtime with a stand-in document: an empty required text field gets the
+# page's text in the browser's bubble, editing clears it, and a checkbox keeps
+# the browser's own wording.
+VALIDITY_CHECK = textwrap.dedent(
+    """\
+    const assert = require('assert');
+    const vm = require('vm');
+    const fs = require('fs');
+    const listeners = {};
+    const document = { addEventListener(type, fn, capture) { assert.strictEqual(capture, true); listeners[type] = fn; } };
+    const window = { document, i18n: { locale: 'lt', plural: () => 0, catalog: { 'Please fill out this field.': 'Užpildykite šį lauką.' } } };
+    vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window });
+
+    function field(tagName, type) {
+      return {
+        tagName, type, validationMessage: '',
+        validity: { valueMissing: true, customError: false },
+        setCustomValidity(message) { this.validationMessage = message; this.validity.customError = message !== ''; },
+      };
+    }
+    const username = field('INPUT', 'text');
+    listeners.invalid({ target: username });
+    assert.strictEqual(username.validationMessage, 'Užpildykite šį lauką.');
+    listeners.input({ target: username });
+    assert.strictEqual(username.validationMessage, '');
+    assert.strictEqual(username.validity.customError, false);
+
+    const terms = field('INPUT', 'checkbox');
+    listeners.invalid({ target: terms });
+    assert.strictEqual(terms.validationMessage, '');
+
+    // Someone else's custom error stays.
+    const other = field('TEXTAREA');
+    other.setCustomValidity('Passwords do not match');
+    listeners.input({ target: other });
+    assert.strictEqual(other.validationMessage, 'Passwords do not match');
+    """
+)
+
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_runtime_semantics():
     runtime = os.path.join(os.path.dirname(__file__), "..", "app", "static", "i18n.js")
     subprocess.run(["node", "-e", RUNTIME_CHECK, runtime], check=True)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_runtime_translates_the_required_field_bubble():
+    runtime = os.path.join(os.path.dirname(__file__), "..", "app", "static", "i18n.js")
+    subprocess.run(["node", "-e", VALIDITY_CHECK, runtime], check=True)
 
 
 LAYOUTS = Path("app/templates")

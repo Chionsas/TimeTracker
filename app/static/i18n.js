@@ -81,6 +81,30 @@
         }
     }
 
+    // An empty required field: the browser's bubble speaks the browser's
+    // language, not the page's, so give it the page's text. Only text-like
+    // fields; checkboxes, radios, selects and files keep the browser's own
+    // wording. The message is a custom error that keeps the field invalid,
+    // so it is cleared as soon as the field is edited.
+    var untranslatedTypes = ['checkbox', 'radio', 'file'];
+    if (global.document) {
+        global.document.addEventListener('invalid', function (event) {
+            var field = event.target;
+            var textLike = field.tagName === 'TEXTAREA' ||
+                (field.tagName === 'INPUT' && untranslatedTypes.indexOf(field.type) === -1);
+            if (textLike && field.validity.valueMissing) {
+                field.setCustomValidity(gettext('Please fill out this field.'));
+            }
+        }, true);
+        global.document.addEventListener('input', function (event) {
+            var field = event.target;
+            if (field.validity && field.validity.customError &&
+                    field.validationMessage === gettext('Please fill out this field.')) {
+                field.setCustomValidity('');
+            }
+        }, true);
+    }
+
     global.gettext = gettext;
     global.ngettext = ngettext;
     global.formatNumber = formatNumber;
