@@ -1,10 +1,13 @@
 """Mollie payment provider (skeleton + live checkout when API key is configured)."""
 
 import logging
+import re
 from decimal import Decimal
 from typing import Any, Dict, Optional
+from urllib.parse import urlsplit
 
 import requests
+from flask import url_for
 from flask_babel import gettext as _
 
 from app.payments.base import CheckoutResult, PaymentProvider, WebhookResult
@@ -44,6 +47,11 @@ class MollieProvider(PaymentProvider):
             "cancelUrl": cancel_url,
             "metadata": {"invoice_id": str(invoice_id)},
         }
+        # Where Mollie reports the payment's status (paid, failed, ...): without it, it never calls back and
+        # the invoice stays unpaid. Mollie refuses a URL it cannot reach, so none from a local development host.
+        webhook_url = url_for("payment_gateways.mollie_webhook", _external=True)
+        if urlsplit(webhook_url).hostname not in ("localhost", "127.0.0.1"):
+            payload["webhookUrl"] = webhook_url
         try:
             resp = requests.post(f"{self._api_base()}/payments", headers=headers, json=payload, timeout=30)
         except requests.RequestException as exc:
@@ -76,7 +84,8 @@ class MollieProvider(PaymentProvider):
         payment_id = None
         if body.startswith("id="):
             payment_id = body.split("=", 1)[1].strip()
-        if not payment_id:
+        # It goes into the API URL below: a payment id and nothing else (no "../", "/refunds", "?")
+        if not payment_id or not re.fullmatch(r"tr_\w+", payment_id, re.ASCII):
             return WebhookResult(valid=False, message="Missing Mollie payment id in webhook body")
 
         try:

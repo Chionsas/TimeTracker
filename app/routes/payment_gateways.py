@@ -3,11 +3,13 @@ Routes for payment gateway management and payment processing.
 """
 
 from decimal import Decimal
+from urllib.parse import urlencode
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 from flask_login import current_user, login_required
 
+from app import csrf
 from app.models import Invoice
 from app.services.checkout_service import CheckoutService
 from app.services.payment_gateway_service import PaymentGatewayService
@@ -111,7 +113,10 @@ def pay_invoice(invoice_id):
     return render_template("payment_gateways/pay.html", invoice=invoice, gateway=gateway)
 
 
+# The providers call the webhooks from their servers, without a session or CSRF token; each
+# handler verifies the call itself (a signature, or a lookup with the API key).
 @payment_gateways_bp.route("/payment-gateways/stripe/webhook", methods=["POST"])
+@csrf.exempt
 def stripe_webhook():
     """Handle Stripe webhook"""
     gateway = PaymentGatewayService().get_active_gateway(provider="stripe")
@@ -126,6 +131,7 @@ def stripe_webhook():
 
 
 @payment_gateways_bp.route("/payment-gateways/paypal/webhook", methods=["POST"])
+@csrf.exempt
 def paypal_webhook():
     """Handle PayPal webhook"""
     gateway = PaymentGatewayService().get_active_gateway(provider="paypal")
@@ -140,13 +146,16 @@ def paypal_webhook():
 
 
 @payment_gateways_bp.route("/payment-gateways/mollie/webhook", methods=["POST"])
+@csrf.exempt
 def mollie_webhook():
     """Handle Mollie webhook"""
     gateway = PaymentGatewayService().get_active_gateway(provider="mollie")
     if not gateway:
         return jsonify({"error": "Gateway not found"}), 404
 
-    result = CheckoutService().complete_webhook(gateway, request.data, dict(request.headers))
+    # Mollie posts a form (id=tr_…), which leaves request.data empty
+    payload = urlencode({"id": request.form.get("id", "")}).encode()
+    result = CheckoutService().complete_webhook(gateway, payload, dict(request.headers))
     status = result.get("status", 500 if not result.get("success") else 200)
     if not result.get("success"):
         return jsonify({"error": result.get("message")}), status
