@@ -161,8 +161,8 @@ RUNTIME_CHECK = textwrap.dedent(
 )
 
 # The runtime with a stand-in document: an empty required text field gets the
-# page's text in the browser's bubble, editing clears it, and a checkbox keeps
-# the browser's own wording.
+# page's text in the browser's bubble (its own data-required-message if it has
+# one), editing clears it, and a checkbox keeps the browser's own wording.
 VALIDITY_CHECK = textwrap.dedent(
     """\
     const assert = require('assert');
@@ -170,22 +170,30 @@ VALIDITY_CHECK = textwrap.dedent(
     const fs = require('fs');
     const listeners = {};
     const document = { addEventListener(type, fn, capture) { assert.strictEqual(capture, true); listeners[type] = fn; } };
-    const window = { document, i18n: { locale: 'lt', plural: () => 0, catalog: { 'Please fill out this field.': 'Užpildykite šį lauką.' } } };
+    const window = { document, i18n: { locale: 'lt', plural: () => 0, catalog: { 'Please fill out this field.': 'Užpildyk šį laukelį.' } } };
     vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window });
 
     function field(tagName, type) {
       return {
-        tagName, type, validationMessage: '',
+        tagName, type, validationMessage: '', dataset: {},
         validity: { valueMissing: true, customError: false },
         setCustomValidity(message) { this.validationMessage = message; this.validity.customError = message !== ''; },
       };
     }
     const username = field('INPUT', 'text');
     listeners.invalid({ target: username });
-    assert.strictEqual(username.validationMessage, 'Užpildykite šį lauką.');
+    assert.strictEqual(username.validationMessage, 'Užpildyk šį laukelį.');
     listeners.input({ target: username });
     assert.strictEqual(username.validationMessage, '');
     assert.strictEqual(username.validity.customError, false);
+
+    // A field that names what to enter gets its own text.
+    const password = field('INPUT', 'password');
+    password.dataset.requiredMessage = 'Įvesk slaptažodį';
+    listeners.invalid({ target: password });
+    assert.strictEqual(password.validationMessage, 'Įvesk slaptažodį');
+    listeners.input({ target: password });
+    assert.strictEqual(password.validationMessage, '');
 
     const terms = field('INPUT', 'checkbox');
     listeners.invalid({ target: terms });

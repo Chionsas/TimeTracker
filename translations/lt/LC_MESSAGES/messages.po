@@ -54718,4 +54718,12 @@ msgstr "Naudok %(number)s."
 
 #: app/static/i18n.js:96 app/static/i18n.js:102
 msgid "Please fill out this field."
-msgstr "Užpildykite šį lauką."
+msgstr "Užpildyk šį laukelį."
+
+#: app/templates/client_portal/login.html:62
+msgid "Please enter your username."
+msgstr "Įvesk vardą"
+
+#: app/templates/client_portal/login.html:68
+msgid "Please enter your password."
+msgstr "Įvesk slaptažodį"

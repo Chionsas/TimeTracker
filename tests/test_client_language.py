@@ -212,4 +212,6 @@ def test_portal_login_prompts_in_lithuanian(app, client):
     assert "portal_username" not in html
     assert "Klientų portalas</h2>" in html
     # The bubble on an empty field (app/static/i18n.js).
-    assert '"Please fill out this field.": "Užpildykite šį lauką."' in client.get("/i18n/lt.js").get_data(as_text=True)
+    assert '"Please fill out this field.": "Užpildyk šį laukelį."' in client.get("/i18n/lt.js").get_data(as_text=True)
+    assert 'data-required-message="Įvesk vardą"' in html
+    assert 'data-required-message="Įvesk slaptažodį"' in html
