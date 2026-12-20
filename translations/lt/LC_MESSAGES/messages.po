@@ -29234,7 +29234,7 @@ msgstr "Komentaras"
 
 #: app/templates/client_portal/project_comments.html:29
 msgid "Enter your comment..."
-msgstr "Įveskite komentarą..."
+msgstr "Komentaras"
 
 #: app/templates/client_portal/project_comments.html:33
 #: app/templates/comments/_comments_section.html:41
