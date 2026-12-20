@@ -86,6 +86,12 @@ The system determines the user's language in the following order:
 3. **Browser Accept-Language header** (best match)
 4. **Default locale** (en)
 
+Client portal pages use their own order instead, and never the browser's language or a staff session's:
+
+1. **The visitor's portal switch**, also set by a link that names a client: `/client-portal/login/<username>` (which also fills in the username) or the password-setup link
+2. **The client's language** (client form), once signed in
+3. **Default locale** (`DEFAULT_LOCALE`)
+
 The locale normalizer maps **`no` → `nb`** (Norwegian catalog folder) and folds **`pt-*`** (e.g. `pt-BR`, `pt-PT`) to **`pt`**.
 
 See `app/__init__.py` for the locale selector implementation.

@@ -215,3 +215,49 @@ def test_portal_login_prompts_in_lithuanian(app, client):
     assert '"Please fill out this field.": "Šį laukelį reikia užpildyti."' in client.get("/i18n/lt.js").get_data(as_text=True)
     assert 'data-required-message="Būtina įvesti vardą"' in html
     assert 'data-required-message="Būtina įvesti slaptažodį"' in html
+
+
+@pytest.mark.routes
+def test_login_link_names_the_client_language_and_fills_the_name(app, client, test_client):
+    """/client-portal/login/<username>: the page in that client's language, the name filled in."""
+    _portal_client(test_client, "de")
+    resp = client.get("/client-portal/login/Portal-Lang")
+    assert resp.status_code == 200
+    assert _html_lang(resp) == "de"
+    assert 'value="Portal-Lang"' in resp.get_data(as_text=True)
+    with client.session_transaction() as sess:
+        assert sess["portal_language"] == "de"
+    # The visit stays in that language, and the form still posts to the plain login address.
+    resp = client.get("/client-portal/login")
+    assert _html_lang(resp) == "de"
+    assert 'action="/client-portal/login"' in resp.get_data(as_text=True)
+
+
+@pytest.mark.routes
+def test_login_link_with_unknown_name_looks_like_a_client_without_language(app, client, test_client):
+    _portal_client(test_client)  # a client with no language of their own
+    for name in ("portal-lang", "nobody"):
+        resp = client.get(f"/client-portal/login/{name}")
+        assert _html_lang(resp) == "en"
+        assert f'value="{name}"' in resp.get_data(as_text=True)
+        with client.session_transaction() as sess:
+            assert "portal_language" not in sess
+
+
+@pytest.mark.routes
+def test_portal_ignores_browser_language_for_the_default(app, client, monkeypatch):
+    """An operating system set to English does not turn the portal English."""
+    monkeypatch.setitem(app.config, "BABEL_DEFAULT_LOCALE", "lt")
+    resp = client.get("/client-portal/login", headers={"Accept-Language": "en-US,en;q=0.9"})
+    assert _html_lang(resp) == "lt"
+    assert 'placeholder="Vardas"' in resp.get_data(as_text=True)
+
+
+@pytest.mark.routes
+def test_password_setup_link_comes_in_client_language(app, client, test_client):
+    _portal_client(test_client, "de")
+    token = test_client.generate_password_setup_token()
+    db.session.commit()
+    resp = client.get(f"/client-portal/set-password?token={token}")
+    assert resp.status_code == 200
+    assert _html_lang(resp) == "de"

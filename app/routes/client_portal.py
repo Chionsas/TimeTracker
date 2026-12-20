@@ -22,6 +22,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _
+from flask_babel import refresh as flask_babel_refresh
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
@@ -401,19 +402,35 @@ def get_effective_widget_layout(client_id, user_id=None):
     return list(DEFAULT_WIDGET_ORDER), list(DEFAULT_WIDGET_ORDER)
 
 
+def _remember_client_language(client):
+    """Show the rest of this visit in the client's language, as the portal's own switch would."""
+    code = client.preferred_language if client else None
+    if code and code in current_app.config.get("LANGUAGES", {}):
+        session["portal_language"] = code
+        flask_babel_refresh()
+
+
 @client_portal_bp.route("/client-portal/login", methods=["GET", "POST"])
-def login():
-    """Client portal login page"""
+@client_portal_bp.route("/client-portal/login/<username>", methods=["GET"])
+def login(username=None):
+    """Client portal login page.
+
+    /client-portal/login/<username> is a link for one client: the page comes in that client's
+    language, with the username filled in. An unknown username gets the default language and the
+    name filled in as given, as a client without a language of their own would.
+    """
     domain_client = getattr(g, "portal_client", None) or getattr(g, "portal_domain_client", None)
 
     if request.method == "GET":
         # If already logged in, redirect to dashboard
         if get_current_client():
             return redirect(url_for("client_portal.dashboard"))
+        if username:
+            _remember_client_language(Client.find_portal_by_username(username))
         return render_template(
             "client_portal/login.html",
             portal_client=domain_client,
-            prefill_username=domain_client.portal_username if domain_client else "",
+            prefill_username=username or (domain_client.portal_username if domain_client else ""),
         )
 
     # POST - handle login
@@ -511,6 +528,8 @@ def set_password():
     if not client:
         flash(_("Invalid or expired password setup token. Please request a new one."), "error")
         return redirect(url_for("client_portal.login"))
+
+    _remember_client_language(client)
 
     if request.method == "POST":
         password = request.form.get("password", "").strip()
