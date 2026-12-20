@@ -7,6 +7,7 @@ import logging
 import re
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
+from urllib.parse import quote
 
 from flask_babel import gettext as _
 
@@ -154,7 +155,7 @@ class ClientNotificationService:
                 amount=invoice.total_amount,
                 currency=invoice.currency_code,
             ),
-            link_url=f"/client-portal/invoices/{invoice_id}",
+            link_url=f"/client-portal/invoices/{quote(invoice.url_number, safe='')}",
             link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id},
         )
@@ -179,7 +180,7 @@ class ClientNotificationService:
                 currency=invoice.currency_code,
                 invoice_number=invoice.display_number,
             ),
-            link_url=f"/client-portal/invoices/{invoice_id}",
+            link_url=f"/client-portal/invoices/{quote(invoice.url_number, safe='')}",
             link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id, "amount": amount},
         )
@@ -205,7 +206,7 @@ class ClientNotificationService:
                 amount=invoice.outstanding_amount,
                 currency=invoice.currency_code,
             ),
-            link_url=f"/client-portal/invoices/{invoice_id}",
+            link_url=f"/client-portal/invoices/{quote(invoice.url_number, safe='')}",
             link_text=_text(N_("View Invoice")),
             metadata={"invoice_id": invoice_id, "days_overdue": days_overdue},
         )

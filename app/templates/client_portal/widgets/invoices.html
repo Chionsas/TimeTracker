@@ -15,7 +15,7 @@
     {% if invoices %}
     <div class="space-y-3">
         {% for invoice in invoices[:5] %}
-        <a href="{{ url_for('client_portal.view_invoice', invoice_id=invoice.id) }}" class="block p-4 bg-background-light dark:bg-background-dark rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:shadow-md transition-all duration-200 group">
+        <a href="{{ url_for('client_portal.view_invoice', url_number=invoice.url_number) }}" class="block p-4 bg-background-light dark:bg-background-dark rounded-lg border border-border-light dark:border-border-dark hover:border-primary hover:shadow-md transition-all duration-200 group">
             <div class="flex items-center justify-between">
                 <div class="flex-1">
                     <div class="flex items-center space-x-2 mb-1">

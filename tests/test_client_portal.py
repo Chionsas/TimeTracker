@@ -449,7 +449,7 @@ class TestClientPortalRoutes:
                 sess["_user_id"] = str(user.id)
 
             # Should be able to view invoice
-            response = client.get(f"/client-portal/invoices/{invoice.id}")
+            response = client.get("/client-portal/invoices/INV-001")
             assert response.status_code == 200
 
     def test_view_invoice_other_clients_invoice_returns_404_with_flash(self, app, client, user, test_client):
@@ -479,7 +479,7 @@ class TestClientPortalRoutes:
             with client.session_transaction() as sess:
                 sess["_user_id"] = str(user.id)
 
-            response = client.get(f"/client-portal/invoices/{other_invoice.id}")
+            response = client.get("/client-portal/invoices/INV-OTHER-001")
             assert response.status_code == 404
             body = response.get_data(as_text=True)
             assert "not found" in body.lower() or "Invoice" in body

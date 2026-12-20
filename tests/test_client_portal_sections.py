@@ -76,7 +76,7 @@ def test_hidden_invoices_also_block_the_invoice_pages(app, portal_client, user, 
     )
     db.session.add(invoice)
     db.session.commit()
-    page = f"/client-portal/invoices/{invoice.id}"
+    page = "/client-portal/invoices/INV-SECTIONS"
     assert portal_client.get(page).status_code == 200
 
     _hide(test_client, show_invoices=False)

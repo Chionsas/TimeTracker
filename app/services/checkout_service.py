@@ -49,7 +49,7 @@ class CheckoutService:
             currency=invoice.currency_code or "EUR",
             success_url=success_url,
             cancel_url=cancel_url,
-            description=f"Invoice {invoice.invoice_number}",
+            description=f"Invoice {invoice.display_number}",
         )
         if result.success:
             return {"success": True, "url": result.url, "gateway": gateway, "session_id": result.session_id}

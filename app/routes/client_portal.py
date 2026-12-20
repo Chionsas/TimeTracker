@@ -252,6 +252,40 @@ def inject_get_current_client():
     )
 
 
+def get_client_invoice_or_404(client, url_number):
+    """The client's invoice by the number they see on it, as portal URLs name it (``Invoice.url_number``).
+
+    Two invoices may share a printed number (issuing one asks first); the newest wins. Links from
+    before carried the row id, which counts every client's invoices: one of only digits that is no
+    number of theirs goes to the invoice list, without looking the id up, so trying ids tells nothing.
+    """
+    from sqlalchemy import and_, func, or_
+
+    def as_url(column):
+        return func.replace(column, "/", "-")
+
+    invoice = (
+        Invoice.query.filter(Invoice.client_id == client.id)
+        .filter(
+            or_(
+                as_url(Invoice.printed_number) == url_number,
+                and_(
+                    or_(Invoice.printed_number.is_(None), Invoice.printed_number == ""),
+                    as_url(Invoice.invoice_number) == url_number,
+                ),
+            )
+        )
+        .order_by(Invoice.id.desc())
+        .first()
+    )
+    if invoice:
+        return invoice
+    if url_number.isdigit():
+        abort(redirect(url_for("client_portal.invoices")))
+    flash(_("Invoice not found."), "error")
+    abort(404)
+
+
 def check_client_portal_access():
     """Helper function to check if client has portal access - returns 403 for users without access, redirects to login if not authenticated
 
@@ -770,8 +804,8 @@ def invoices():
     )
 
 
-@client_portal_bp.route("/client-portal/invoices/<int:invoice_id>")
-def view_invoice(invoice_id):
+@client_portal_bp.route("/client-portal/invoices/<url_number>")
+def view_invoice(url_number):
     """View a specific invoice"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -780,10 +814,7 @@ def view_invoice(invoice_id):
     require_portal_section(client, "invoices")
 
     # Verify invoice belongs to this client
-    invoice = Invoice.query.get_or_404(invoice_id)
-    if invoice.client_id != client.id:
-        flash(_("Invoice not found."), "error")
-        abort(404)
+    invoice = get_client_invoice_or_404(client, url_number)
 
     return render_template("client_portal/invoice_detail.html", client=client, invoice=invoice)
 
@@ -1325,8 +1356,8 @@ def reject_quote(quote_id):
 # ==================== Invoice Payment ====================
 
 
-@client_portal_bp.route("/client-portal/invoices/<int:invoice_id>/pay")
-def pay_invoice(invoice_id):
+@client_portal_bp.route("/client-portal/invoices/<url_number>/pay")
+def pay_invoice(url_number):
     """Pay an invoice via payment gateway"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1334,15 +1365,12 @@ def pay_invoice(invoice_id):
     client = result
     require_portal_section(client, "invoices")
 
-    invoice = Invoice.query.get_or_404(invoice_id)
-    if invoice.client_id != client.id:
-        flash(_("Invoice not found."), "error")
-        abort(404)
+    invoice = get_client_invoice_or_404(client, url_number)
 
     # Check if invoice is already paid
     if invoice.payment_status == "fully_paid":
         flash(_("This invoice is already paid."), "info")
-        return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+        return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
     # Get active payment gateway
     payment_service = PaymentGatewayService()
@@ -1350,13 +1378,13 @@ def pay_invoice(invoice_id):
 
     if not gateway:
         flash(_("Online payment is not currently available. Please contact us for payment instructions."), "warning")
-        return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+        return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
-    return redirect(url_for("client_portal.checkout_invoice", invoice_id=invoice_id))
+    return redirect(url_for("client_portal.checkout_invoice", url_number=invoice.url_number))
 
 
-@client_portal_bp.route("/client-portal/invoices/<int:invoice_id>/checkout")
-def checkout_invoice(invoice_id):
+@client_portal_bp.route("/client-portal/invoices/<url_number>/checkout")
+def checkout_invoice(url_number):
     """Start client-portal checkout for an invoice"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1364,30 +1392,29 @@ def checkout_invoice(invoice_id):
     client = result
     require_portal_section(client, "invoices")
 
-    invoice = Invoice.query.get_or_404(invoice_id)
-    if invoice.client_id != client.id:
-        flash(_("Invoice not found."), "error")
-        abort(404)
+    invoice = get_client_invoice_or_404(client, url_number)
 
     if invoice.payment_status == "fully_paid":
         flash(_("This invoice is already paid."), "info")
-        return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+        return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
     checkout = CheckoutService()
     gateway = checkout.get_checkout_gateway()
     if not gateway:
         flash(_("Online payment is not currently available. Please contact us for payment instructions."), "warning")
-        return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+        return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
     pay_result = checkout.start_checkout(
         invoice,
         success_endpoint="client_portal.payment_success",
         cancel_endpoint="client_portal.view_invoice",
+        success_values={"url_number": invoice.url_number},
+        cancel_values={"url_number": invoice.url_number},
     )
     if pay_result.get("success"):
         return redirect(pay_result["url"])
     flash(pay_result.get("message") or _("Payment could not be started."), "error")
-    return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+    return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
 
 @client_portal_bp.route("/client-portal/payment/success")
@@ -1397,23 +1424,21 @@ def payment_success():
     if not isinstance(result, Client):
         return result
 
-    invoice_id = request.args.get("invoice_id", type=int)
-    if not invoice_id:
+    url_number = request.args.get("url_number")
+    if not url_number:
         flash(_("Invalid payment return."), "error")
         return redirect(url_for("client_portal.invoices"))
 
-    invoice = Invoice.query.get_or_404(invoice_id)
-    if invoice.client_id != result.id:
-        abort(404)
+    invoice = get_client_invoice_or_404(result, url_number)
 
     checkout = CheckoutService()
     gateway = checkout.get_checkout_gateway()
     token = request.args.get("token")
     if gateway and gateway.provider == "paypal" and token:
-        capture_result = checkout.capture_paypal_return(gateway, token, invoice_id)
+        capture_result = checkout.capture_paypal_return(gateway, token, invoice.id)
         if not capture_result.get("success"):
             flash(_("Payment capture failed. Please contact support."), "error")
-            return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+            return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
     db.session.refresh(invoice)
     if invoice.payment_status == "fully_paid":
@@ -1423,11 +1448,11 @@ def payment_success():
             _("Your payment is being processed. We will confirm once it is complete."),
             "info",
         )
-    return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+    return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
 
-@client_portal_bp.route("/client-portal/invoices/<int:invoice_id>/pdf")
-def invoice_pdf(invoice_id):
+@client_portal_bp.route("/client-portal/invoices/<url_number>/pdf")
+def invoice_pdf(url_number):
     """Download PDF for an invoice via the client portal."""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1435,10 +1460,7 @@ def invoice_pdf(invoice_id):
     client = result
     require_portal_section(client, "invoices")
 
-    invoice = Invoice.query.get_or_404(invoice_id)
-    if invoice.client_id != client.id:
-        flash(_("Invoice not found."), "error")
-        abort(404)
+    invoice = get_client_invoice_or_404(client, url_number)
 
     import io
 
@@ -1460,16 +1482,16 @@ def invoice_pdf(invoice_id):
             pdf_generator = InvoicePDFGeneratorFallback(invoice, settings=settings)
             pdf_bytes = pdf_generator.generate_pdf()
         except Exception as exc:
-            current_app.logger.error("Client portal PDF generation failed for invoice %s: %s", invoice_id, exc)
+            current_app.logger.error("Client portal PDF generation failed for invoice %s: %s", invoice.id, exc)
             flash(_("PDF generation failed. Please try again later."), "error")
-            return redirect(url_for("client_portal.view_invoice", invoice_id=invoice_id))
+            return redirect(url_for("client_portal.view_invoice", url_number=invoice.url_number))
 
     # The receipts and bills the invoice is set to attach follow it in the same PDF
     from app.utils.invoice_receipts import attach_invoice_files
 
     pdf_bytes, _attached = attach_invoice_files(pdf_bytes, invoice, "client portal")
 
-    filename = f"{invoice.invoice_number or invoice_id}.pdf"
+    filename = f"{invoice.display_number}.pdf"
     return send_file(io.BytesIO(pdf_bytes), mimetype="application/pdf", as_attachment=True, download_name=filename)
 
 

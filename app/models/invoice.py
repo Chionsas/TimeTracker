@@ -188,6 +188,11 @@ class Invoice(db.Model):
         return self.printed_number or self.invoice_number
 
     @property
+    def url_number(self):
+        """The client's number as client portal URLs carry it: a "/" (2026/001) can't sit in a path segment, so "-"."""
+        return self.display_number.replace("/", "-")
+
+    @property
     def printed_differs(self):
         """True when the client sees another number than the invoice number (lists add "· No. 20")."""
         return bool(self.printed_number) and self.printed_number != self.invoice_number
