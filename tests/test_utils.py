@@ -290,6 +290,24 @@ def test_money_filters_follow_request_locale(app):
 
 @pytest.mark.unit
 @pytest.mark.utils
+def test_currency_symbol_span_on_portal_pages_only(app):
+    """Client portal pages get the symbol in a span for the portal's stylesheet; staff pages don't."""
+    from flask_babel import force_locale
+
+    register_template_filters(app)
+    fmt_currency = app.jinja_env.filters["format_currency"]
+    with app.test_request_context("/client-portal/invoices"):
+        with force_locale("lt"):
+            assert fmt_currency(20, "EUR") == '20,00\xa0<span class="currency-symbol">€</span>'
+        with force_locale("en"):
+            assert fmt_currency(20, "EUR") == '<span class="currency-symbol">€</span>20.00'
+    with app.test_request_context("/invoices"):
+        with force_locale("lt"):
+            assert fmt_currency(20, "EUR") == "20,00\xa0€"
+
+
+@pytest.mark.unit
+@pytest.mark.utils
 def test_format_money_filter_invalid(app):
     """Test format_money filter with invalid input."""
     register_template_filters(app)

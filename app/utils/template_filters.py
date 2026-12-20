@@ -1,7 +1,9 @@
 from datetime import datetime
 
-from babel.numbers import get_decimal_symbol
+from babel.numbers import get_currency_symbol, get_decimal_symbol
+from flask import has_request_context, request
 from flask_babel import format_currency, format_decimal, get_locale
+from markupsafe import Markup
 
 from app.utils.timezone import (
     convert_app_datetime_to_user,
@@ -406,6 +408,8 @@ def register_template_filters(app):
 
         CLDR decides symbol position, spacing and separators: en "€1,234.56",
         lt and de "1 234,56 €" / "1.234,56 €". Without a code, the Settings currency is used.
+        On client portal pages the symbol comes in <span class="currency-symbol">, so the
+        portal's stylesheet can set it apart; staff pages, mails and anything else get plain text.
         """
         if value is None:
             return ""
@@ -421,10 +425,18 @@ def register_template_filters(app):
                 currency_code = settings.currency if settings else "EUR"
             except Exception:
                 currency_code = "EUR"
+        code = (currency_code or "EUR").upper()
         try:
-            return format_currency(amount, (currency_code or "EUR").upper())
+            text = format_currency(amount, code)
+            symbol = get_currency_symbol(code, get_locale())
         except Exception:
             return f"{amount:,.2f} {currency_code}"
+        if not (has_request_context() and request.blueprint == "client_portal"):
+            return text
+        before, found, after = text.partition(symbol)
+        if not found:
+            return text
+        return Markup('{}<span class="currency-symbol">{}</span>{}').format(before, symbol, after)
 
     @app.template_filter("days_until")
     def days_until_filter(d):
