@@ -54727,3 +54727,19 @@ msgstr "Būtina įvesti vardą"
 #: app/templates/client_portal/login.html:68
 msgid "Please enter your password."
 msgstr "Būtina įvesti slaptažodį"
+
+#: app/routes/payment_gateways.py
+msgid "Payment gateway updated successfully."
+msgstr "Mokėjimų tarpininkas atnaujintas."
+
+#: app/services/payment_gateway_service.py
+msgid "Could not update gateway due to a database error."
+msgstr "Nepavyko atnaujinti mokėjimų tarpininko dėl duomenų bazės klaidos."
+
+#: app/services/payment_gateway_service.py
+msgid "Error updating gateway: %(error)s"
+msgstr "Nepavyko atnaujinti mokėjimų tarpininko: %(error)s"
+
+#: app/templates/payment_gateways/create.html
+msgid "Leave a key or secret empty to keep the saved one."
+msgstr "Palik raktą tuščią, kad liktų išsaugotas."

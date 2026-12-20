@@ -12,13 +12,13 @@
 </div>
 
 <div class="bg-card-light dark:bg-card-dark p-6 rounded-xl border border-border-light dark:border-border-dark shadow-sm">
-    <form method="POST" action="{{ url_for('payment_gateways.create_gateway') }}" novalidate>
+    <form method="POST" action="{{ url_for('payment_gateways.create_gateway', edit=gateway.id if gateway else None) }}" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
                 <label for="name" class="form-label">{{ _('Gateway Name') }} *</label>
-                <input type="text" id="name" name="name" required class="form-input" placeholder="{{ _('e.g., Stripe Production') }}">
+                <input type="text" id="name" name="name" required class="form-input" placeholder="{{ _('e.g., Stripe Production') }}" value="{{ gateway.name if gateway else '' }}">
                 <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">{{ _('A descriptive name for this gateway configuration') }}</p>
             </div>
 
@@ -26,9 +26,9 @@
                 <label for="provider" class="form-label">{{ _('Provider') }} *</label>
                 <select id="provider" name="provider" required class="form-input" onchange="updateProviderFields()">
                     <option value="">{{ _('Select provider...') }}</option>
-                    <option value="stripe">Stripe</option>
-                    <option value="paypal">PayPal</option>
-                    <option value="mollie">Mollie</option>
+                    <option value="stripe" {% if gateway and gateway.provider == 'stripe' %}selected{% endif %}>Stripe</option>
+                    <option value="paypal" {% if gateway and gateway.provider == 'paypal' %}selected{% endif %}>PayPal</option>
+                    <option value="mollie" {% if gateway and gateway.provider == 'mollie' %}selected{% endif %}>Mollie</option>
                 </select>
             </div>
         </div>
@@ -78,15 +78,18 @@
             <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label for="mollie_api_key" class="form-label">{{ _('API Key') }} *</label>
-                    <input type="password" id="mollie_api_key" name="api_key" class="form-input" placeholder="live_... or test_...">
+                    <input type="password" id="mollie_api_key" name="mollie_api_key" class="form-input" placeholder="live_... or test_...">
                     <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">{{ _('Your Mollie API key (live_ for production, test_ for test mode)') }}</p>
                 </div>
             </div>
         </div>
 
+        {% if gateway %}
+        <p class="text-sm text-text-muted-light dark:text-text-muted-dark mb-6">{{ _('Leave a key or secret empty to keep the saved one.') }}</p>
+        {% endif %}
         <div class="border-t border-border-light dark:border-border-dark pt-4 mb-6">
             <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                <input type="checkbox" id="is_test_mode" name="is_test_mode" class="rounded border-gray-300 text-primary shadow-sm">
+                <input type="checkbox" id="is_test_mode" name="is_test_mode" value="true" {% if gateway and gateway.is_test_mode %}checked{% endif %} class="rounded border-gray-300 text-primary shadow-sm">
                 {{ _('Test Mode') }}
             </label>
             <p class="text-xs text-text-muted-light dark:text-text-muted-dark mt-1">{{ _('Enable test mode for development and testing') }}</p>
@@ -114,5 +117,8 @@ function updateProviderFields() {
         document.getElementById('mollieFields').classList.remove('hidden');
     }
 }
+{% if gateway %}
+updateProviderFields();
+{% endif %}
 </script>
 {% endblock %}

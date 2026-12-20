@@ -133,3 +133,65 @@ def test_stripe_payment_intent_amount_for_zero_decimal_currency():
         )
     assert result["success"] is True
     assert create.call_args.kwargs["amount"] == 10000
+
+
+def _settings_key(monkeypatch):
+    import base64
+    import os
+
+    import app.utils.secret_crypto as secret_crypto
+
+    monkeypatch.setenv("SETTINGS_ENCRYPTION_KEY", base64.urlsafe_b64encode(os.urandom(32)).decode())
+    monkeypatch.setattr(secret_crypto, "_FERNET", None)
+
+
+def test_mollie_gateway_form_saves_its_api_key_and_test_mode(app, admin_authenticated_client, monkeypatch):
+    from app.models import PaymentGateway
+    from app.payments.registry import parse_gateway_config
+
+    _settings_key(monkeypatch)
+    # The whole form is submitted, Stripe's hidden (empty) fields first.
+    response = admin_authenticated_client.post(
+        "/payment-gateways/create",
+        data={
+            "name": "Mollie",
+            "provider": "mollie",
+            "api_key": "",
+            "publishable_key": "",
+            "mollie_api_key": "test_abc",
+            "is_test_mode": "true",
+        },
+    )
+    assert response.status_code == 302
+    with app.app_context():
+        gateway = PaymentGateway.query.filter_by(name="Mollie").one()
+        assert gateway.config.startswith("enc:v1:")
+        assert parse_gateway_config(gateway) == {"api_key": "test_abc"}
+        assert gateway.is_test_mode is True
+
+
+def test_gateway_edit_updates_it_and_keeps_blank_secrets(app, admin_authenticated_client, monkeypatch):
+    from app import db
+    from app.models import PaymentGateway
+    from app.payments.registry import parse_gateway_config
+
+    _settings_key(monkeypatch)
+    with app.app_context():
+        gateway = PaymentGateway(name="Mollie", provider="mollie", config='{"api_key": ""}', is_active=True)
+        db.session.add(gateway)
+        db.session.commit()
+        gateway_id = gateway.id
+
+    page = admin_authenticated_client.get(f"/payment-gateways/create?edit={gateway_id}")
+    assert page.status_code == 200
+    assert b'value="Mollie"' in page.data
+
+    url = f"/payment-gateways/create?edit={gateway_id}"
+    assert admin_authenticated_client.post(url, data={"name": "Mollie", "provider": "mollie", "mollie_api_key": "live_x"}).status_code == 302
+    # Saved again with the key left blank and test mode on: the key stays.
+    assert admin_authenticated_client.post(url, data={"name": "Mollie", "provider": "mollie", "mollie_api_key": "", "is_test_mode": "true"}).status_code == 302
+    with app.app_context():
+        assert PaymentGateway.query.count() == 1
+        gateway = db.session.get(PaymentGateway, gateway_id)
+        assert parse_gateway_config(gateway) == {"api_key": "live_x"}
+        assert gateway.is_test_mode is True

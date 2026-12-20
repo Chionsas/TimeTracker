@@ -66,6 +66,40 @@ class PaymentGatewayService:
             logger.error(f"Error creating payment gateway: {e}")
             return {"success": False, "message": _("Error creating gateway: %(error)s", error=str(e))}
 
+    def update_gateway(
+        self, gateway: PaymentGateway, name: str, provider: str, config: Dict[str, Any], is_test_mode: bool = False
+    ) -> Dict[str, Any]:
+        """
+        Update a gateway's configuration. A secret left empty keeps its saved
+        value (password fields come back blank), as long as the provider stays.
+        """
+        try:
+            existing = PaymentGateway.query.filter(PaymentGateway.name == name, PaymentGateway.id != gateway.id).first()
+            if existing:
+                return {"success": False, "message": _("A gateway with this name already exists.")}
+
+            import json
+
+            from app.payments.registry import parse_gateway_config
+            from app.utils.secret_crypto import encrypt_if_possible
+
+            if provider == gateway.provider:
+                saved = parse_gateway_config(gateway)
+                config = {key: (saved.get(key, value) if value == "" else value) for key, value in config.items()}
+
+            gateway.name = name
+            gateway.provider = provider
+            gateway.config = encrypt_if_possible(json.dumps(config))
+            gateway.is_test_mode = is_test_mode
+            if not safe_commit("update_gateway", {"gateway_id": gateway.id}):
+                return {"success": False, "message": _("Could not update gateway due to a database error.")}
+
+            return {"success": True, "message": "Payment gateway updated successfully.", "gateway": gateway}
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f"Error updating payment gateway: {e}")
+            return {"success": False, "message": _("Error updating gateway: %(error)s", error=str(e))}
+
     def get_gateway(self, gateway_id: int) -> Optional[PaymentGateway]:
         """Get a gateway by ID"""
         return PaymentGateway.query.get(gateway_id)

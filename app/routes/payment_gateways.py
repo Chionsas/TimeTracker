@@ -34,11 +34,16 @@ def list_gateways():
 @module_enabled("payment_gateways")
 @admin_or_permission_required("manage_payment_gateways")
 def create_gateway():
-    """Create a payment gateway"""
+    """Create a payment gateway, or edit one (?edit=<id>)"""
+    from app.models import PaymentGateway
+
+    edit_id = request.args.get("edit", type=int)
+    gateway = PaymentGateway.query.get_or_404(edit_id) if edit_id else None
+
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         provider = request.form.get("provider", "").strip()
-        is_test_mode = request.form.get("is_test_mode", "false").lower() == "true"
+        is_test_mode = request.form.get("is_test_mode") == "true"
 
         config = {}
         if provider == "stripe":
@@ -55,19 +60,29 @@ def create_gateway():
                 "sandbox": is_test_mode,
             }
         elif provider == "mollie":
+            # Its own field name: Stripe's hidden api_key input is submitted
+            # too, and comes first.
             config = {
-                "api_key": request.form.get("api_key", "").strip(),
+                "api_key": request.form.get("mollie_api_key", "").strip(),
             }
 
         service = PaymentGatewayService()
-        result = service.create_gateway(name=name, provider=provider, config=config, is_test_mode=is_test_mode)
+        if gateway:
+            result = service.update_gateway(
+                gateway, name=name, provider=provider, config=config, is_test_mode=is_test_mode
+            )
+        else:
+            result = service.create_gateway(name=name, provider=provider, config=config, is_test_mode=is_test_mode)
 
         if result["success"]:
-            flash(_("Payment gateway created successfully."), "success")
+            if gateway:
+                flash(_("Payment gateway updated successfully."), "success")
+            else:
+                flash(_("Payment gateway created successfully."), "success")
             return redirect(url_for("payment_gateways.list_gateways"))
         flash(result["message"], "error")
 
-    return render_template("payment_gateways/create.html")
+    return render_template("payment_gateways/create.html", gateway=gateway)
 
 
 @payment_gateways_bp.route("/invoices/<int:invoice_id>/pay", methods=["GET", "POST"])
