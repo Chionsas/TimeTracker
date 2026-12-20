@@ -29559,7 +29559,7 @@ msgstr "Naujausios sąskaitos faktūros"
 #: app/templates/client_portal/widgets/projects.html:11
 #: app/templates/client_portal/widgets/time_entries.html:11
 msgid "View All"
-msgstr "Peržiūrėti viską"
+msgstr "Peržiūrėti"
 
 #: app/templates/client_portal/widgets/invoices.html:46
 msgid "Invoices will appear here once they are created"
