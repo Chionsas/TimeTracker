@@ -170,7 +170,7 @@ VALIDITY_CHECK = textwrap.dedent(
     const fs = require('fs');
     const listeners = {};
     const document = { addEventListener(type, fn, capture) { assert.strictEqual(capture, true); listeners[type] = fn; } };
-    const window = { document, i18n: { locale: 'lt', plural: () => 0, catalog: { 'Please fill out this field.': 'Užpildyk šį laukelį.' } } };
+    const window = { document, i18n: { locale: 'lt', plural: () => 0, catalog: { 'Please fill out this field.': 'Šį laukelį reikia užpildyti.' } } };
     vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), { window });
 
     function field(tagName, type) {
@@ -182,16 +182,16 @@ VALIDITY_CHECK = textwrap.dedent(
     }
     const username = field('INPUT', 'text');
     listeners.invalid({ target: username });
-    assert.strictEqual(username.validationMessage, 'Užpildyk šį laukelį.');
+    assert.strictEqual(username.validationMessage, 'Šį laukelį reikia užpildyti.');
     listeners.input({ target: username });
     assert.strictEqual(username.validationMessage, '');
     assert.strictEqual(username.validity.customError, false);
 
     // A field that names what to enter gets its own text.
     const password = field('INPUT', 'password');
-    password.dataset.requiredMessage = 'Įvesk slaptažodį';
+    password.dataset.requiredMessage = 'Būtina įvesti slaptažodį';
     listeners.invalid({ target: password });
-    assert.strictEqual(password.validationMessage, 'Įvesk slaptažodį');
+    assert.strictEqual(password.validationMessage, 'Būtina įvesti slaptažodį');
     listeners.input({ target: password });
     assert.strictEqual(password.validationMessage, '');
 
