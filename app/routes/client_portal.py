@@ -4,6 +4,7 @@ Provides a simplified interface for clients to view their projects,
 invoices, and time entries. Uses separate authentication from regular users.
 """
 
+import os
 from datetime import date, datetime, timedelta
 
 from flask import (
@@ -25,7 +26,7 @@ from flask_babel import gettext as _
 from flask_babel import refresh as flask_babel_refresh
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import db
+from app import db, limiter
 from app.models import (
     DEFAULT_WIDGET_ORDER,
     VALID_WIDGET_IDS,
@@ -455,14 +456,21 @@ def get_effective_widget_layout(client_id, user_id=None):
 
 def _remember_client_language(client):
     """Show the rest of this visit in the client's language, as the portal's own switch would."""
+    # Not for the default language, which the page is in anyway: the session cookie is signed, not
+    # encrypted, and the key in it would tell a real username from an unknown one.
     code = client.preferred_language if client else None
-    if code and code in current_app.config.get("LANGUAGES", {}):
+    if (
+        code
+        and code in current_app.config.get("LANGUAGES", {})
+        and code != current_app.config.get("BABEL_DEFAULT_LOCALE", "en")
+    ):
         session["portal_language"] = code
         flask_babel_refresh()
 
 
 @client_portal_bp.route("/client-portal/login", methods=["GET", "POST"])
 @client_portal_bp.route("/client-portal/login/<username>", methods=["GET"])
+@limiter.limit(os.getenv("LOGIN_RATE_LIMIT", "5 per minute"), methods=["POST"])
 def login(username=None):
     """Client portal login page.
 
@@ -1233,7 +1241,7 @@ def accept_quote(quote_id):
         flash(_("Quote not found."), "error")
         abort(404)
 
-    if quote.status not in ["draft", "sent"]:
+    if quote.status not in ["draft", "sent"] or quote.is_expired:
         flash(_("This quote cannot be accepted."), "error")
         return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
 
