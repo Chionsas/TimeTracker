@@ -99,3 +99,47 @@ def test_hidden_sections_leave_their_dashboard_widgets_out(app, portal_client, t
 def test_client_edit_page_links_the_portal_customization(app, admin_authenticated_client, test_client):
     html = admin_authenticated_client.get(f"/clients/{test_client.id}/edit").get_data(as_text=True)
     assert f'href="/admin/clients/{test_client.id}/portal-customization"' in html
+
+
+@pytest.mark.routes
+def test_reports_leave_out_the_sections_switched_off(app, portal_client, user, test_client):
+    project = Project(name="Hidden Project", client_id=test_client.id)
+    db.session.add(project)
+    db.session.flush()
+    invoice = Invoice(
+        invoice_number="2MM-031",
+        project_id=project.id,
+        client_name=test_client.name,
+        client_id=test_client.id,
+        due_date=date.today() + timedelta(days=30),
+        created_by=user.id,
+        total_amount=Decimal("731.00"),
+    )
+    invoice.status = "sent"
+    db.session.add(invoice)
+    db.session.commit()
+    assert "731" in portal_client.get("/client-portal/reports?format=csv").get_data(as_text=True)
+
+    _hide(test_client, show_invoices=False, show_projects=False)
+    for url in ("/client-portal/reports", "/client-portal/reports?format=csv", "/client-portal/issues/new"):
+        body = portal_client.get(url).get_data(as_text=True)
+        assert "731" not in body
+        assert "Hidden Project" not in body
+
+
+@pytest.mark.routes
+@pytest.mark.parametrize(
+    "hidden, url",
+    [
+        ("time_entries", "/client-portal/approvals"),
+        ("time_entries", "/client-portal/approvals/1"),
+        ("time_entries", "/client-portal/activity"),
+        ("projects", "/client-portal/activity"),
+        ("projects", "/client-portal/documents/1/download?type=project"),
+    ],
+)
+def test_pages_of_a_section_switched_off_are_gone(app, portal_client, test_client, hidden, url):
+    _hide(test_client, **{f"show_{hidden}": False})
+    assert portal_client.get(url).status_code == 404
+    home = portal_client.get("/client-portal/dashboard").get_data(as_text=True)
+    assert url.split("?")[0].rsplit("/1", 1)[0] not in home or "documents" in url

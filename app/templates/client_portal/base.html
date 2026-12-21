@@ -276,13 +276,13 @@
                     <a href="{{ url_for('client_portal.time_entries') }}" class="client-portal-nav-item {% if current_endpoint == 'client_portal.time_entries' %}active{% endif %}">
                         <i class="fas fa-clock mr-2"></i>{{ _('Time Entries') }}
                     </a>
-                    {% endif %}
                     <a href="{{ url_for('client_portal.time_entry_approvals') }}" class="client-portal-nav-item relative {% if current_endpoint == 'client_portal.time_entry_approvals' or current_endpoint == 'client_portal.view_approval' %}active{% endif %}">
                         <i class="fas fa-check-circle mr-2"></i>{{ _('Approvals') }}
                         {% if pending_approvals_count > 0 %}
                         <span class="badge-count">{{ pending_approvals_count }}</span>
                         {% endif %}
                     </a>
+                    {% endif %}
                     {% if current_client.portal_issues_enabled %}
                     <a href="{{ url_for('client_portal.issues') }}" class="client-portal-nav-item {% if current_endpoint in ['client_portal.issues', 'client_portal.new_issue', 'client_portal.view_issue'] %}active{% endif %}">
                         <i class="fas fa-bug mr-2"></i>{{ _('Issues') }}
@@ -315,9 +315,11 @@
                                 <a href="{{ url_for('client_portal.reports') }}" class="block px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark {% if current_endpoint == 'client_portal.reports' %}text-primary font-semibold{% endif %}">
                                     <i class="fas fa-chart-bar mr-2"></i>{{ _('Reports') }}
                                 </a>
+                                {% if portal_sections.projects and portal_sections.time_entries %}
                                 <a href="{{ url_for('client_portal.activity_feed') }}" class="block px-4 py-2 text-sm text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark {% if current_endpoint == 'client_portal.activity_feed' %}text-primary font-semibold{% endif %}">
                                     <i class="fas fa-history mr-2"></i>{{ _('Activity') }}
                                 </a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -376,13 +378,13 @@
             <a href="{{ url_for('client_portal.time_entries') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg transition-all duration-200 {% if current_endpoint == 'client_portal.time_entries' %}bg-primary/15 text-primary font-semibold shadow-sm{% else %}text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark hover:translate-x-1{% endif %}">
                 <i class="fas fa-clock w-5 mr-3"></i>{{ _('Time Entries') }}
             </a>
-            {% endif %}
             <a href="{{ url_for('client_portal.time_entry_approvals') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg relative transition-all duration-200 {% if current_endpoint == 'client_portal.time_entry_approvals' or current_endpoint == 'client_portal.view_approval' %}bg-primary/15 text-primary font-semibold shadow-sm{% else %}text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark hover:translate-x-1{% endif %}">
                 <i class="fas fa-check-circle w-5 mr-3"></i>{{ _('Approvals') }}
                 {% if pending_approvals_count > 0 %}
                 <span class="badge-count ml-auto">{{ pending_approvals_count }}</span>
                 {% endif %}
             </a>
+            {% endif %}
             {% if current_client and current_client.portal_issues_enabled %}
             <a href="{{ url_for('client_portal.issues') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg transition-all duration-200 {% if current_endpoint in ['client_portal.issues', 'client_portal.new_issue', 'client_portal.view_issue'] %}bg-primary/15 text-primary font-semibold shadow-sm{% else %}text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark hover:translate-x-1{% endif %}">
                 <i class="fas fa-bug w-5 mr-3"></i>{{ _('Issues') }}
@@ -409,9 +411,11 @@
             <a href="{{ url_for('client_portal.reports') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark transition-all duration-200 hover:translate-x-1">
                 <i class="fas fa-chart-bar w-5 mr-3"></i>{{ _('Reports') }}
             </a>
+            {% if portal_sections.projects and portal_sections.time_entries %}
             <a href="{{ url_for('client_portal.activity_feed') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark transition-all duration-200 hover:translate-x-1">
                 <i class="fas fa-history w-5 mr-3"></i>{{ _('Activity') }}
             </a>
+            {% endif %}
             <div class="border-t border-border-light dark:border-border-dark my-3"></div>
             {% with switcher_id='mobile', switcher_class='px-5 py-2' %}{% include 'client_portal/_language_switcher.html' %}{% endwith %}
             <a href="{{ url_for('client_portal.logout') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 hover:translate-x-1">

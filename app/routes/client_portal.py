@@ -244,9 +244,13 @@ def inject_get_current_client():
             current_app.logger.error(f"Error getting unread notifications count: {e}", exc_info=True)
             unread_notifications_count = 0
 
+    portal_sections = get_portal_sections(client)
+    if not portal_sections["time_entries"]:
+        pending_approvals_count = 0  # approvals are of time entries
+
     return dict(
         get_current_client=get_current_client,
-        portal_sections=get_portal_sections(client),
+        portal_sections=portal_sections,
         pending_approvals_count=pending_approvals_count,
         unread_notifications_count=unread_notifications_count,
     )
@@ -393,7 +397,7 @@ def check_client_portal_access():
     return redirect(url_for("client_portal.login", next=request.url))
 
 
-def get_portal_data(client):
+def _load_portal_data(client):
     """Get portal data for a client, handling both Client and User authentication"""
     # Check if this is a User accessing via client portal
     user_id = session.get("_user_id")
@@ -413,6 +417,17 @@ def get_portal_data(client):
 
     # Otherwise use Client's get_portal_data method
     return client.get_portal_data()
+
+
+def get_portal_data(client):
+    """The client's projects, invoices and time entries, without the sections switched off for them:
+    pages built from this (dashboard, reports and their CSV, the new-issue form) show none of those."""
+    data = _load_portal_data(client)
+    if data:
+        for section, shown in get_portal_sections(client).items():
+            if not shown and section in data:
+                data[section] = []
+    return data
 
 
 def get_dashboard_preferences(client_id, user_id=None):
@@ -1066,6 +1081,7 @@ def time_entry_approvals():
     if not isinstance(result, Client):
         return result
     client = result
+    require_portal_section(client, "time_entries")
 
     approval_service = ClientApprovalService()
     from app.models.client_time_approval import ClientApprovalStatus
@@ -1109,6 +1125,7 @@ def view_approval(approval_id):
     if not isinstance(result, Client):
         return result
     client = result
+    require_portal_section(client, "time_entries")
 
     from app.models.client_time_approval import ClientTimeApproval
 
@@ -1129,6 +1146,7 @@ def approve_time_entry(approval_id):
     if not isinstance(result, Client):
         return result
     client = result
+    require_portal_section(client, "time_entries")
 
     from app.models.client_time_approval import ClientTimeApproval
 
@@ -1165,6 +1183,7 @@ def reject_time_entry(approval_id):
     if not isinstance(result, Client):
         return result
     client = result
+    require_portal_section(client, "time_entries")
 
     from app.models.client_time_approval import ClientTimeApproval
 
@@ -1643,7 +1662,9 @@ def documents():
     # Get project attachments
     from app.models import Project, ProjectAttachment
 
-    project_ids = [p.id for p in Project.query.filter_by(client_id=client.id).all()]
+    project_ids = []
+    if get_portal_sections(client)["projects"]:
+        project_ids = [p.id for p in Project.query.filter_by(client_id=client.id).all()]
     project_attachments = []
     if project_ids:
         project_attachments = (
@@ -1720,6 +1741,7 @@ def download_attachment(attachment_id):
             if os.path.isfile(file_path):
                 return send_file(file_path, as_attachment=True, download_name=attachment.original_filename)
     else:
+        require_portal_section(client, "projects")
         attachment = ProjectAttachment.query.get(attachment_id)
         if attachment:
             project = Project.query.get(attachment.project_id)
@@ -1831,6 +1853,9 @@ def activity_feed():
     if not isinstance(result, Client):
         return result
     client = result
+    # The feed is project and time entry events
+    require_portal_section(client, "projects")
+    require_portal_section(client, "time_entries")
 
     from app.services.client_activity_feed_service import get_client_activity_feed
 
