@@ -1,8 +1,17 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from app import db
 from app.utils.invoice_numbering import allocate_next_invoice_number, default_issue_date
 from app.utils.timezone import utc_now_naive
+
+
+_CENT = Decimal("0.01")
+
+
+def round_money(value) -> Decimal:
+    """To whole cents, a half up (0.125 -> 0.13), as printed amounts are rounded; Decimal's own default
+    rounds a half to the even cent (0.125 -> 0.12)."""
+    return Decimal(str(value or 0)).quantize(_CENT, rounding=ROUND_HALF_UP)
 
 
 class Invoice(db.Model):
@@ -403,6 +412,9 @@ class Invoice(db.Model):
         try:
             for item in self.items:
                 lnet = item.line_net
+                # The line as it is printed, so the lines add up to the subtotal
+                if item.total_amount != lnet:
+                    item.total_amount = lnet
                 items_net += lnet
                 rate = item.effective_tax_rate(self)
                 cat = (item.vat_category or inv_vat_cat).upper()
@@ -439,7 +451,8 @@ class Invoice(db.Model):
             if inv_disc_pct and combined_net:
                 inv_disc = combined_net * (inv_disc_pct / 100)
 
-        subtotal = combined_net - inv_disc
+        # Whole cents, so that subtotal + tax is the total to the cent as printed
+        subtotal = round_money(combined_net - inv_disc)
         self.subtotal = subtotal
 
         # Distribute invoice discount proportionally across tax groups
@@ -452,7 +465,7 @@ class Invoice(db.Model):
         for (cat, rate), taxable in tax_groups.items():
             tax_amount += taxable * (rate / 100)
 
-        self.tax_amount = tax_amount.quantize(Decimal("0.01"))
+        self.tax_amount = round_money(tax_amount)
         self.total_amount = subtotal + self.tax_amount
 
         # Update status if overdue
@@ -506,8 +519,8 @@ class Invoice(db.Model):
 
         result = []
         for (cat, rate), taxable in sorted(groups.items(), key=lambda x: (x[0][0], float(x[0][1]))):
-            taxable_q = taxable.quantize(Decimal("0.01"))
-            tax_q = (taxable * (rate / 100)).quantize(Decimal("0.01"))
+            taxable_q = round_money(taxable)
+            tax_q = round_money(taxable * (rate / 100))
             result.append(
                 {
                     "category": cat,
@@ -710,9 +723,9 @@ class InvoiceItem(db.Model):
 
     @property
     def line_net(self) -> Decimal:
-        """Net line amount after discount (qty × unit_price − line_discount_total)."""
+        """Net line amount after discount (qty × unit_price − line_discount_total), in whole cents."""
         gross = Decimal(str(self.quantity or 0)) * Decimal(str(self.unit_price or 0))
-        return gross - self.line_discount_total
+        return round_money(gross - self.line_discount_total)
 
     @property
     def is_edited(self) -> bool:
