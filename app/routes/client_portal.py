@@ -1720,8 +1720,6 @@ def download_attachment(attachment_id):
         return result
     client = result
 
-    import os
-
     attachment_type = request.args.get("type", "client")
     if attachment_type not in ("client", "project"):
         flash(_("Invalid attachment type."), "error")
@@ -1730,12 +1728,16 @@ def download_attachment(attachment_id):
     from app.utils.paths import PathEscapeError, resolve_stored_upload_path, safe_path_under
 
     def _portal_attachment_path(stored: str) -> str:
+        # Where the staff upload routes put the file (uploads/..., outside app/static), as their own
+        # download routes resolve it; else where older versions kept uploads, under app/static.
+        file_path = resolve_stored_upload_path(current_app.root_path, stored)
+        if os.path.isfile(file_path):
+            return file_path
         if stored.startswith("uploads/"):
             return safe_path_under(
                 os.path.join(current_app.root_path, "static", "uploads"),
                 os.path.basename(stored),
             )
-        # Paths under app/static (e.g. uploads/... stored without leading convention)
         return resolve_stored_upload_path(current_app.root_path, stored, under="static")
 
     if attachment_type == "client":
