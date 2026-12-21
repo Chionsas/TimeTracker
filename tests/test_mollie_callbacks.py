@@ -105,3 +105,41 @@ def test_mollie_webhook_takes_only_a_payment_id(app, client, user, test_client, 
         response = client.post("/payment-gateways/mollie/webhook", data={"id": payment_id})
     assert response.status_code == 400
     get.assert_not_called()
+
+
+def test_a_payment_that_cannot_be_recorded_is_not_acknowledged(app, client, user, test_client, monkeypatch):
+    """The invoice was cancelled while its checkout was open: Mollie has the money, the ledger refuses it."""
+    monkeypatch.setattr("app.utils.audit.check_audit_table_exists", lambda force_check=False: False)
+    invoice = _unpaid_invoice(user, test_client)
+    invoice.status = "cancelled"
+    db.session.commit()
+    paid = MagicMock(status_code=200)
+    paid.json.return_value = {
+        "id": "tr_late",
+        "status": "paid",
+        "amount": {"value": str(invoice.total_amount), "currency": "EUR"},
+        "metadata": {"invoice_id": str(invoice.id)},
+    }
+    with patch("app.payments.mollie_provider.requests.get", return_value=paid):
+        response = client.post("/payment-gateways/mollie/webhook", data={"id": "tr_late"})
+    assert response.status_code == 500
+    from app.models import Payment
+
+    assert Payment.query.filter_by(invoice_id=invoice.id).count() == 0
+
+
+def test_no_checkout_for_a_cancelled_invoice(app, user, test_client):
+    from app.services.checkout_service import CheckoutService
+
+    invoice = _unpaid_invoice(user, test_client)
+    invoice.status = "cancelled"
+    db.session.commit()
+    with app.test_request_context("/", base_url="https://c6s.dev"), patch(
+        "app.payments.mollie_provider.requests.post"
+    ) as post:
+        result = CheckoutService().start_checkout(
+            invoice, success_endpoint="client_portal.dashboard", cancel_endpoint="client_portal.dashboard",
+            success_values={}, cancel_values={},
+        )
+    assert result["success"] is False
+    post.assert_not_called()

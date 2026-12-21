@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
-from flask import url_for
+from flask import current_app, url_for
 from flask_babel import gettext as _
 
 from app import db
@@ -33,6 +33,10 @@ class CheckoutService:
         gateway = self.get_checkout_gateway(provider=provider)
         if not gateway:
             return {"success": False, "message": _("No payment gateway configured")}
+
+        # A cancelled invoice takes no payment (PaymentService.create_payment): don't charge for one
+        if invoice.status == "cancelled":
+            return {"success": False, "message": _("This invoice is cancelled and cannot be paid.")}
 
         outstanding = getattr(invoice, "outstanding_amount", None)
         amount = Decimal(str(outstanding if outstanding is not None else invoice.total_amount or 0))
@@ -82,7 +86,14 @@ class CheckoutService:
             status="completed",
             gateway_response=webhook.raw,
         )
-        self._ensure_payment_ledger(webhook, gateway)
+        if self._ensure_payment_ledger(webhook, gateway) is None:
+            # The money is with the provider and no payment was recorded (the invoice was cancelled or
+            # deleted meanwhile, or the write failed). Not acknowledged: the provider calls again, and
+            # the error is in the log for the payment to be recorded or refunded by hand.
+            current_app.logger.error(
+                "Gateway payment %s for invoice %s could not be recorded", webhook.transaction_id, webhook.invoice_id
+            )
+            return {"success": False, "message": "Payment could not be recorded", "status": 500}
         return {"success": True, "status": 200}
 
     def capture_paypal_return(self, gateway, order_id: str, invoice_id: int):
