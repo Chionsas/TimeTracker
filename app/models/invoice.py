@@ -270,6 +270,11 @@ class Invoice(db.Model):
         return self.total_amount + late_fee - (self.amount_paid or 0) - self.credits_total
 
     @property
+    def has_money_records(self):
+        """Payments or credit notes hang on this invoice: deleting it would delete them with it."""
+        return self.payments.first() is not None or self.credits.first() is not None
+
+    @property
     def credits_total(self):
         """What issued credit notes take off the invoice; a draft credit note is not in force yet."""
         if not self.credits:

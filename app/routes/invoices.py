@@ -1830,6 +1830,10 @@ def delete_invoice(invoice_id):
         flash(_("Only draft invoices can be deleted."), "error")
         return redirect(url_for("invoices.view_invoice", invoice_id=invoice.id))
 
+    if invoice.has_money_records:
+        flash(_("This draft has payments or credit notes. Delete those first."), "error")
+        return redirect(url_for("invoices.view_invoice", invoice_id=invoice.id))
+
     invoice_number = invoice.invoice_number
     invoice_id_for_event = invoice.id
     from app.utils.billing_entities import gap_warning
@@ -1888,6 +1892,11 @@ def bulk_delete_invoices():
             if invoice.status != "draft":
                 skipped_count += 1
                 errors.append(f"'{invoice.invoice_number}': Not a draft")
+                continue
+
+            if invoice.has_money_records:
+                skipped_count += 1
+                errors.append(f"'{invoice.invoice_number}': Has payments or credit notes")
                 continue
 
             invoice_number = invoice.invoice_number

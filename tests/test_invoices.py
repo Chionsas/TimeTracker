@@ -2136,7 +2136,7 @@ def test_invoice_list_has_delete_buttons(app, client, admin_user, project):
 @pytest.mark.smoke
 @pytest.mark.invoices
 def test_delete_invoice_with_complex_data_smoke(app, client, user, project):
-    """Smoke test: Delete an invoice with items, goods, and payments."""
+    """Smoke test: a draft with items, goods and payments is deleted once its payments are."""
     from app.models import Client
     from app.models.payments import Payment
 
@@ -2205,6 +2205,15 @@ def test_delete_invoice_with_complex_data_smoke(app, client, user, project):
     db.session.commit()
 
     invoice_id = inv.id
+
+    # With payments on it the draft stays: deleting it would delete them too
+    resp = client.post(f"/invoices/{invoice_id}/delete", follow_redirects=True)
+    assert resp.status_code == 200
+    assert Invoice.query.get(invoice_id) is not None
+    assert Payment.query.filter_by(invoice_id=invoice_id).count() == 2
+
+    Payment.query.filter_by(invoice_id=invoice_id).delete()
+    db.session.commit()
 
     # Delete invoice
     resp = client.post(f"/invoices/{invoice_id}/delete", follow_redirects=True)

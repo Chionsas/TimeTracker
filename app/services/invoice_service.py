@@ -927,6 +927,13 @@ class InvoiceService:
                 "error": "invalid_status",
             }
 
+        if invoice.has_money_records:
+            return {
+                "success": False,
+                "message": "This draft has payments or credit notes. Delete those first.",
+                "error": "has_payments",
+            }
+
         invoice_number = invoice.invoice_number
         invoice.release_invoiced_costs_and_expenses()
         db.session.delete(invoice)
