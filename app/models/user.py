@@ -672,8 +672,8 @@ class User(UserMixin, db.Model):
         # Get active projects for this client
         projects = Project.query.filter_by(client_id=client.id, status="active").order_by(Project.name).all()
 
-        # Get invoices for this client
-        invoices = Invoice.query.filter_by(client_id=client.id).order_by(Invoice.issue_date.desc()).limit(50).all()
+        # The client's invoices: issued ones only, not drafts or cancelled ones
+        invoices = Invoice.portal_query(client.id).order_by(Invoice.issue_date.desc()).limit(50).all()
 
         # Get time entries for projects belonging to this client
         project_ids = [p.id for p in projects]

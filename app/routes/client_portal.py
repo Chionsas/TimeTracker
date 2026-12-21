@@ -255,7 +255,9 @@ def inject_get_current_client():
 def get_client_invoice_or_404(client, url_number):
     """The client's invoice by the number they see on it, as portal URLs name it (``Invoice.url_number``).
 
-    Two invoices may share a printed number (issuing one asks first); the newest wins. Links from
+    Only invoices the portal lists (``Invoice.portal_query``): a draft or a cancelled invoice is not
+    found, so after cancel and reissue the number opens the reissue once that is issued. Two issued
+    invoices may share a printed number (issuing one asks first); the newest wins. Links from
     before carried the row id, which counts every client's invoices: one of only digits that is no
     number of theirs goes to the invoice list, without looking the id up, so trying ids tells nothing.
     """
@@ -265,7 +267,7 @@ def get_client_invoice_or_404(client, url_number):
         return func.replace(column, "/", "-")
 
     invoice = (
-        Invoice.query.filter(Invoice.client_id == client.id)
+        Invoice.portal_query(client.id)
         .filter(
             or_(
                 as_url(Invoice.printed_number) == url_number,
@@ -631,7 +633,9 @@ def dashboard():
     total_invoice_amount = sum(inv.total_amount for inv in portal_data["invoices"])
     paid_invoice_amount = sum(inv.total_amount for inv in portal_data["invoices"] if inv.payment_status == "fully_paid")
     unpaid_invoice_amount = sum(
-        inv.outstanding_amount for inv in portal_data["invoices"] if inv.payment_status != "fully_paid"
+        inv.outstanding_amount
+        for inv in portal_data["invoices"]
+        if inv.payment_status not in ("fully_paid", "overpaid")
     )
 
     # Get recent activity (last 30 days)

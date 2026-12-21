@@ -202,6 +202,7 @@ class TestClientPortalUserModel:
                 created_by=user.id,
                 total_amount=Decimal("100.00"),
             )
+            invoice1.status = "sent"
             invoice2 = Invoice(
                 invoice_number="INV-002",
                 project_id=project_id,
@@ -211,6 +212,7 @@ class TestClientPortalUserModel:
                 created_by=user.id,
                 total_amount=Decimal("200.00"),
             )
+            invoice2.status = "sent"
             db.session.add_all([invoice1, invoice2])
             # Use safe_commit_with_retry to handle database locks
             safe_commit_with_retry()
@@ -441,6 +443,7 @@ class TestClientPortalRoutes:
                 created_by=user.id,
                 total_amount=Decimal("100.00"),
             )
+            invoice.status = "sent"
             db.session.add(invoice)
             # Use safe_commit_with_retry to handle database locks from audit logging
             safe_commit_with_retry()

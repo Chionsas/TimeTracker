@@ -25,7 +25,7 @@ def portal_client(app, client, user, test_client):
     return client
 
 
-def _invoice(client, user, number, printed=None):
+def _invoice(client, user, number, printed=None, status="sent"):
     project = Project.query.filter_by(client_id=client.id).first()
     if project is None:
         project = Project(name=f"Project {client.name}", client_id=client.id)
@@ -41,6 +41,7 @@ def _invoice(client, user, number, printed=None):
         total_amount=Decimal("100.00"),
     )
     invoice.printed_number = printed
+    invoice.status = status
     db.session.add(invoice)
     db.session.commit()
     return invoice
@@ -126,3 +127,31 @@ def test_a_slash_in_the_number_becomes_a_dash_in_the_url(app, portal_client, use
     assert 'href="/client-portal/invoices/2026-001"' in portal_client.get("/client-portal/invoices").get_data(
         as_text=True
     )
+
+
+@pytest.mark.routes
+@pytest.mark.parametrize("status", ["draft", "cancelled"])
+def test_only_issued_invoices_are_in_the_portal(app, portal_client, user, test_client, status):
+    _invoice(test_client, user, "2MM-008", status=status)
+
+    assert "2MM-008" not in portal_client.get("/client-portal/invoices").get_data(as_text=True)
+    assert "2MM-008" not in portal_client.get("/client-portal/dashboard").get_data(as_text=True)
+    for suffix in ("", "/pdf", "/pay", "/checkout"):
+        assert portal_client.get(f"/client-portal/invoices/2MM-008{suffix}").status_code == 404
+
+
+@pytest.mark.routes
+def test_a_reissued_number_opens_the_invoice_in_force(app, portal_client, user, test_client):
+    """Cancel and reissue: the draft carries the cancelled invoice's printed number."""
+    cancelled = _invoice(test_client, user, "INV-1", printed="2MM-009", status="cancelled")
+    reissue = _invoice(test_client, user, "INV-2", printed="2MM-009", status="draft")
+    assert portal_client.get("/client-portal/invoices/2MM-009").status_code == 404
+
+    reissue.status = "sent"
+    reissue.total_amount = Decimal("250.00")
+    db.session.commit()
+    page = portal_client.get("/client-portal/invoices/2MM-009").get_data(as_text=True)
+    assert "250" in page
+    listing = portal_client.get("/client-portal/invoices").get_data(as_text=True)
+    assert listing.count('href="/client-portal/invoices/2MM-009"') >= 1
+    assert cancelled.status == "cancelled"

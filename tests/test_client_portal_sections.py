@@ -74,6 +74,7 @@ def test_hidden_invoices_also_block_the_invoice_pages(app, portal_client, user, 
         created_by=user.id,
         total_amount=Decimal("100.00"),
     )
+    invoice.status = "sent"
     db.session.add(invoice)
     db.session.commit()
     page = "/client-portal/invoices/INV-SECTIONS"

@@ -187,6 +187,13 @@ class Invoice(db.Model):
         """The number the client sees (PDF, emails, portal): the printed number, else the invoice number."""
         return self.printed_number or self.invoice_number
 
+    @classmethod
+    def portal_query(cls, client_id):
+        """The invoices a client sees in the portal: issued to them, so neither drafts nor cancelled ones."""
+        from app.services.invoice_time_service import ISSUED_STATUSES
+
+        return cls.query.filter(cls.client_id == client_id, cls.status.in_(ISSUED_STATUSES))
+
     @property
     def url_number(self):
         """The client's number as client portal URLs carry it: a "/" (2026/001) can't sit in a path segment, so "-"."""
