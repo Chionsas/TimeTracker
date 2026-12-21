@@ -23,6 +23,14 @@ from app.utils.transactions import transactional
 HAS_PAYMENTS_MESSAGE = "This invoice has payments. Use Correct → Credit note, or remove the payments first."
 
 
+def _has_lines(invoice) -> bool:
+    """True when the invoice has anything to total: an item, an extra good or an expense."""
+    for lines in (invoice.items, invoice.extra_goods, invoice.expenses):
+        if (lines.first() if hasattr(lines, "first") else next(iter(lines or []), None)) is not None:
+            return True
+    return False
+
+
 class InvoiceService:
     """Service for invoice operations"""
 
@@ -464,6 +472,10 @@ class InvoiceService:
                 billing.set_confirmed_repeat(invoice, confirm_duplicate_printed)
             # A DRAFT-… draft no series numbers any more (the module was switched off): Settings number now
             billing.give_settings_number(invoice, new_status)
+            # The totals of the lines as they are now: an expense, cost or good changed on its own page
+            # does not recalculate the draft, and an issued invoice is locked with what it had.
+            if _has_lines(invoice):
+                invoice.calculate_totals()
 
         # Freeze buyer contact details from the live client when leaving draft (PDF/email/e-invoice).
         if prev == "draft" and new_status != "draft":
@@ -512,12 +524,29 @@ class InvoiceService:
         if new_status in ISSUED_STATUSES:
             marked_count = self.mark_time_entries_as_paid(invoice)
 
-        # Marking paid by hand settles the balance; a payment that got here already set it (maybe overpaid)
+        # Marking paid by hand settles the balance; a payment that got here already set it (maybe overpaid).
+        # The balance goes into the ledger as a payment: amount_paid is the sum of the payments wherever
+        # one is added later (a gateway payment arriving after all), and deleting it undoes the mark.
         if new_status == "paid" and invoice.payment_status not in ("fully_paid", "overpaid"):
-            invoice.amount_paid = invoice.total_amount
-            invoice.payment_status = "fully_paid"
+            from app.models import Payment
+
+            balance = (invoice.total_amount or Decimal("0")) - invoice.credits_total - (invoice.amount_paid or 0)
             if not invoice.payment_date:
                 invoice.payment_date = datetime.utcnow().date()
+            if balance > 0:
+                payment = Payment(
+                    invoice_id=invoice.id,
+                    amount=balance,
+                    currency=invoice.currency_code,
+                    payment_date=invoice.payment_date,
+                    reference=payment_reference,
+                    status="completed",
+                    received_by=actor_id,
+                )
+                payment.calculate_net_amount()
+                db.session.add(payment)
+                invoice.amount_paid = (invoice.amount_paid or Decimal("0")) + balance
+            invoice.payment_status = "fully_paid"
             if payment_reference:
                 invoice.payment_reference = payment_reference
 
