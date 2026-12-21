@@ -9,6 +9,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+from flask_babel import gettext as _
+
 from app import db
 
 
@@ -62,6 +64,38 @@ class CreditNoteService:
             )
             db.session.add(cni)
 
+    @staticmethod
+    def _copy_other_invoice_lines(cn: Any, invoice: Any) -> None:
+        """What the invoice bills besides its items: extra goods, expenses, and the discount on the whole."""
+        from app.models.payments import CreditNoteItem
+
+        def lines_of(name):
+            lines = getattr(invoice, name, None)
+            return lines.all() if hasattr(lines, "all") else list(lines or [])
+
+        position = len(lines_of("items"))
+        rows = [(good.name, good.quantity or 1, good.unit_price or 0) for good in lines_of("extra_goods")]
+        rows += [(expense.title, 1, expense.total_amount or 0) for expense in lines_of("expenses")]
+        net = sum((Decimal(str(q)) * Decimal(str(p)) for _name, q, p in rows), Decimal("0"))
+        net += sum((Decimal(str(item.total_amount or 0)) for item in lines_of("items")), Decimal("0"))
+        discount = Decimal(str(invoice.discount_amount or 0))
+        if not discount and invoice.discount_percent:
+            discount = net * Decimal(str(invoice.discount_percent)) / 100
+        if discount:
+            rows.append((_("Discount"), 1, -discount))
+        for name, quantity, unit_price in rows:
+            db.session.add(
+                CreditNoteItem(
+                    credit_note_id=cn.id,
+                    description=name,
+                    quantity=quantity,
+                    unit_price=unit_price,
+                    vat_category=cn.vat_category,
+                    position=position,
+                )
+            )
+            position += 1
+
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
@@ -75,17 +109,29 @@ class CreditNoteService:
         When *auto_issue* is True (default) the credit note is immediately issued and
         the invoice status is set to 'cancelled' because the credit covers the full amount.
         """
+        if getattr(invoice, "status", None) == "cancelled":
+            raise ValueError("The invoice is cancelled: there is nothing left to credit")
+
         cn = cls._make_credit_note(invoice, user_id, reason)
         db.session.add(cn)
         db.session.flush()  # get cn.id
 
         cls._copy_invoice_items(cn, invoice)
+        cls._copy_other_invoice_lines(cn, invoice)
         db.session.flush()
 
         cn.calculate_totals()
+        # A full credit takes back the invoice as it was issued, to the cent: the invoice rounds its tax
+        # on the total and may take a discount off the whole, the credit note's lines round one by one.
+        if invoice.total_amount is not None:
+            cn.subtotal = invoice.subtotal
+            cn.tax_amount = invoice.tax_amount
+            cn.total_amount = invoice.total_amount
+            cn.amount = invoice.total_amount
 
         if auto_issue:
-            cls.issue_credit_note(cn)
+            # The invoice is cancelled next, not settled
+            cls.issue_credit_note(cn, settle=False)
             # Full credit → cancel the invoice
             if hasattr(invoice, "status"):
                 from app.services import InvoiceService
@@ -207,11 +253,23 @@ class CreditNoteService:
             pass
 
     @staticmethod
-    def issue_credit_note(cn: Any) -> None:
-        """Mark a credit note as issued and set issue_date if not already set."""
+    def issue_credit_note(cn: Any, settle: bool = True) -> None:
+        """Mark a credit note as issued and set issue_date if not already set.
+
+        From now it counts against the invoice: ``settle`` brings the invoice's payment status up to
+        date, and marks it paid when payments and credit notes together cover it.
+        """
         cn.status = "issued"
         if not cn.issue_date:
             cn.issue_date = date.today()
+        invoice = cn.invoice if settle else None
+        if invoice is not None and invoice.status != "cancelled":
+            db.session.flush()
+            invoice.update_payment_status()
+            if invoice.payment_status in ("fully_paid", "overpaid"):
+                from app.services.payment_service import _mark_paid_by_payments
+
+                _mark_paid_by_payments(invoice)
 
     @staticmethod
     def recalculate_invoice_outstanding(invoice: Any) -> None:

@@ -266,9 +266,15 @@ class Invoice(db.Model):
     @property
     def outstanding_amount(self):
         """Calculate outstanding amount including any accrued late fees."""
-        credits_total = sum((c.amount for c in self.credits), Decimal("0")) if self.credits else Decimal("0")
         late_fee = Decimal(str(self.late_fee_amount or 0))
-        return self.total_amount + late_fee - (self.amount_paid or 0) - credits_total
+        return self.total_amount + late_fee - (self.amount_paid or 0) - self.credits_total
+
+    @property
+    def credits_total(self):
+        """What issued credit notes take off the invoice; a draft credit note is not in force yet."""
+        if not self.credits:
+            return Decimal("0")
+        return sum((c.amount or Decimal("0") for c in self.credits if c.status == "issued"), Decimal("0"))
 
     @property
     def payment_percentage(self):
@@ -285,14 +291,16 @@ class Invoice(db.Model):
         return self.payments.order_by(Payment.payment_date.desc(), Payment.created_at.desc()).all()
 
     def update_payment_status(self):
-        """Update payment status based on amount paid"""
-        if not self.amount_paid or self.amount_paid == 0:
+        """Update payment status from the amount paid against what is due after credit notes"""
+        paid = self.amount_paid or Decimal("0")
+        credits = self.credits_total
+        due = (self.total_amount or Decimal("0")) - credits
+        if paid == 0 and not (credits and due <= 0):
             self.payment_status = "unpaid"
-        elif self.amount_paid >= self.total_amount:
-            if self.amount_paid > self.total_amount:
-                self.payment_status = "overpaid"
-            else:
-                self.payment_status = "fully_paid"
+        elif paid > due and paid > 0:
+            self.payment_status = "overpaid"
+        elif paid >= due:
+            self.payment_status = "fully_paid"
         else:
             self.payment_status = "partially_paid"
 
