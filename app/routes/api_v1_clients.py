@@ -157,6 +157,19 @@ def _resolve_actor_for_invoice_unbilled():
         return user, None
 
     if getattr(current_user, "is_authenticated", False):
+        # /api/v1 is exempt from CSRF because its callers send a token, not a cookie. This one also takes
+        # the browser session (the button on the client page), so here the session must prove itself.
+        if current_app.config.get("WTF_CSRF_ENABLED", True):
+            from flask_wtf.csrf import validate_csrf
+            from wtforms.validators import ValidationError
+
+            try:
+                validate_csrf(request.headers.get("X-CSRFToken") or request.headers.get("X-CSRF-Token"))
+            except ValidationError:
+                return None, (
+                    jsonify({"error": "csrf", "message": "CSRF token missing or invalid", "error_code": "csrf"}),
+                    400,
+                )
         if not (current_user.is_admin or current_user.has_permission("create_invoices")):
             return None, (
                 jsonify(

@@ -1824,7 +1824,7 @@ def send_quote_email(quote_id):
         return redirect(url_for("quotes.view_quote", quote_id=quote_id))
 
 
-@quotes_bp.route("/quotes/<int:quote_id>/duplicate")
+@quotes_bp.route("/quotes/<int:quote_id>/duplicate", methods=["POST"])
 @login_required
 @admin_or_permission_required("create_quotes")
 def duplicate_quote(quote_id):

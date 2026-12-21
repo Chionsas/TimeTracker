@@ -608,7 +608,7 @@ function toggleImportant(noteId, setImportant) {
       const r = await fetch(btn.dataset.apiUrl, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
       });
       let data = {};
       try {

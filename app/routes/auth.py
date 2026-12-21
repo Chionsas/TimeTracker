@@ -84,9 +84,19 @@ def _password_reset_serializer():
     return URLSafeTimedSerializer(Config.SECRET_KEY, salt="timetracker:password-reset:v1")
 
 
+def _password_fingerprint(user: User) -> str:
+    """Changes when the password does, and tells nothing of it: the token is signed, not encrypted, and
+    travels in a link (mail, browser history, server logs), so the hash itself must not be in it."""
+    import hashlib
+    import hmac
+
+    key = (Config.SECRET_KEY or "").encode("utf-8")
+    return hmac.new(key, (user.password_hash or "").encode("utf-8"), hashlib.sha256).hexdigest()
+
+
 def _make_password_reset_token(user: User) -> str:
     s = _password_reset_serializer()
-    return s.dumps({"uid": user.id, "ph": user.password_hash or ""})
+    return s.dumps({"uid": user.id, "ph": _password_fingerprint(user)})
 
 
 def _verify_password_reset_token(token: str, *, max_age_seconds: int) -> User | None:
@@ -107,7 +117,9 @@ def _verify_password_reset_token(token: str, *, max_age_seconds: int) -> User | 
     if not user or not user.is_active:
         return None
     # Invalidate token when password changed since token creation.
-    if (user.password_hash or "") != ph:
+    import hmac
+
+    if not hmac.compare_digest(_password_fingerprint(user), ph):
         return None
     return user
 
