@@ -163,7 +163,12 @@ def _process_invoice(invoice, today, db, InvoiceReminderSchedule, InvoiceEmail) 
                 db.session.add(ie)
 
         # Apply late fee (once per level, idempotent via last_sent_at check above)
-        _apply_late_fee(invoice, level, days_since_due)
+        _apply_late_fee(
+            invoice,
+            level,
+            days_since_due,
+            _interest_charged_through(invoice, levels, level, days_since_due, InvoiceReminderSchedule),
+        )
 
         try:
             db.session.commit()
@@ -260,8 +265,29 @@ def _send_reminder_email(invoice, level) -> bool:
         return False
 
 
-def _apply_late_fee(invoice, level, days_since_due: int) -> None:
-    """Add a late fee to invoice.late_fee_amount based on the level config."""
+def _interest_charged_through(invoice, levels, level, days_since_due: int, InvoiceReminderSchedule) -> int:
+    """Days overdue that the earlier interest levels of this invoice have already charged.
+
+    A level charges interest up to the day it fires, which is later than its offset when the policy
+    was applied to an invoice already overdue, so the day comes from when the level was sent.
+    """
+    interest_offsets = {
+        lv.days_offset for lv in levels if lv.late_fee_type == "percent_annual" and lv.days_offset != level.days_offset
+    }
+    if not interest_offsets or not invoice.due_date:
+        return 0
+    charged = 0
+    for row in InvoiceReminderSchedule.query.filter_by(invoice_id=invoice.id).all():
+        if row.days_offset in interest_offsets and row.last_sent_at is not None:
+            charged = max(charged, (row.last_sent_at.date() - invoice.due_date).days)
+    return max(0, min(charged, days_since_due))
+
+
+def _apply_late_fee(invoice, level, days_since_due: int, interest_charged_through: int = 0) -> None:
+    """Add a late fee to invoice.late_fee_amount based on the level config.
+
+    Interest is charged for each day overdue once: a level adds the days since the level before it.
+    """
     if not level.late_fee_type or level.late_fee_value is None:
         return
 
@@ -276,12 +302,17 @@ def _apply_late_fee(invoice, level, days_since_due: int) -> None:
 
     elif level.late_fee_type == "percent_annual":
         # Daily interest = annual_rate / 365
-        # Applied once per level trigger (days_since_due already >= level.days_offset)
-        # Outstanding base = total_amount (pre-late-fee) to avoid compounding
         annual_rate = min(fee_value, _MAX_ANNUAL_PERCENT) / Decimal("100")
         daily_rate = annual_rate / Decimal("365")
-        base = Decimal(str(invoice.total_amount or 0))
-        # Cap application period to actual days overdue (at most days_since_due)
-        days = max(days_since_due, 1)
+        # What is still owed of the invoice itself: payments and credit notes carry no interest
+        base = (
+            Decimal(str(invoice.total_amount or 0))
+            - Decimal(str(invoice.amount_paid or 0))
+            - Decimal(str(invoice.credits_total or 0))
+        )
+        # Days overdue not charged yet; none before the due date
+        days = days_since_due - interest_charged_through
+        if days <= 0 or base <= 0:
+            return
         interest = (base * daily_rate * days).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         invoice.late_fee_amount = current_fee + interest
