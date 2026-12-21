@@ -165,35 +165,27 @@ def get_notification_type_display(notification_type):
 
 
 # Payment Method Translations
-def get_payment_method_display(method):
-    """Get translated display name for payment method"""
-    method_map = {
-        "cash": _("Cash"),
-        "check": _("Check"),
-        "bank_transfer": _("Bank Transfer"),
-        "credit_card": _("Credit Card"),
-        "debit_card": _("Debit Card"),
-        "paypal": _("PayPal"),
-        "stripe": _("Stripe"),
-        "company_card": _("Company Card"),
-        "other": _("Other"),
-    }
-    return method_map.get(method, method.replace("_", " ").title())
-
-
 def get_payment_methods():
-    """Get list of all payment methods with translations"""
+    """Payment methods (code, translated label): the payment forms' choices, and the labels payments show."""
     return [
+        ("bank_transfer", _("Bank Transfer")),
         ("cash", _("Cash")),
         ("check", _("Check")),
-        ("bank_transfer", _("Bank Transfer")),
         ("credit_card", _("Credit Card")),
         ("debit_card", _("Debit Card")),
-        ("paypal", _("PayPal")),
-        ("stripe", _("Stripe")),
+        ("paypal", "PayPal"),
+        ("stripe", "Stripe"),
+        # What a Mollie checkout records (the provider's name, see CheckoutService)
+        ("mollie", "Mollie"),
+        ("wire_transfer", _("Wire Transfer")),
         ("company_card", _("Company Card")),
         ("other", _("Other")),
     ]
+
+
+def get_payment_method_display(method):
+    """Get translated display name for payment method"""
+    return dict(get_payment_methods()).get(method, method.replace("_", " ").title())
 
 
 # Expense Status Translations
@@ -460,6 +452,7 @@ def get_priority_badge_class(priority):
 # Register these functions to be available in templates
 def register_i18n_filters(app):
     """Register i18n template filters"""
+    app.jinja_env.globals["payment_method_choices"] = get_payment_methods
     app.jinja_env.filters["task_status"] = get_task_status_display
     app.jinja_env.filters["task_priority"] = get_task_priority_display
     app.jinja_env.filters["project_status"] = get_project_status_display

@@ -94,15 +94,9 @@
                     <select name="method" id="method"
                             class="form-input">
                         <option value="">{{ _('Select method') }}</option>
-                        <option value="bank_transfer">{{ _('Bank Transfer') }}</option>
-                        <option value="cash">{{ _('Cash') }}</option>
-                        <option value="check">{{ _('Check') }}</option>
-                        <option value="credit_card">{{ _('Credit Card') }}</option>
-                        <option value="debit_card">{{ _('Debit Card') }}</option>
-                        <option value="paypal">PayPal</option>
-                        <option value="stripe">Stripe</option>
-                        <option value="wire_transfer">{{ _('Wire Transfer') }}</option>
-                        <option value="other">{{ _('Other') }}</option>
+                        {% for code, label in payment_method_choices() %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
                     </select>
                 </div>
 

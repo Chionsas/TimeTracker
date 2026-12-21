@@ -65,7 +65,7 @@
                 <select name="method" id="method" class="form-input">
                     <option value="">{{ _('All') }}</option>
                     {% for method in payment_methods %}
-                    <option value="{{ method }}" {% if filters.method == method %}selected{% endif %}>{{ method }}</option>
+                    <option value="{{ method }}" {% if filters.method == method %}selected{% endif %}>{{ method|payment_method }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -156,7 +156,7 @@
                                 {% endif %}
                             </td>
                             <td class="p-4" data-label="{{ _('Date') }}">{{ payment.payment_date|format_date if payment.payment_date else '—' }}</td>
-                            <td class="p-4" data-label="{{ _('Method') }}">{{ payment.method or '—' }}</td>
+                            <td class="p-4" data-label="{{ _('Method') }}">{{ payment.method|payment_method if payment.method else '—' }}</td>
                             <td class="p-4" data-label="{{ _('Status') }}">
                                 {% if payment.status == 'completed' %}
                                 <span class="px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100">{{ _('Completed') }}</span>

@@ -60,15 +60,14 @@
                     <select name="method" id="method"
                             class="form-input">
                         <option value="">{{ _('Select method') }}</option>
-                        <option value="bank_transfer" {% if payment.method == 'bank_transfer' %}selected{% endif %}>{{ _('Bank Transfer') }}</option>
-                        <option value="cash" {% if payment.method == 'cash' %}selected{% endif %}>{{ _('Cash') }}</option>
-                        <option value="check" {% if payment.method == 'check' %}selected{% endif %}>{{ _('Check') }}</option>
-                        <option value="credit_card" {% if payment.method == 'credit_card' %}selected{% endif %}>{{ _('Credit Card') }}</option>
-                        <option value="debit_card" {% if payment.method == 'debit_card' %}selected{% endif %}>{{ _('Debit Card') }}</option>
-                        <option value="paypal" {% if payment.method == 'paypal' %}selected{% endif %}>PayPal</option>
-                        <option value="stripe" {% if payment.method == 'stripe' %}selected{% endif %}>Stripe</option>
-                        <option value="wire_transfer" {% if payment.method == 'wire_transfer' %}selected{% endif %}>{{ _('Wire Transfer') }}</option>
-                        <option value="other" {% if payment.method == 'other' %}selected{% endif %}>{{ _('Other') }}</option>
+                        {% set methods = payment_method_choices() %}
+                        {% for code, label in methods %}
+                        <option value="{{ code }}" {% if payment.method == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                        {# A method from elsewhere (an import, an older provider) stays as it is on save #}
+                        {% if payment.method and payment.method not in methods|map('first') %}
+                        <option value="{{ payment.method }}" selected>{{ payment.method|payment_method }}</option>
+                        {% endif %}
                     </select>
                 </div>
 
