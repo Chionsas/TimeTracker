@@ -56,3 +56,12 @@ def test_portal_only_user_loads_catalog(app, client, user, test_client):
     assert_catalog(client.get("/i18n/lt.js"))
     resp = client.get("/dashboard", follow_redirects=False)
     assert resp.status_code in (302, 303)
+
+
+def test_locales_without_a_catalog_are_not_kept(app, client):
+    from app.routes import i18n
+
+    before = len(i18n._cache)
+    for name in ("ab_Xyzq", "zz", "qq_Abcd"):
+        assert client.get(f"/i18n/{name}.js").status_code == 200
+    assert len(i18n._cache) == before

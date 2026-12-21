@@ -84,7 +84,11 @@ def _build(locale: str, path: str | None) -> tuple[str, str]:
 
 def _get(locale: str) -> tuple[str, str]:
     path = _po_path(locale)
-    mtime = os.path.getmtime(path) if path else 0.0
+    if not path:
+        # Not cached: the names without a catalog are without number (any ab_Xyz), and each would
+        # stay in memory; building the empty catalog costs nothing.
+        return _build(locale, None)
+    mtime = os.path.getmtime(path)
     with _lock:
         cached = _cache.get(locale)
         if cached is None or cached[0] != mtime:
