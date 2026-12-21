@@ -54743,3 +54743,16 @@ msgstr "Nepavyko atnaujinti mokėjimų tarpininko: %(error)s"
 #: app/templates/payment_gateways/create.html
 msgid "Leave a key or secret empty to keep the saved one."
 msgstr "Palik raktą tuščią, kad liktų išsaugotas."
+
+#: app/services/checkout_service.py
+msgid "This invoice is cancelled and cannot be paid."
+msgstr "Ši sąskaita faktūra atšaukta, jos apmokėti negalima."
+
+#: app/utils/billing_entities.py
+msgid "The client already has this printed number written with / instead of -, or - instead of /"
+msgstr "Klientas jau turi šį spausdinamą numerį, tik su / vietoj - arba - vietoj /"
+
+#: app/utils/billing_entities.py
+#, python-brace-format
+msgid "Restart every year needs {YYYY}, {YY} or {NUMBER} in the printed format."
+msgstr "„Pradėti iš naujo kasmet“ reikia {YYYY}, {YY} arba {NUMBER} lauke „Spausdinama kaip“."
