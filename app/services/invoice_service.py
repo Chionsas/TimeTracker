@@ -23,6 +23,16 @@ from app.utils.transactions import transactional
 HAS_PAYMENTS_MESSAGE = "This invoice has payments. Use Correct → Credit note, or remove the payments first."
 
 
+def _same_value(new, current) -> bool:
+    """True when an update names the value the invoice already has (5 and Decimal("5.00"))."""
+    if current is None:
+        return new is None
+    try:
+        return Decimal(str(new)) == Decimal(str(current))
+    except (InvalidOperation, ValueError):
+        return str(new) == str(current)
+
+
 def _has_lines(invoice) -> bool:
     """True when the invoice has anything to total: an item, an extra good or an expense."""
     for lines in (invoice.items, invoice.extra_goods, invoice.expenses):
@@ -829,6 +839,26 @@ class InvoiceService:
         if not self.user_can_access_invoice(invoice, user_id, is_admin):
             return {"success": False, "message": "Permission denied", "error": "forbidden"}
 
+        # What an issued invoice was issued with stays: its number carries the date, and its totals are
+        # what the client was sent (the invoice page allows only notes, terms and the due date too)
+        if invoice.status != "draft":
+            locked = [
+                field
+                for field, current in (
+                    ("tax_rate", invoice.tax_rate),
+                    ("currency_code", invoice.currency_code),
+                    ("issue_date", invoice.issue_date),
+                )
+                if field in kwargs and kwargs[field] is not None and not _same_value(kwargs[field], current)
+            ]
+            if locked:
+                return {
+                    "success": False,
+                    "message": "An issued invoice keeps its %s; correct it with a credit note or cancel and reissue"
+                    % ", ".join(locked),
+                    "error": "invoice_issued",
+                }
+
         # Update fields. Drafts refresh name/email/address from the linked Client;
         # issued invoices keep their frozen snapshot (client_* kwargs are ignored when draft sync runs).
         if invoice.status == "draft":
@@ -1567,6 +1597,9 @@ class InvoiceService:
         )
         if template_id:
             invoice.template_id = template_id
+        from app.utils import billing_entities as billing
+
+        billing.number_draft_made_without_form(invoice)
 
         db.session.add(invoice)
         db.session.flush()

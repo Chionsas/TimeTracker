@@ -135,6 +135,11 @@ def create_invoice():
                 errors={"issue_date": ["Invalid issue_date format, expected YYYY-MM-DD"]},
                 message="Invalid issue_date format, expected YYYY-MM-DD",
             )
+    # DRAFT-… is the placeholder of a draft waiting for its series number, never a number to give
+    if str(data.get("invoice_number") or "").strip().upper().startswith("DRAFT-"):
+        return validation_error_response(
+            errors={"invoice_number": ["DRAFT-… numbers are reserved"]}, message="DRAFT-… numbers are reserved"
+        )
     invoice_service = InvoiceService()
     result = invoice_service.create_invoice(
         project_id=data["project_id"],

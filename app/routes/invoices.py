@@ -2519,7 +2519,7 @@ def export_invoice_pdf(invoice_id):
             )
 
 
-@invoices_bp.route("/invoices/<int:invoice_id>/duplicate")
+@invoices_bp.route("/invoices/<int:invoice_id>/duplicate", methods=["POST"])
 @login_required
 def duplicate_invoice(invoice_id):
     """Duplicate an existing invoice"""
@@ -2530,12 +2530,11 @@ def duplicate_invoice(invoice_id):
         flash(_("You do not have permission to duplicate this invoice"), "error")
         return redirect(url_for("invoices.list_invoices"))
 
-    # Generate new invoice number
-    new_invoice_number = Invoice.generate_invoice_number()
+    from app.utils import billing_entities as billing
 
-    # Create new invoice
+    # Create new invoice; its number comes below, once it has the original's seller and Bill to
     new_invoice = Invoice(
-        invoice_number=new_invoice_number,
+        invoice_number=billing.DRAFT_PREFIX + "new",
         project_id=original_invoice.project_id,
         client_name=original_invoice.client_name,
         client_email=original_invoice.client_email,
@@ -2548,7 +2547,22 @@ def duplicate_invoice(invoice_id):
         notes=original_invoice.notes,
         terms=original_invoice.terms,
         currency_code=original_invoice.currency_code,
+        discount_percent=original_invoice.discount_percent,
+        discount_amount=original_invoice.discount_amount,
+        vat_category=original_invoice.vat_category,
+        vat_exemption_reason=original_invoice.vat_exemption_reason,
+        vat_exemption_code=original_invoice.vat_exemption_code,
     )
+    # From the same legal entity to the same Bill to, so the duplicate is numbered in the same series
+    # (DRAFT-<id> until it is issued) and not in the Settings one
+    new_invoice.billing_entity_id = original_invoice.billing_entity_id
+    new_invoice.payment_account_id = original_invoice.payment_account_id
+    new_invoice.seller_snapshot = original_invoice.seller_snapshot
+    new_invoice.payment_details_text = original_invoice.payment_details_text
+    new_invoice.client_entity_id = original_invoice.client_entity_id
+    new_invoice.buyer_snapshot = original_invoice.buyer_snapshot
+    billing.number_new_draft(new_invoice)
+    new_invoice_number = new_invoice.invoice_number
 
     db.session.add(new_invoice)
     if not safe_commit(
@@ -2564,6 +2578,11 @@ def duplicate_invoice(invoice_id):
             description=original_item.description,
             quantity=original_item.quantity,
             unit_price=original_item.unit_price,
+            tax_rate=original_item.tax_rate,
+            vat_category=original_item.vat_category,
+            discount_percent=original_item.discount_percent,
+            discount_amount=original_item.discount_amount,
+            position=original_item.position,
         )
         db.session.add(new_item)
 
@@ -2588,7 +2607,7 @@ def duplicate_invoice(invoice_id):
         flash(_("Could not finalize duplicated invoice due to a database error. Please check server logs."), "error")
         return redirect(url_for("invoices.list_invoices"))
 
-    flash(_("Invoice %(number)s created as duplicate", number=new_invoice_number), "success")
+    flash(_("Invoice %(number)s created as duplicate", number=new_invoice.invoice_number), "success")
     return redirect(url_for("invoices.view_invoice", invoice_id=new_invoice.id))
 
 

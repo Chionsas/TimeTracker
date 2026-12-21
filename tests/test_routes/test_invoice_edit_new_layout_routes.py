@@ -181,7 +181,8 @@ def test_duplicate_and_export_csv_work_from_the_issued_page(client, user, draft)
     resp = client.get(f"/invoices/{inv.id}/export/csv")
     assert resp.status_code == 200
     assert "Support retainer" in resp.get_data(as_text=True)
-    resp = client.get(f"/invoices/{inv.id}/duplicate")
+    assert client.get(f"/invoices/{inv.id}/duplicate").status_code == 405  # a link must not make invoices
+    resp = client.post(f"/invoices/{inv.id}/duplicate")
     assert resp.status_code == 302
     copy = Invoice.query.order_by(Invoice.id.desc()).first()
     assert copy.id != inv.id and copy.status == "draft"
@@ -709,7 +710,7 @@ def test_generate_from_time_goes_to_the_draft_page(client, user, draft, method):
 
 def test_duplicate_opens_the_copys_draft_page(client, user, draft):
     _login(client, user)
-    resp = client.get(f"/invoices/{draft.id}/duplicate")
+    resp = client.post(f"/invoices/{draft.id}/duplicate")
     copy = Invoice.query.order_by(Invoice.id.desc()).first()
     assert copy.id != draft.id
     assert resp.headers["Location"].endswith(f"/invoices/{copy.id}")

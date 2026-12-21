@@ -79,6 +79,9 @@ class RecurringInvoiceService:
             issue_date=issue_date,
         )
         invoice.recurring_invoice_id = recurring_invoice.id
+        from app.utils import billing_entities as billing
+
+        billing.number_draft_made_without_form(invoice)
         db.session.add(invoice)
 
         if recurring_invoice.auto_include_time_entries:

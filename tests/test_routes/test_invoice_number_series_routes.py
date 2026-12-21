@@ -335,13 +335,13 @@ def test_issued_edit_page_shows_the_printed_number_and_the_series(
 def test_duplicate_opens_the_copy_on_its_draft_page(app, authenticated_client, project, test_client, user, series):
     draft = _draft(project, test_client, user, series.billing_entity)
     assert _mark_issued(authenticated_client, draft).get_json()["success"]
-    resp = authenticated_client.get(f"/invoices/{draft.id}/duplicate")
+    resp = authenticated_client.post(f"/invoices/{draft.id}/duplicate")
     assert resp.status_code == 302
     copy = _newest()
     assert copy.id != draft.id and copy.status == "draft"
-    # Duplicate does not carry From: the copy takes a Settings number, not DRAFT-… and not the series'
-    assert not copy.invoice_number.startswith(("DRAFT-", "CLIENTA-"))
-    assert copy.number_series_id is None and copy.billing_entity_id is None
+    # Duplicate carries From: the copy waits for the next number of the same series, as a new draft does
+    assert copy.invoice_number == f"DRAFT-{copy.id}"
+    assert copy.billing_entity_id == draft.billing_entity_id
     assert resp.headers["Location"].endswith(f"/invoices/{copy.id}")
     html = authenticated_client.get(resp.headers["Location"]).get_data(as_text=True)
     assert 'id="invoiceDraft"' in html and copy.invoice_number in html
@@ -824,3 +824,72 @@ def test_pages_render(app, admin_authenticated_client, project, test_client, adm
         resp = admin_authenticated_client.get(url, follow_redirects=True)
         assert resp.status_code == 200, url
         assert marker in resp.get_data(as_text=True), url
+
+
+def test_duplicate_keeps_discounts_and_line_tax(app, authenticated_client, project, test_client, user, series):
+    draft = _draft(project, test_client, user, series.billing_entity)
+    draft.tax_rate = Decimal("21")
+    draft.discount_percent = Decimal("10")
+    db.session.add(InvoiceItem(draft.id, "Work", Decimal("10"), Decimal("100.00"), discount_percent=Decimal("5")))
+    db.session.flush()
+    draft.calculate_totals()
+    db.session.commit()
+    plain = sum(item.quantity * item.unit_price for item in draft.items) * Decimal("1.21")
+    assert draft.total_amount < plain  # the discounts count
+
+    assert authenticated_client.post(f"/invoices/{draft.id}/duplicate").status_code == 302
+    assert _newest().id != draft.id and _newest().total_amount == draft.total_amount
+
+
+def test_api_keeps_what_an_issued_invoice_was_issued_with(app, authenticated_client, project, test_client, user, series):
+    draft = _draft(project, test_client, user, series.billing_entity)
+    draft.tax_rate = Decimal("21")
+    db.session.add(InvoiceItem(draft.id, "Work", Decimal("10"), Decimal("100.00")))
+    db.session.commit()
+    headers = _token(user)
+    client = app.test_client()
+    # A draft can still change
+    assert client.patch(f"/api/v1/invoices/{draft.id}", json={"tax_rate": 20}, headers=headers).status_code == 200
+    assert _mark_issued(authenticated_client, draft).get_json()["success"]
+    db.session.refresh(draft)
+    total = draft.total_amount
+
+    for change in ({"tax_rate": 0}, {"currency_code": "USD"}, {"issue_date": "2025-01-01"}):
+        assert client.patch(f"/api/v1/invoices/{draft.id}", json=change, headers=headers).status_code == 400
+    assert client.patch(f"/api/v1/invoices/{draft.id}", json={"notes": "Thanks", "tax_rate": 20}, headers=headers).status_code == 200
+    db.session.refresh(draft)
+    assert (draft.total_amount, draft.currency_code, draft.notes) == (total, "EUR", "Thanks")
+
+
+def test_api_does_not_take_a_placeholder_for_a_number(app, project, test_client, user, series):
+    payload = {
+        "project_id": project.id,
+        "client_id": test_client.id,
+        "client_name": test_client.name,
+        "due_date": "2027-01-31",
+        "invoice_number": "DRAFT-5000",
+    }
+    assert app.test_client().post("/api/v1/invoices", json=payload, headers=_token(user)).status_code in (400, 422)
+
+
+def test_draft_made_without_the_form_waits_for_the_series_number(app, authenticated_client, project, test_client, user, series):
+    """Recurring and "invoice unbilled" drafts: From as on the client's latest invoice, numbered by its series."""
+    first = _draft(project, test_client, user, series.billing_entity)
+    assert _mark_issued(authenticated_client, first).get_json()["success"]
+
+    made = Invoice(
+        invoice_number="INV-SETTINGS-1",
+        project_id=project.id,
+        client_name=test_client.name,
+        due_date=date.today() + timedelta(days=30),
+        created_by=user.id,
+        client_id=test_client.id,
+    )
+    assert billing.number_draft_made_without_form(made)
+    db.session.add(made)
+    db.session.commit()
+    assert made.billing_entity_id == series.billing_entity_id
+    assert made.invoice_number == f"DRAFT-{made.id}"
+    assert _mark_issued(authenticated_client, made).get_json()["success"]
+    db.session.refresh(made)
+    assert made.invoice_number == "CLIENTA-21"

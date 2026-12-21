@@ -6,8 +6,11 @@
 {% set actions %}
 <div class="flex flex-wrap gap-2 items-center">
     <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}" class="btn btn-secondary" id="backToInvoice">{{ _('Back to the invoice') }}</a>
-    <a href="{{ url_for('invoices.duplicate_invoice', invoice_id=invoice.id) }}" class="btn btn-secondary" id="duplicateInvoice"
-       title="{{ _('A new draft with the same lines') }}">{{ _('Duplicate') }}</a>
+    <form method="POST" action="{{ url_for('invoices.duplicate_invoice', invoice_id=invoice.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary" id="duplicateInvoice"
+                title="{{ _('A new draft with the same lines') }}">{{ _('Duplicate') }}</button>
+    </form>
     <a href="{{ url_for('invoices.export_invoice_csv', invoice_id=invoice.id) }}" class="btn btn-secondary" id="exportCsv">{{ _('Export CSV') }}</a>
     {% if can_correct and not has_payments %}
     <a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id, correct='reissue') }}" class="btn btn-secondary" id="cancelAndReissue"

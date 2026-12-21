@@ -1461,6 +1461,23 @@ def number_new_draft(invoice, typed_number=""):
     return "settings"
 
 
+def number_draft_made_without_form(invoice):
+    """A draft made without the invoice form (recurring, "invoice unbilled"): From and number as the form
+    would default them. From is the legal entity of the client's latest invoice; with a series the draft
+    is DRAFT-<id> and gets the series number when issued, instead of a Settings number from the start.
+    Returns False, changing nothing, for a client with no such entity.
+    """
+    if invoice.billing_entity_id or not invoice.client_id or not module_on():
+        return False
+    entity = default_entity_for_client(invoice.client_id)
+    if entity is None:
+        return False
+    apply_to_invoice(invoice, entity, None)
+    if numbers_by_series(entity):
+        number_new_draft(invoice)
+    return True
+
+
 def gap_warning(invoice):
     """The number this draft holds would become a gap if the draft lost it: "ACME-25", else None.
 
