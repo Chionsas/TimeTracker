@@ -169,11 +169,20 @@ class ClientNotificationService:
         invoice = Invoice.query.get(invoice_id)
         if not invoice:
             return
+        # A draft is not the client's to see yet: no notice, and its portal link would not open
+        if invoice.status == "draft":
+            return
+
+        # "Paid" only once the payments cover the invoice; a part payment is a payment received
+        if invoice.payment_status in ("fully_paid", "overpaid"):
+            title = _text(N_("Invoice Paid: %(invoice_number)s"), invoice_number=invoice.display_number)
+        else:
+            title = _text(N_("Payment Received: %(invoice_number)s"), invoice_number=invoice.display_number)
 
         notification = self.create_notification(
             client_id=client_id,
             notification_type=NotificationType.INVOICE_PAID.value,
-            title=_text(N_("Invoice Paid: %(invoice_number)s"), invoice_number=invoice.display_number),
+            title=title,
             message=_text(
                 N_("Payment of %(amount)s %(currency)s has been received for invoice %(invoice_number)s."),
                 amount=amount,
