@@ -848,3 +848,38 @@ def test_sending_notifications_never_raises(app, monkeypatch):
         billing.send_issue_notifications()  # logged, not raised: the teardown chain goes on
     finally:
         monkeypatch.undo()
+
+
+# --- numbers the client could not tell apart -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("has, wants", [("2026/01", "2026-01"), ("2026-01", "2026/01")])
+def test_number_differing_only_by_slash_and_dash_is_refused(app, project, test_client, user, entity, has, wants):
+    """2026/01 and 2026-01 are one address in the portal: no confirming this one."""
+    _series(entity, "CLIENTA-{SEQ}", client=test_client, printed="{SEQ}", next_seq=20)
+    _issued(project, test_client, user, entity, "CLIENTA-1", printed=has)
+    inv = _draft(project, test_client, user, entity)
+    inv.printed_number, inv.printed_number_edited = wants, True
+    db.session.commit()
+
+    for confirm in (None, wants):
+        result = _issue(inv, confirm_duplicate_printed=confirm)
+        assert not result["success"]
+        assert result["error"] == "lookalike_printed_number"
+    db.session.refresh(inv)
+    assert inv.status == "draft"
+
+    inv.printed_number = "2026-02"
+    db.session.commit()
+    assert _issue(inv)["success"]
+
+
+def test_yearly_series_must_print_the_year(app, entity):
+    s = BillingEntityNumberSeries(billing_entity_id=entity.id, status="active")
+    year = {date.today().year: 1}
+    errors, _ = billing.check_series(s, "RU-{YYYY}-{SEQ}", "{SEQ}", True, year)
+    assert [e["field"] for e in errors] == ["printed_format"]
+    for printed in ("{NUMBER}", "", "{YY}/{SEQ}", "{YYYY}-{SEQ}"):
+        assert billing.check_series(s, "RU-{YYYY}-{SEQ}", printed, True, year)[0] == []
+    # Without the restart {SEQ} never repeats, so the year is not needed
+    assert billing.check_series(s, "RU-{SEQ}", "{SEQ}", False, {0: 1})[0] == []

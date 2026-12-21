@@ -755,6 +755,17 @@ class DuplicatePrintedNumber(IssueNumberError):
         }
 
 
+class LookalikePrintedNumber(IssueNumberError):
+    """Another invoice of this client has the printed number with "/" for "-" or the other way round.
+
+    Not a repeat the person can confirm: the two would be one address in the client portal
+    (``Invoice.url_number``), and one number to anyone reading it aloud or typing it into a bank transfer.
+    """
+
+    code = "lookalike_printed_number"
+    message = N_("The client already has this printed number written with / instead of -, or - instead of /")
+
+
 # --- printed number repeated for the client ----------------------------------------------------------
 
 
@@ -1106,8 +1117,31 @@ def _replace_number_copies(old, new):
         entry.invoice_number = new
 
 
+def find_printed_lookalike(invoice, printed):
+    """Another issued invoice of the client whose printed number differs from this one only by / and -."""
+    from sqlalchemy import func
+
+    from app.models import Invoice
+
+    if not printed or not invoice.client_id or ("/" not in printed and "-" not in printed):
+        return None
+    shown = func.coalesce(func.nullif(Invoice.printed_number, ""), Invoice.invoice_number)
+    with db.session.no_autoflush:
+        query = Invoice.query.filter(
+            Invoice.client_id == invoice.client_id,
+            Invoice.status.notin_(_NOT_ISSUED),
+            shown != printed,
+            func.replace(shown, "/", "-") == printed.replace("/", "-"),
+        )
+        if invoice.id:
+            query = query.filter(Invoice.id != invoice.id)
+        return query.first()
+
+
 def _check_repeat(invoice, printed, series):
     """Raise DuplicatePrintedNumber unless the person confirmed exactly this printed number."""
+    if find_printed_lookalike(invoice, printed) is not None:
+        raise LookalikePrintedNumber(printed)
     other = find_printed_duplicate(invoice, printed, issued_only=True, series=series)
     if other is None:
         return None
@@ -1610,6 +1644,9 @@ def check_series(series, number_format, printed_format, reset_yearly, next_seqs,
                 "number_format",
                 _("With Restart every year, {YYYY} is the year of the issue date, and {MM} is not allowed."),
             )
+        # {SEQ} starts over each year: without the year the client would get the same number again
+        if not any(token in printed_format for token in ("{YYYY}", "{YY}", "{NUMBER}")):
+            error("printed_format", _("Restart every year needs {YYYY}, {YY} or {NUMBER} in the printed format."))
     if series.id is not None and bool(series.reset_yearly) != bool(reset_yearly) and has_issued_invoices(series):
         this_year = (today or date.today()).year
         if not next_seqs.get(this_year if reset_yearly else 0):
