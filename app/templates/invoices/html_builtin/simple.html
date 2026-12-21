@@ -127,7 +127,8 @@
 
 <table class="totals">
   {% if show_breakdown %}
-  <tr><td class="muted">Subtotal</td><td>{{ money(subtotal) }}</td></tr>
+  {# With a discount: the lines' sum, then what comes off it #}
+  <tr><td class="muted">Subtotal</td><td>{{ money(lines_total if discount else subtotal) }}</td></tr>
   {% if discount %}<tr><td class="muted">Discount</td><td>−{{ money(discount) }}</td></tr>{% endif %}
   {% if tax_amount %}<tr><td class="muted">VAT {{ qty(tax_rate) }}%</td><td>{{ money(tax_amount) }}</td></tr>{% endif %}
   {% endif %}

@@ -69,10 +69,11 @@ TEMPLATE_VARIABLES = [
     ),
     ("show_hours", "True if any line bills hours (row.is_hours)"),
     ("currency", "Invoice currency"),
-    ("subtotal", "Subtotal"),
+    ("subtotal", "Subtotal, after the invoice discount"),
+    ("lines_total", "Sum of the lines, before the invoice discount"),
     ("tax_rate", "VAT rate, %"),
     ("tax_amount", "VAT amount"),
-    ("discount", "Discount amount"),
+    ("discount", "Invoice discount amount (lines_total less subtotal)"),
     ("show_breakdown", "True if there is VAT or a discount"),
     ("total", "Total to pay"),
     ("payment_purpose", "Invoice notes"),
@@ -292,7 +293,11 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
     rows = _line_items(invoice)
     subtotal = _to_decimal(getattr(invoice, "subtotal", None))
     tax_amount = _to_decimal(getattr(invoice, "tax_amount", None))
-    discount = _to_decimal(getattr(invoice, "discount_amount", None))
+    lines_total = sum((r.total for r in rows), Decimal("0"))
+    # What the invoice discount took off, whether set as an amount or a percent: the subtotal is after it
+    discount = Decimal("0")
+    if _to_decimal(getattr(invoice, "discount_amount", None)) or _to_decimal(getattr(invoice, "discount_percent", None)):
+        discount = max(lines_total - subtotal, Decimal("0"))
     total = _to_decimal(getattr(invoice, "total_amount", None))
     if not total and rows:
         total = sum((r.total for r in rows), Decimal("0"))
@@ -315,6 +320,7 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
         "show_hours": any(r.is_hours for r in rows),
         "currency": (getattr(invoice, "currency_code", None) or getattr(settings, "currency", None) or "EUR"),
         "subtotal": subtotal,
+        "lines_total": lines_total,
         "tax_rate": _to_decimal(getattr(invoice, "tax_rate", None)),
         "tax_amount": tax_amount,
         "discount": discount,

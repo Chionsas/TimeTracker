@@ -69,6 +69,23 @@
                         <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ item.total_amount|format_currency(invoice.currency_code) }}</td>
                     </tr>
                     {% endfor %}
+                    {# Goods and billed expenses are in the totals too #}
+                    {% for good in invoice.extra_goods %}
+                    <tr class="border-b border-border-light dark:border-border-dark">
+                        <td class="p-3" data-label="{{ _('Description') }}">{{ good.name }}</td>
+                        <td class="p-3" data-label="{{ _('Quantity') }}">{{ "%.2f"|format(good.quantity)|locale_decimal }}</td>
+                        <td class="p-3" data-label="{{ _('Unit Price') }}">{{ good.unit_price|format_currency(invoice.currency_code) }}</td>
+                        <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ good.total_amount|format_currency(invoice.currency_code) }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% for expense in invoice.expenses %}
+                    <tr class="border-b border-border-light dark:border-border-dark">
+                        <td class="p-3" data-label="{{ _('Description') }}">{{ expense.title }}</td>
+                        <td class="p-3" data-label="{{ _('Quantity') }}">{{ "%.2f"|format(1)|locale_decimal }}</td>
+                        <td class="p-3" data-label="{{ _('Unit Price') }}">{{ expense.total_amount|format_currency(invoice.currency_code) }}</td>
+                        <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ expense.total_amount|format_currency(invoice.currency_code) }}</td>
+                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
@@ -78,13 +95,25 @@
     <div class="flex justify-end">
         <div class="w-full sm:w-1/2 md:w-1/3">
             <div class="space-y-2">
+                {# The subtotal is after the invoice discount, so the discount is named above it #}
+                {% if invoice.discount_amount and invoice.discount_amount > 0 %}
+                <div class="flex justify-between">
+                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Discount') }}:</span>
+                    <span>&minus;{{ invoice.discount_amount|format_currency(invoice.currency_code) }}</span>
+                </div>
+                {% elif invoice.discount_percent and invoice.discount_percent > 0 %}
+                <div class="flex justify-between">
+                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Discount') }}:</span>
+                    <span>&minus;{{ "%.2f"|format(invoice.discount_percent)|locale_decimal }}%</span>
+                </div>
+                {% endif %}
                 <div class="flex justify-between">
                     <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Subtotal') }}:</span>
                     <span>{{ invoice.subtotal|format_currency(invoice.currency_code) }}</span>
                 </div>
-                {% if invoice.tax_rate > 0 %}
+                {% if invoice.tax_amount and invoice.tax_amount > 0 %}
                 <div class="flex justify-between">
-                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Tax') }} ({{ "%.2f"|format(invoice.tax_rate)|locale_decimal }}%):</span>
+                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Tax') }}{% if invoice.tax_rate and invoice.tax_rate > 0 %} ({{ "%.2f"|format(invoice.tax_rate)|locale_decimal }}%){% endif %}:</span>
                     <span>{{ invoice.tax_amount|format_currency(invoice.currency_code) }}</span>
                 </div>
                 {% endif %}
@@ -92,6 +121,12 @@
                     <span>{{ _('Total') }}:</span>
                     <span>{{ invoice.total_amount|format_currency(invoice.currency_code) }}</span>
                 </div>
+                {% if invoice.late_fee_amount and invoice.late_fee_amount > 0 %}
+                <div class="flex justify-between text-sm pt-2">
+                    <span class="text-text-muted-light dark:text-text-muted-dark">{{ _('Late fee accrued:') }}</span>
+                    <span>{{ invoice.late_fee_amount|format_currency(invoice.currency_code) }}</span>
+                </div>
+                {% endif %}
                 {% if invoice.payment_status != 'fully_paid' %}
                 <div class="flex justify-between text-sm text-red-600 pt-2">
                     <span>{{ _('Outstanding') }}:</span>
