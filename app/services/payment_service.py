@@ -259,8 +259,9 @@ class PaymentService:
                 if failed:
                     return failed
                 became_fully_paid = True
-            elif payment.invoice.status == "paid" and payment.invoice.payment_status == "partially_paid":
-                payment.invoice.status = "sent"
+            else:
+                # Also when nothing is left paid: the only payment was refunded
+                payment.invoice.reopen_if_unsettled()
 
         if not safe_commit("update_payment", {"payment_id": payment_id, "user_id": user_id}):
             return {
@@ -313,8 +314,8 @@ class PaymentService:
                 failed = _mark_paid_by_payments(invoice)
                 if failed:
                     return failed
-            elif invoice.status == "paid" and invoice.payment_status != "fully_paid":
-                invoice.status = "sent"
+            else:
+                invoice.reopen_if_unsettled()
 
         if not safe_commit("delete_payment", {"payment_id": payment_id, "user_id": user_id}):
             return {

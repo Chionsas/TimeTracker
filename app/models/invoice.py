@@ -304,6 +304,11 @@ class Invoice(db.Model):
         else:
             self.payment_status = "partially_paid"
 
+    def reopen_if_unsettled(self):
+        """A paid invoice whose payments no longer cover it is open again; an overpaid one stays paid."""
+        if self.status == "paid" and self.payment_status not in ("fully_paid", "overpaid"):
+            self.status = "sent"
+
     def record_payment(
         self, amount, payment_date=None, payment_method=None, payment_reference=None, payment_notes=None
     ):

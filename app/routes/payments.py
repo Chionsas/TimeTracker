@@ -406,7 +406,7 @@ def edit_payment(payment_id):
         # Update invoice status (a cancelled invoice keeps its status)
         if invoice.status == "cancelled":
             pass
-        elif invoice.payment_status == "fully_paid" and invoice.status not in ("paid", "cancelled"):
+        elif invoice.payment_status in ("fully_paid", "overpaid") and invoice.status not in ("paid", "cancelled"):
             from app.services import InvoiceService
 
             transition = InvoiceService().transition_status(invoice, "paid", actor_id=current_user.id, force=True)
@@ -415,8 +415,8 @@ def edit_payment(payment_id):
 
                 flash(issue_error_text(transition["number_error"]), "error")
                 return redirect(url_for("payments.view_payment", payment_id=payment_id))
-        elif invoice.status == "paid" and invoice.payment_status != "fully_paid":
-            invoice.status = "sent"
+        else:
+            invoice.reopen_if_unsettled()
 
         if not safe_commit("edit_payment", {"payment_id": payment_id}):
             flash(_("Could not update payment due to a database error. Please check server logs."), "error")
@@ -459,8 +459,7 @@ def delete_payment(payment_id):
         invoice.update_payment_status()
 
         # Update invoice status if no longer paid
-        if invoice.status == "paid" and invoice.payment_status != "fully_paid":
-            invoice.status = "sent"
+        invoice.reopen_if_unsettled()
 
     db.session.delete(payment)
 
@@ -515,8 +514,7 @@ def bulk_delete_payments():
                 invoice.update_payment_status()
 
                 # Update invoice status if no longer paid
-                if invoice.status == "paid" and invoice.payment_status != "fully_paid":
-                    invoice.status = "sent"
+                invoice.reopen_if_unsettled()
 
             db.session.delete(payment)
             deleted_count += 1
@@ -602,10 +600,14 @@ def bulk_update_status():
                 invoice.amount_paid = (invoice.amount_paid or Decimal("0")) + payment.amount
                 invoice.update_payment_status()
 
-            # Update invoice status if no longer paid
+            # Update invoice status if no longer paid, or now paid in full
             if old_status == "completed" and new_status != "completed":
-                if invoice.status == "paid" and invoice.payment_status != "fully_paid":
-                    invoice.status = "sent"
+                invoice.reopen_if_unsettled()
+            elif old_status != "completed" and new_status == "completed":
+                if invoice.payment_status in ("fully_paid", "overpaid"):
+                    from app.services.payment_service import _mark_paid_by_payments
+
+                    _mark_paid_by_payments(invoice, actor_id=current_user.id)
 
             updated_count += 1
 
