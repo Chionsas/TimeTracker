@@ -54756,3 +54756,12 @@ msgstr "Klientas jau turi šį spausdinamą numerį, tik su / vietoj - arba - vi
 #, python-brace-format
 msgid "Restart every year needs {YYYY}, {YY} or {NUMBER} in the printed format."
 msgstr "„Pradėti iš naujo kasmet“ reikia {YYYY}, {YY} arba {NUMBER} lauke „Spausdinama kaip“."
+
+#: app/routes/invoices.py
+msgid "This draft has payments or credit notes. Delete those first."
+msgstr "Šis juodraštis turi mokėjimų arba kreditinių sąskaitų faktūrų. Pirma ištrink juos."
+
+#: app/services/client_notification_service.py
+#, python-format
+msgid "Payment Received: %(invoice_number)s"
+msgstr "Gautas mokėjimas: %(invoice_number)s"
