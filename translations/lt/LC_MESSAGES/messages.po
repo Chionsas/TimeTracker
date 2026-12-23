@@ -29180,7 +29180,6 @@ msgid "Stay updated on your projects and invoices"
 msgstr "Projektų ir sąskaitų faktūrų naujienos"
 
 #: app/templates/client_portal/notifications.html:41
-#: app/templates/client_portal/widgets/pending_actions.html:24
 msgid "Unread"
 msgstr "Neskaityti"
 
@@ -29579,11 +29578,19 @@ msgstr "Peržiūrėti dabar"
 
 #: app/templates/client_portal/widgets/pending_actions.html:23
 msgid "New Updates"
-msgstr "Naujienos"
+msgstr "Pranešimai"
 
 #: app/templates/client_portal/widgets/pending_actions.html:25
 msgid "Notifications waiting for you"
-msgstr "Jūsų laukiantys pranešimai"
+msgstr "laukiantys pranešimai"
+
+#: app/templates/client_portal/widgets/pending_actions.html:24
+msgctxt "notification count"
+msgid "unread"
+msgid_plural "unread"
+msgstr[0] "neskaitytas"
+msgstr[1] "neskaityti"
+msgstr[2] "neskaitytų"
 
 #: app/templates/client_portal/widgets/projects.html:42
 msgid "Projects will appear here once they are created"
