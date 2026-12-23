@@ -40,7 +40,7 @@
                 <i class="fas fa-envelope"></i>
                 <span>{{ _('Unread') }}</span>
                 {% if unread_count > 0 %}
-                <span class="ml-1 px-2 py-0.5 {% if filter_type == 'unread' %}bg-white/20{% else %}bg-red-600 text-white{% endif %} rounded-full text-xs font-bold">
+                <span data-unread-badge class="ml-1 px-2 py-0.5 {% if filter_type == 'unread' %}bg-white/20{% else %}bg-red-600 text-white{% endif %} rounded-full text-xs font-bold">
                     {{ unread_count }}
                 </span>
                 {% endif %}
@@ -49,7 +49,7 @@
 
         <!-- Mark All Read Button -->
         {% if unread_count > 0 and filter_type == 'all' %}
-        <form method="POST" action="{{ url_for('client_portal.mark_all_notifications_read') }}" class="inline">
+        <form method="POST" action="{{ url_for('client_portal.mark_all_notifications_read') }}" class="inline" data-mark-all-read>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit"
                     class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors shadow-md hover:shadow-lg">
@@ -64,7 +64,7 @@
 {% if notifications %}
 <div class="space-y-4">
     {% for notification in notifications %}
-    <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden
+    <div data-notification-card class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden
         {% if not notification.is_read %}border-l-4 border-l-primary bg-primary/5{% endif %}">
         <div class="p-6">
             <div class="flex items-start justify-between">
@@ -113,7 +113,7 @@
                 </div>
 
                 {% if not notification.is_read %}
-                <form method="POST" action="{{ url_for('client_portal.mark_notification_read', notification_id=notification.id) }}" class="ml-4">
+                <form method="POST" action="{{ url_for('client_portal.mark_notification_read', notification_id=notification.id) }}" class="ml-4" data-mark-read>
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit"
                             class="p-3 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-colors"
@@ -131,8 +131,8 @@
     </div>
     {% endfor %}
 </div>
-{% else %}
-<div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-lg p-12">
+{% endif %}
+<div data-notifications-empty class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark rounded-xl shadow-lg p-12"{% if notifications %} hidden{% endif %}>
     <div class="text-center">
         <div class="bg-gray-100 dark:bg-gray-800 rounded-full p-8 w-32 h-32 mx-auto mb-6 flex items-center justify-center">
             <i class="fas fa-bell-slash text-5xl text-gray-400"></i>
@@ -147,5 +147,75 @@
         </p>
     </div>
 </div>
-{% endif %}
+<template data-read-tick>
+    <div class="ml-4 p-3 text-text-muted-light dark:text-text-muted-dark">
+        <i class="fas fa-check-circle"></i>
+    </div>
+</template>
+{% endblock %}
+
+{% block scripts_extra %}
+<script nonce="{{ csp_nonce() }}">
+// Mark as read without a reload: the forms post in the background and the
+// page changes in place. A failed request falls back to the plain form post.
+(function () {
+    var unreadOnly = {{ (filter_type == 'unread')|tojson }};
+    var tick = document.querySelector('template[data-read-tick]');
+
+    function setUnread(n) {
+        document.querySelectorAll('[data-unread-badge]').forEach(function (el) {
+            if (n > 0) { el.textContent = String(n); } else { el.remove(); }
+        });
+        if (n === 0) {
+            var all = document.querySelector('form[data-mark-all-read]');
+            if (all) { all.remove(); }
+        }
+    }
+
+    function markCardRead(card) {
+        if (unreadOnly) {
+            card.remove();
+            if (!document.querySelector('[data-notification-card]')) {
+                document.querySelector('[data-notifications-empty]').hidden = false;
+            }
+            return;
+        }
+        card.classList.remove('border-l-4', 'border-l-primary', 'bg-primary/5');
+        var dot = card.querySelector('.animate-pulse');
+        if (dot) { dot.className = 'w-3 h-3'; }
+        var title = card.querySelector('h3');
+        if (title) { title.classList.remove('font-bold'); }
+        var form = card.querySelector('form[data-mark-read]');
+        if (form) { form.replaceWith(tick.content.cloneNode(true)); }
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var single = form.matches('form[data-mark-read]');
+        if (!single && !form.matches('form[data-mark-all-read]')) { return; }
+        event.preventDefault();
+        form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        }).then(function (response) {
+            if (!response.ok) { throw new Error(response.status); }
+            return response.json();
+        }).then(function (data) {
+            if (single) {
+                markCardRead(form.closest('[data-notification-card]'));
+            } else {
+                document.querySelectorAll('[data-notification-card]').forEach(function (card) {
+                    if (card.querySelector('form[data-mark-read]')) { markCardRead(card); }
+                });
+            }
+            setUnread(data.unread);
+        }).catch(function () {
+            form.submit();
+        });
+    });
+})();
+</script>
 {% endblock %}

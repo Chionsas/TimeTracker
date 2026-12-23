@@ -1605,6 +1605,12 @@ def project_comments(project_key):
 # ==================== Notifications ====================
 
 
+def _wants_json():
+    """The notifications page's script marks its requests so the reply is
+    JSON instead of a flash and a reload."""
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
 @client_portal_bp.route("/client-portal/notifications")
 def notifications():
     """View notifications for the client"""
@@ -1647,6 +1653,10 @@ def mark_notification_read(notification_id):
     service = ClientNotificationService()
 
     success = service.mark_as_read(notification_id, client.id)
+    if _wants_json():
+        if not success:
+            return jsonify({"success": False}), 404
+        return jsonify({"success": True, "unread": service.get_unread_count(client.id)})
     if success:
         flash(_("Notification marked as read."), "success")
     else:
@@ -1667,6 +1677,8 @@ def mark_all_notifications_read():
     service = ClientNotificationService()
 
     count = service.mark_all_as_read(client.id)
+    if _wants_json():
+        return jsonify({"success": True, "count": count, "unread": service.get_unread_count(client.id)})
     flash(_("Marked %(count)d notifications as read.", count=count), "success")
     return redirect(url_for("client_portal.notifications"))
 

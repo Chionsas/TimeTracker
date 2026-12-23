@@ -291,7 +291,7 @@
                     <a href="{{ url_for('client_portal.notifications') }}" class="client-portal-nav-item relative {% if current_endpoint == 'client_portal.notifications' %}active{% endif %}">
                         <i class="fas fa-bell mr-2"></i>{{ _('Notifications') }}
                         {% if unread_notifications_count > 0 %}
-                        <span class="badge-count">{{ unread_notifications_count }}</span>
+                        <span class="badge-count" data-unread-badge>{{ unread_notifications_count }}</span>
                         {% endif %}
                     </a>
                     <a href="{{ url_for('client_portal.portal_messages') }}" class="client-portal-nav-item {% if current_endpoint in ['client_portal.portal_messages', 'client_portal.portal_send_message'] %}active{% endif %}">
@@ -393,7 +393,7 @@
             <a href="{{ url_for('client_portal.notifications') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg relative transition-all duration-200 {% if current_endpoint == 'client_portal.notifications' %}bg-primary/15 text-primary font-semibold shadow-sm{% else %}text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark hover:translate-x-1{% endif %}">
                 <i class="fas fa-bell w-5 mr-3"></i>{{ _('Notifications') }}
                 {% if unread_notifications_count > 0 %}
-                <span class="badge-count ml-auto">{{ unread_notifications_count }}</span>
+                <span class="badge-count ml-auto" data-unread-badge>{{ unread_notifications_count }}</span>
                 {% endif %}
             </a>
             <a href="{{ url_for('client_portal.portal_messages') }}" onclick="closeMobileMenu()" class="flex items-center px-5 py-3.5 rounded-lg transition-all duration-200 {% if current_endpoint in ['client_portal.portal_messages', 'client_portal.portal_send_message'] %}bg-primary/15 text-primary font-semibold shadow-sm{% else %}text-text-light dark:text-text-dark hover:bg-background-light dark:hover:bg-background-dark hover:translate-x-1{% endif %}">
