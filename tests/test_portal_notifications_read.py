@@ -152,3 +152,12 @@ def test_another_clients_notification_for_the_same_path_stays_unread(portal_clie
     portal_client.get("/client-portal/projects")
 
     assert not _is_read(theirs)
+
+
+@pytest.mark.routes
+def test_the_menu_badges_are_there_hidden_at_zero_for_the_live_update(portal_client):
+    html = portal_client.get("/client-portal/dashboard").get_data(as_text=True)
+
+    # desktop menu and mobile menu: there for the socket's count to show
+    assert html.count("data-unread-badge hidden>0<") == 2
+    assert "portal-notification-badge" not in html

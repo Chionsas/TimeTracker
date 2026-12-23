@@ -164,7 +164,8 @@
 
     function setUnread(n) {
         document.querySelectorAll('[data-unread-badge]').forEach(function (el) {
-            if (n > 0) { el.textContent = String(n); } else { el.remove(); }
+            el.textContent = String(n);
+            el.hidden = n === 0;
         });
         if (n === 0) {
             var all = document.querySelector('form[data-mark-all-read]');
