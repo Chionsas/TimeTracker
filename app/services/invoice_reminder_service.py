@@ -244,7 +244,9 @@ def _send_reminder_email(invoice, level) -> bool:
             from app.utils.email import send_template_email
             from app.utils.urls import safe_external_url_for
 
-            invoice_url = safe_external_url_for("invoices.view_invoice", invoice_id=invoice.id)
+            # The client's portal page, by the number they see: the staff page is no
+            # place for them (LAN only here) and its row id counts every client's invoices.
+            invoice_url = safe_external_url_for("client_portal.view_invoice", url_number=invoice.url_number)
             with client_locale(getattr(invoice, "client", None)):
                 send_template_email(
                     to=recipient,

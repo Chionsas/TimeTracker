@@ -333,3 +333,33 @@ class TestOutstandingAmount:
             db.session.refresh(inv)
 
             assert inv.outstanding_amount == Decimal("1025.00")
+
+
+class TestReminderLink:
+    def test_plain_reminder_links_the_clients_portal_page(self, app, user, monkeypatch):
+        """When the invoice email cannot go out, the plain reminder sent instead links the
+        invoice in the client portal by its number, not the staff page by its row id."""
+        from app import db
+        from app.services import invoice_reminder_service
+
+        client = _create_client(db, user)
+        project = _create_project(db, user, client)
+        invoice = _create_invoice(db, user, project, client, date(2026, 1, 1))
+        invoice.printed_number = "2MM/003"
+        policy = _create_policy(db)
+        level = _add_level(db, policy, days_offset=7)
+        db.session.commit()
+
+        def no_pdf_email(*args, **kwargs):
+            raise RuntimeError("no PDF")
+
+        sent = {}
+        monkeypatch.setattr("app.utils.email.send_invoice_email", no_pdf_email)
+        monkeypatch.setattr("app.utils.email.send_template_email", lambda **kwargs: sent.update(kwargs))
+
+        with app.test_request_context("/"):
+            assert invoice_reminder_service._send_reminder_email(invoice, level)
+
+        assert sent["to"] == "client@example.com"
+        assert sent["invoice_url"].endswith("/client-portal/invoices/2MM-003")
+        assert f"/invoices/{invoice.id}" not in sent["invoice_url"]
