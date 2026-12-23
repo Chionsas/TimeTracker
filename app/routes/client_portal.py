@@ -241,6 +241,11 @@ def inject_get_current_client():
         try:
             # Get unread notifications count with error handling
             notification_service = ClientNotificationService()
+            # A page a notification links to (an invoice, a quote) answers
+            # it, however the client got there: first marked read, so this
+            # page's badges count it out already.
+            if request.method == "GET" and request.path.startswith("/client-portal/"):
+                notification_service.mark_read_for_link(client.id, request.path)
             unread_notifications_count = notification_service.get_unread_count(client.id)
         except Exception as e:
             current_app.logger.error(f"Error getting unread notifications count: {e}", exc_info=True)

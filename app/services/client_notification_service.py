@@ -21,6 +21,7 @@ from app.models.client_notification import (
 )
 from app.utils.email import send_template_email
 from app.utils.i18n_helpers import N_, in_client_locale
+from app.utils.timezone import now_in_app_timezone
 
 logger = logging.getLogger(__name__)
 
@@ -377,6 +378,21 @@ class ClientNotificationService:
 
         notification.mark_as_read()
         return True
+
+    def mark_read_for_link(self, client_id: int, path: str) -> int:
+        """Mark read the client's unread notifications that link to ``path``.
+
+        Links are stored percent-encoded (an invoice number's space as %20);
+        a request's path comes decoded, so both spellings are matched.
+        """
+        count = ClientNotification.query.filter(
+            ClientNotification.client_id == client_id,
+            ClientNotification.is_read.is_(False),
+            ClientNotification.link_url.in_({path, quote(path)}),
+        ).update({"is_read": True, "read_at": now_in_app_timezone()}, synchronize_session=False)
+        if count:
+            db.session.commit()
+        return count
 
     def mark_all_as_read(self, client_id: int) -> int:
         """Mark all notifications as read for a client"""
