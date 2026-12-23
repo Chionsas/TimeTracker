@@ -79,9 +79,9 @@
             <tbody class="divide-y divide-border-light dark:divide-border-dark">
                 {% for invoice in invoices %}
                 <tr class="hover:bg-background-light dark:hover:bg-background-dark transition-colors group">
-                    <td class="py-4 px-6">
+                    <td class="p-0">
                         <a href="{{ url_for('client_portal.view_invoice', url_number=invoice.url_number) }}"
-                           class="font-semibold text-primary hover:text-primary/80 hover:underline flex items-center space-x-2 group-hover:text-primary transition-colors">
+                           class="py-4 px-6 font-semibold text-primary hover:text-primary/80 hover:underline flex items-center space-x-2 group-hover:text-primary transition-colors">
                             <i class="fas fa-file-invoice text-sm"></i>
                             <span>{{ invoice.display_number }}</span>
                         </a>
