@@ -145,6 +145,11 @@ class Quote(db.Model):
         return f"<Quote {self.quote_number} ({self.title})>"
 
     @property
+    def url_number(self):
+        """The quote's number as client portal URLs carry it: a "/" can't sit in a path segment, so "-"."""
+        return self.quote_number.replace("/", "-")
+
+    @property
     def is_draft(self):
         """Check if quote is in draft status"""
         return self.status == "draft"

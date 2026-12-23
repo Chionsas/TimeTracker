@@ -135,7 +135,7 @@
     {% if quote.status in ['draft', 'sent'] and not quote.is_expired %}
     <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
         <h3 class="text-lg font-semibold mb-4">{{ _('Sign & Accept') }}</h3>
-        <form method="POST" action="{{ url_for('client_portal.sign_quote', quote_id=quote.id) }}" id="signQuoteForm" class="space-y-4">
+        <form method="POST" action="{{ url_for('client_portal.sign_quote', url_number=quote.url_number) }}" id="signQuoteForm" class="space-y-4">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="signature_data" id="signature_data">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -190,7 +190,7 @@
         <div id="rejectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div class="bg-card-light dark:bg-card-dark p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
                 <h3 class="text-lg font-semibold mb-4">{{ _('Reject Quote') }}</h3>
-                <form method="POST" action="{{ url_for('client_portal.reject_quote', quote_id=quote.id) }}">
+                <form method="POST" action="{{ url_for('client_portal.reject_quote', url_number=quote.url_number) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-4">
                         <label for="reason" class="block text-sm font-medium mb-2">{{ _('Reason (optional)') }}</label>

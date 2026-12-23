@@ -509,7 +509,7 @@ class TestClientPortalRoutes:
             with client.session_transaction() as sess:
                 sess["_user_id"] = str(user.id)
 
-            response = client.get(f"/client-portal/quotes/{other_quote.id}")
+            response = client.get(f"/client-portal/quotes/{other_quote.url_number}")
             assert response.status_code == 404
             body = response.get_data(as_text=True)
             assert "not found" in body.lower() or "Quote" in body

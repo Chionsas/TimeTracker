@@ -882,8 +882,31 @@ def quotes():
     return render_template("client_portal/quotes.html", client=client, quotes=quotes_list)
 
 
-@client_portal_bp.route("/client-portal/quotes/<int:quote_id>")
-def view_quote(quote_id):
+def get_client_quote_or_404(client, url_number):
+    """The client's quote by the number they see on it, as portal URLs name it (``Quote.url_number``).
+
+    Only quotes shown to the client. Links from before carried the row id, which counts every
+    client's quotes: one of only digits that is no number of theirs goes to the quote list, without
+    looking the id up, so trying ids tells nothing.
+    """
+    from sqlalchemy import func
+
+    quote = (
+        Quote.query.filter_by(client_id=client.id, visible_to_client=True)
+        .filter(func.replace(Quote.quote_number, "/", "-") == url_number)
+        .order_by(Quote.id.desc())
+        .first()
+    )
+    if quote:
+        return quote
+    if url_number.isdigit():
+        abort(redirect(url_for("client_portal.quotes")))
+    flash(_("Quote not found."), "error")
+    abort(404)
+
+
+@client_portal_bp.route("/client-portal/quotes/<url_number>")
+def view_quote(url_number):
     """View a specific quote"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -891,11 +914,7 @@ def view_quote(quote_id):
     client = result
     require_portal_section(client, "quotes")
 
-    # Verify quote belongs to this client and is visible
-    quote = Quote.query.get_or_404(quote_id)
-    if quote.client_id != client.id or not quote.visible_to_client:
-        flash(_("Quote not found."), "error")
-        abort(404)
+    quote = get_client_quote_or_404(client, url_number)
 
     return render_template("client_portal/quote_detail.html", client=client, quote=quote)
 
@@ -1248,8 +1267,8 @@ def reject_time_entry(approval_id):
 # ==================== Quote Approval ====================
 
 
-@client_portal_bp.route("/client-portal/quotes/<int:quote_id>/accept", methods=["POST"])
-def accept_quote(quote_id):
+@client_portal_bp.route("/client-portal/quotes/<url_number>/accept", methods=["POST"])
+def accept_quote(url_number):
     """Accept a quote"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1257,14 +1276,11 @@ def accept_quote(quote_id):
     client = result
     require_portal_section(client, "quotes")
 
-    quote = Quote.query.get_or_404(quote_id)
-    if quote.client_id != client.id or not quote.visible_to_client:
-        flash(_("Quote not found."), "error")
-        abort(404)
+    quote = get_client_quote_or_404(client, url_number)
 
     if quote.status not in ["draft", "sent"] or quote.is_expired:
         flash(_("This quote cannot be accepted."), "error")
-        return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+        return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
     # Update quote status
     quote.status = "accepted"
@@ -1292,11 +1308,11 @@ def accept_quote(quote_id):
 
     db.session.commit()
     flash(_("Quote accepted successfully. We will contact you shortly."), "success")
-    return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+    return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
 
-@client_portal_bp.route("/client-portal/quotes/<int:quote_id>/sign", methods=["POST"])
-def sign_quote(quote_id):
+@client_portal_bp.route("/client-portal/quotes/<url_number>/sign", methods=["POST"])
+def sign_quote(url_number):
     """Sign and accept a quote from the client portal."""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1304,19 +1320,16 @@ def sign_quote(quote_id):
     client = result
     require_portal_section(client, "quotes")
 
-    quote = Quote.query.get_or_404(quote_id)
-    if quote.client_id != client.id or not quote.visible_to_client:
-        flash(_("Quote not found."), "error")
-        abort(404)
+    quote = get_client_quote_or_404(client, url_number)
 
     if quote.status not in ["draft", "sent"] or quote.is_expired:
         flash(_("This quote cannot be signed."), "error")
-        return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+        return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
     signature_data = (request.form.get("signature_data") or "").strip()
     if not signature_data.startswith("data:image/png;base64,"):
         flash(_("A signature is required to accept this quote."), "error")
-        return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+        return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
     try:
         quote.apply_signature(
@@ -1329,7 +1342,7 @@ def sign_quote(quote_id):
 
         if not safe_commit("portal_sign_quote", {"quote_id": quote.id}):
             flash(_("Could not save signature."), "error")
-            return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+            return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
         flash(_("Quote signed and accepted."), "success")
         from app.models import User as UserModel
         from app.utils.email import send_template_email
@@ -1348,11 +1361,11 @@ def sign_quote(quote_id):
             current_app.logger.error(f"Error sending quote signature email: {e}")
     except ValueError:
         flash(_("Could not sign quote. Please try again."), "error")
-    return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+    return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
 
-@client_portal_bp.route("/client-portal/quotes/<int:quote_id>/reject", methods=["POST"])
-def reject_quote(quote_id):
+@client_portal_bp.route("/client-portal/quotes/<url_number>/reject", methods=["POST"])
+def reject_quote(url_number):
     """Reject a quote"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1360,14 +1373,11 @@ def reject_quote(quote_id):
     client = result
     require_portal_section(client, "quotes")
 
-    quote = Quote.query.get_or_404(quote_id)
-    if quote.client_id != client.id or not quote.visible_to_client:
-        flash(_("Quote not found."), "error")
-        abort(404)
+    quote = get_client_quote_or_404(client, url_number)
 
     if quote.status not in ["draft", "sent"]:
         flash(_("This quote cannot be rejected."), "error")
-        return redirect(url_for("client_portal.view_quote", quote_id=quote_id))
+        return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
 
     reason = request.form.get("reason", "").strip()
 

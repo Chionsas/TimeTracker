@@ -64,6 +64,6 @@ def test_expired_quote_is_not_accepted(app, client, user, test_client, status):
     with client.session_transaction() as sess:
         sess["_user_id"] = str(user.id)
 
-    client.post(f"/client-portal/quotes/{quote.id}/accept")
+    client.post(f"/client-portal/quotes/{quote.url_number}/accept")
     db.session.refresh(quote)
     assert quote.status == status

@@ -248,6 +248,8 @@ class ClientNotificationService:
     @in_client_locale(lambda self, *a, **k: k.get("client_id", a[1] if len(a) > 1 else None))
     def notify_quote_available(self, quote_id: int, client_id: int):
         """Notify client about new quote"""
+        from urllib.parse import quote as url_quote  # the module's ``quote``, shadowed below
+
         from app.models import Quote
 
         quote = Quote.query.get(quote_id)
@@ -263,7 +265,7 @@ class ClientNotificationService:
                 amount=quote.total_amount,
                 currency=quote.currency_code,
             ),
-            link_url=f"/client-portal/quotes/{quote_id}",
+            link_url=f"/client-portal/quotes/{url_quote(quote.url_number, safe='')}",
             link_text=_text(N_("View Quote")),
             metadata={"quote_id": quote_id},
         )

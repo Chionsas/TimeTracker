@@ -33,7 +33,7 @@ def test_client_portal_accept_quote_sends_template_email(client, admin_user, tes
     quote_id = _make_visible_quote(app, admin_user, test_client)
 
     with app.app_context():
-        url = url_for("client_portal.accept_quote", quote_id=quote_id)
+        url = url_for("client_portal.accept_quote", url_number=db.session.get(Quote, quote_id).url_number)
         portal_client = db.session.get(Client, test_client.id)
 
     with (
@@ -56,7 +56,7 @@ def test_client_portal_reject_quote_sends_template_email(client, admin_user, tes
     quote_id = _make_visible_quote(app, admin_user, test_client)
 
     with app.app_context():
-        url = url_for("client_portal.reject_quote", quote_id=quote_id)
+        url = url_for("client_portal.reject_quote", url_number=db.session.get(Quote, quote_id).url_number)
         portal_client = db.session.get(Client, test_client.id)
 
     with (
