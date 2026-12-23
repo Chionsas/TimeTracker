@@ -139,7 +139,7 @@ def test_opening_an_invoice_marks_its_notifications_read(portal_client, test_cli
     assert _is_read(about_it)
     assert not _is_read(unrelated)
     # this very page's badge already counts it out
-    assert 'data-unread-badge>1<' in page.get_data(as_text=True)
+    assert "data-unread-badge>1<" in page.get_data(as_text=True)
 
 
 @pytest.mark.routes
