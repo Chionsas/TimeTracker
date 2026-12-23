@@ -1254,7 +1254,8 @@ class TestClientPortalDiscrepancyFixes:
                     approval=approval,
                 )
         assert "Approval Details" in html
-        assert "#42" in html
+        # The time entry's row id counts every client's entries, so the page does not show it.
+        assert "#42" not in html
 
 
 # ============================================================================

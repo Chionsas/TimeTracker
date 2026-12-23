@@ -13,14 +13,14 @@
 {{ page_header(
     icon_class='fas fa-check-circle',
     title_text=_('Approval Details'),
-    subtitle_text=_('Time Entry') ~ ' #' ~ approval.time_entry_id,
+    subtitle_text=_('Time Entry') ~ ' · ' ~ (approval.time_entry.start_time|user_date if approval.time_entry and approval.time_entry.start_time else ''),
     breadcrumbs=breadcrumbs
 ) }}
 
 <div class="bg-card-light dark:bg-card-dark p-4 sm:p-6 rounded-xl border border-border-light dark:border-border-dark shadow-sm mb-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
         <div>
-            <h2 class="text-xl sm:text-2xl font-bold">{{ _('Time Entry') }} #{{ approval.time_entry_id }}</h2>
+            <h2 class="text-xl sm:text-2xl font-bold">{{ _('Time Entry') }} · {{ (approval.time_entry.start_time|user_date if approval.time_entry and approval.time_entry.start_time else '') }}</h2>
             <p class="text-sm text-text-muted-light dark:text-text-muted-dark mt-1">
                 {{ _('Status') }}:
                 <span class="px-3 py-1 text-xs rounded-full

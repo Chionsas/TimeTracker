@@ -20,13 +20,13 @@
 <div class="bg-card-light dark:bg-card-dark border border-border-light dark:border-border-dark p-6 rounded-xl shadow-lg mb-6">
     <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-            <label for="project_id" class="block text-sm font-semibold text-text-light dark:text-text-dark mb-2">
+            <label for="project" class="block text-sm font-semibold text-text-light dark:text-text-dark mb-2">
                 <i class="fas fa-folder-open mr-1 text-primary"></i>{{ _('Project') }}
             </label>
-            <select name="project_id" id="project_id" class="w-full px-4 py-2.5 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg text-text-light dark:text-text-dark focus:ring-2 focus:ring-primary focus:border-primary transition-all">
+            <select name="project" id="project" class="w-full px-4 py-2.5 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg text-text-light dark:text-text-dark focus:ring-2 focus:ring-primary focus:border-primary transition-all">
                 <option value="">{{ _('All Projects') }}</option>
                 {% for project in projects %}
-                <option value="{{ project.id }}" {% if selected_project_id == project.id %}selected{% endif %}>{{ project.name }}</option>
+                <option value="{{ project.portal_key }}" {% if selected_project and selected_project.id == project.id %}selected{% endif %}>{{ project.name }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -166,13 +166,13 @@
         </div>
         <h3 class="text-xl font-semibold text-text-light dark:text-text-dark mb-2">{{ _('No time entries found') }}</h3>
         <p class="text-text-muted-light dark:text-text-muted-dark max-w-md mx-auto mb-4">
-            {% if selected_project_id or date_from or date_to %}
+            {% if selected_project or date_from or date_to %}
             {{ _('No time entries match your current filters. Try adjusting your filter criteria.') }}
             {% else %}
             {{ _('There are no time entries available at this time. Time entries will appear here once they are logged for your projects.') }}
             {% endif %}
         </p>
-        {% if selected_project_id or date_from or date_to %}
+        {% if selected_project or date_from or date_to %}
         <a href="{{ url_for('client_portal.time_entries') }}"
            class="inline-flex items-center px-5 py-2.5 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors">
             <i class="fas fa-times mr-2"></i>

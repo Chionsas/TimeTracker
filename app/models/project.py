@@ -1,3 +1,6 @@
+import base64
+import hashlib
+import hmac
 from datetime import datetime
 from decimal import Decimal
 
@@ -143,6 +146,28 @@ class Project(db.Model):
             return (base.upper()[:4]) if base else ""
         except Exception:
             return ""
+
+    @property
+    def portal_key(self):
+        """The project's name in client-portal URLs: its code, else ``portal_token``.
+
+        Row ids count every client's projects, so the portal never shows them. A "/" in the code
+        becomes "-", as in invoice URLs (Flask decodes %2F before routing)."""
+        if self.code:
+            return self.code.replace("/", "-")
+        return self.portal_token
+
+    @property
+    def portal_token(self):
+        """A key for the project that tells nothing without the app's SECRET_KEY: an HMAC of the
+        row id. Links with it keep working after the project gets a code (they redirect)."""
+        from flask import current_app
+
+        secret = current_app.secret_key
+        if isinstance(secret, str):
+            secret = secret.encode()
+        digest = hmac.new(secret, f"portal-project:{self.id}".encode(), hashlib.sha256).digest()
+        return base64.b32encode(digest).decode("ascii")[:12].lower()
 
     @property
     def total_hours(self):

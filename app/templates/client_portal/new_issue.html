@@ -38,12 +38,12 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label for="project_id" class="block text-sm font-medium mb-1">{{ _('Project') }}</label>
-                    <select id="project_id" name="project_id"
+                    <label for="project" class="block text-sm font-medium mb-1">{{ _('Project') }}</label>
+                    <select id="project" name="project"
                             class="w-full px-3 py-2 border border-border-light dark:border-border-dark rounded-lg bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark">
                         <option value="">{{ _('Select a project (optional)') }}</option>
                         {% for project in projects %}
-                        <option value="{{ project.id }}" {% if project_id == project.id %}selected{% endif %}>{{ project.name }}</option>
+                        <option value="{{ project.portal_key }}" {% if project_key == project.portal_key %}selected{% endif %}>{{ project.name }}</option>
                         {% endfor %}
                     </select>
                 </div>

@@ -4,6 +4,7 @@ Provides a simplified interface for clients to view their projects,
 invoices, and time entries. Uses separate authentication from regular users.
 """
 
+import hmac
 import os
 from datetime import date, datetime, timedelta
 
@@ -291,6 +292,19 @@ def get_client_invoice_or_404(client, url_number):
         abort(redirect(url_for("client_portal.invoices")))
     flash(_("Invoice not found."), "error")
     abort(404)
+
+
+def find_client_project(projects, project_key):
+    """One of ``projects`` by the key portal URLs name it with (``Project.portal_key``): its code,
+    or the HMAC token, which stays valid after the project gets a code. Never by row id."""
+    projects = sorted(projects, key=lambda p: p.id)
+    for project in projects:
+        if project.code and project.portal_key == project_key:
+            return project
+    for project in projects:
+        if hmac.compare_digest(project.portal_token, project_key):
+            return project
+    return None
 
 
 def check_client_portal_access():
@@ -895,12 +909,13 @@ def time_entries():
         flash(_("Unable to load client portal data."), "error")
         return redirect(url_for("client_portal.dashboard"))
 
-    # Filter by project if requested
-    project_id = request.args.get("project_id", type=int)
+    # Filter by project if requested (by its portal key; an old ?project_id= is ignored, not looked up)
+    project_key = request.args.get("project", "")
+    selected_project = find_client_project(portal_data["projects"], project_key) if project_key else None
     filtered_entries = portal_data["time_entries"]
 
-    if project_id:
-        filtered_entries = [entry for entry in filtered_entries if entry.project_id == project_id]
+    if selected_project:
+        filtered_entries = [entry for entry in filtered_entries if entry.project_id == selected_project.id]
 
     # Filter by date range if requested
     date_from = request.args.get("date_from")
@@ -925,7 +940,7 @@ def time_entries():
         client=client,
         projects=portal_data["projects"],
         time_entries=filtered_entries,
-        selected_project_id=project_id,
+        selected_project=selected_project,
         date_from=date_from,
         date_to=date_to,
     )
@@ -985,7 +1000,7 @@ def new_issue():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
-        project_id = request.form.get("project_id", type=int)
+        project_key = request.form.get("project", "")
         priority = request.form.get("priority", "medium")
         submitter_name = request.form.get("submitter_name", "").strip()
         submitter_email = request.form.get("submitter_email", "").strip()
@@ -999,16 +1014,17 @@ def new_issue():
                 projects=projects,
                 title=title,
                 description=description,
-                project_id=project_id,
+                project_key=project_key,
                 priority=priority,
                 submitter_name=submitter_name,
                 submitter_email=submitter_email,
             )
 
         # Validate project belongs to client
-        if project_id:
-            project = Project.query.get(project_id)
-            if not project or project.client_id != client.id:
+        project = None
+        if project_key:
+            project = find_client_project(projects, project_key)
+            if not project:
                 flash(_("Invalid project selected."), "error")
                 return render_template(
                     "client_portal/new_issue.html",
@@ -1016,7 +1032,7 @@ def new_issue():
                     projects=projects,
                     title=title,
                     description=description,
-                    project_id=project_id,
+                    project_key=project_key,
                     priority=priority,
                     submitter_name=submitter_name,
                     submitter_email=submitter_email,
@@ -1027,7 +1043,7 @@ def new_issue():
             client_id=client.id,
             title=title,
             description=description if description else None,
-            project_id=project_id,
+            project_id=project.id if project else None,
             priority=priority,
             status="open",
             submitted_by_client=True,
@@ -1045,7 +1061,7 @@ def new_issue():
                 projects=projects,
                 title=title,
                 description=description,
-                project_id=project_id,
+                project_key=project_key,
                 priority=priority,
                 submitter_name=submitter_name,
                 submitter_email=submitter_email,
@@ -1529,8 +1545,8 @@ def invoice_pdf(url_number):
 # ==================== Project Comments ====================
 
 
-@client_portal_bp.route("/client-portal/projects/<int:project_id>/comments", methods=["GET", "POST"])
-def project_comments(project_id):
+@client_portal_bp.route("/client-portal/projects/<project_key>/comments", methods=["GET", "POST"])
+def project_comments(project_key):
     """View and add comments to a project"""
     result = check_client_portal_access()
     if not isinstance(result, Client):
@@ -1538,40 +1554,46 @@ def project_comments(project_id):
     client = result
     require_portal_section(client, "projects")
 
-    project = Project.query.get_or_404(project_id)
-    if project.client_id != client.id:
+    project = find_client_project(Project.query.filter_by(client_id=client.id).all(), project_key)
+    if not project:
+        # Old links carried the row id, which counts every client's projects: any id goes to the
+        # list without being looked up, so trying ids tells nothing.
+        if project_key.isdigit():
+            return redirect(url_for("client_portal.projects"))
         flash(_("Project not found."), "error")
         abort(404)
+    if request.method == "GET" and project_key != project.portal_key:
+        return redirect(url_for("client_portal.project_comments", project_key=project.portal_key))
 
     if request.method == "POST":
         comment_text = request.form.get("comment", "").strip()
         if not comment_text:
             flash(_("Comment cannot be empty."), "error")
-            return redirect(url_for("client_portal.project_comments", project_id=project_id))
+            return redirect(url_for("client_portal.project_comments", project_key=project.portal_key))
 
         # Get contact for comment author (or auto-created portal fallback)
         contact = _resolve_portal_contact(client)
         if not contact:
             flash(_("Unable to post comment. Please contact support."), "error")
-            return redirect(url_for("client_portal.project_comments", project_id=project_id))
+            return redirect(url_for("client_portal.project_comments", project_key=project.portal_key))
 
         # Create comment with client contact
         comment = Comment(
             content=comment_text,
             client_contact_id=contact.id,
-            project_id=project_id,
+            project_id=project.id,
             is_internal=False,  # Client comments are visible
         )
         db.session.add(comment)
         db.session.commit()
 
         flash(_("Comment added successfully."), "success")
-        return redirect(url_for("client_portal.project_comments", project_id=project_id))
+        return redirect(url_for("client_portal.project_comments", project_key=project.portal_key))
 
     # Get all comments for this project (only non-internal or client comments)
     comments = (
         Comment.query.filter(
-            Comment.project_id == project_id, db.or_(Comment.is_internal == False, Comment.is_client_comment == True)
+            Comment.project_id == project.id, db.or_(Comment.is_internal == False, Comment.is_client_comment == True)
         )
         .order_by(Comment.created_at.desc())
         .all()

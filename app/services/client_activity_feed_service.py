@@ -102,7 +102,9 @@ def get_client_activity_feed(
                 "project_name": projects.get(c.project_id) if c.project_id else None,
                 "project_id": c.project_id,
                 "link_url": (
-                    f"/client-portal/projects/{c.project_id}/comments" if c.project_id else "/client-portal/projects"
+                    f"/client-portal/projects/{c.project.portal_key}/comments"
+                    if c.project
+                    else "/client-portal/projects"
                 ),
                 "user_display_name": author_name,
                 "entity_type": "comment",

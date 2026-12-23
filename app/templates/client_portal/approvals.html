@@ -83,7 +83,7 @@
                             <h3 class="text-xl font-bold text-text-light dark:text-text-dark">
                                 <a href="{{ url_for('client_portal.view_approval', approval_id=approval.id) }}"
                                    class="text-primary hover:text-primary/80 hover:underline">
-                                    {{ _('Time Entry') }} #{{ approval.time_entry_id }}
+                                    {{ _('Time Entry') }} · {{ (approval.time_entry.start_time|user_date if approval.time_entry and approval.time_entry.start_time else '') }}
                                 </a>
                             </h3>
                             <p class="text-sm text-text-muted-light dark:text-text-muted-dark">
