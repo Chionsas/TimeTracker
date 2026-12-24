@@ -919,6 +919,42 @@ def view_quote(url_number):
     return render_template("client_portal/quote_detail.html", client=client, quote=quote)
 
 
+@client_portal_bp.route("/client-portal/quotes/<url_number>/pdf")
+def quote_pdf(url_number):
+    """Download the PDF of a quote shown to this client, as staff export it."""
+    result = check_client_portal_access()
+    if not isinstance(result, Client):
+        return result
+    client = result
+    require_portal_section(client, "quotes")
+
+    quote = get_client_quote_or_404(client, url_number)
+
+    import io
+
+    from flask import current_app, send_file
+
+    from app.models import Settings
+
+    settings = Settings.get_settings()
+    try:
+        from app.utils.pdf_generator import QuotePDFGenerator
+
+        pdf_bytes = QuotePDFGenerator(quote, settings=settings, page_size="A4").generate_pdf()
+    except Exception:
+        try:
+            from app.utils.pdf_generator_fallback import QuotePDFGeneratorFallback
+
+            pdf_bytes = QuotePDFGeneratorFallback(quote, settings=settings).generate_pdf()
+        except Exception as exc:
+            current_app.logger.error("Client portal PDF generation failed for quote %s: %s", quote.id, exc)
+            flash(_("PDF generation failed. Please try again later."), "error")
+            return redirect(url_for("client_portal.view_quote", url_number=quote.url_number))
+
+    filename = f"{quote.url_number}.pdf"
+    return send_file(io.BytesIO(pdf_bytes), mimetype="application/pdf", as_attachment=True, download_name=filename)
+
+
 @client_portal_bp.route("/client-portal/time-entries")
 def time_entries():
     """List time entries for the client's projects"""
