@@ -61,6 +61,12 @@ def _quote_form_inventory_context():
     }
 
 
+def _notify_client_quote_shown(quote):
+    from app.services.client_notification_service import notify_quote_shown
+
+    notify_quote_shown(quote)
+
+
 @quotes_bp.route("/quotes")
 @login_required
 def list_quotes():
@@ -148,6 +154,7 @@ def create_quote():
             discount_reason = request.form.get("discount_reason", "").strip()
             coupon_code = request.form.get("coupon_code", "").strip()
             requires_approval = request.form.get("requires_approval") == "true"
+            visible_to_client = request.form.get("visible_to_client") == "on"
 
             current_app.logger.info(
                 "[quotes.create] start user=%s title=%s client_id=%s",
@@ -294,6 +301,7 @@ def create_quote():
                 coupon_code=coupon_code.upper() if coupon_code else None,
                 requires_approval=requires_approval,
             )
+            quote.visible_to_client = visible_to_client
 
             db.session.add(quote)
             db.session.flush()
@@ -463,6 +471,8 @@ def create_quote():
                     **_quote_form_inventory_context(),
                 )
             current_app.logger.info("[quotes.create] committed quote_id=%s", quote.id)
+            if visible_to_client:
+                _notify_client_quote_shown(quote)
 
             step = "post_commit_telemetry"
             log_event(
@@ -646,17 +656,8 @@ def edit_quote(quote_id):
         quote.notes = notes.strip() if notes else None
         quote.terms = terms.strip() if terms else None
         quote.payment_terms = payment_terms.strip() if payment_terms else None
+        became_visible = visible_to_client and not quote.visible_to_client
         quote.visible_to_client = visible_to_client
-
-        # Notify client if quote is made visible
-        if visible_to_client and quote.client_id:
-            try:
-                from app.services.client_notification_service import ClientNotificationService
-
-                notification_service = ClientNotificationService()
-                notification_service.notify_quote_available(quote.id, quote.client_id)
-            except Exception as e:
-                current_app.logger.error(f"Failed to send client notification for quote {quote.id}: {e}", exc_info=True)
 
         # Update discount fields
         quote.discount_type = discount_type if discount_type else None
@@ -904,6 +905,9 @@ def edit_quote(quote_id):
                 **inv,
             )
 
+        if became_visible:
+            _notify_client_quote_shown(quote)
+
         log_event("quote.updated", user_id=current_user.id, quote_id=quote.id, quote_title=title)
         track_event(current_user.id, "quote.updated", {"quote_id": quote.id, "quote_title": title})
 
@@ -934,7 +938,7 @@ def send_quote(quote_id):
         return redirect(url_for("quotes.view_quote", quote_id=quote_id))
 
     try:
-        quote.send()
+        became_visible = quote.send()
     except ValueError as e:
         flash(_("Cannot send quote. Please try again."), "error")
         return redirect(url_for("quotes.view_quote", quote_id=quote_id))
@@ -974,6 +978,9 @@ def send_quote(quote_id):
     if not safe_commit("send_quote", {"quote_id": quote_id}):
         flash(_("Could not send quote due to a database error. Please check server logs."), "error")
         return redirect(url_for("quotes.view_quote", quote_id=quote_id))
+
+    if became_visible:
+        _notify_client_quote_shown(quote)
 
     # Send notifications
     from app.models import User
@@ -1246,16 +1253,6 @@ def upload_attachment(quote_id):
     mime_type = file.content_type or "application/octet-stream"
     description = request.form.get("description", "").strip() or None
     is_visible_to_client = request.form.get("is_visible_to_client", "false").lower() == "true"
-
-    # Notify client if quote is being made visible
-    if is_visible_to_client and not quote.visible_to_client and quote.client_id:
-        try:
-            from app.services.client_notification_service import ClientNotificationService
-
-            notification_service = ClientNotificationService()
-            notification_service.notify_quote_available(quote.id, quote.client_id)
-        except Exception as e:
-            current_app.logger.error(f"Failed to send client notification for quote {quote.id}: {e}", exc_info=True)
 
     # Create attachment record
     attachment = QuoteAttachment(
@@ -2016,10 +2013,12 @@ def bulk_action():
             flash(_("Error duplicating quotes"), "error")
 
     elif action == "mark_sent":
+        shown = []
         for quote in quotes:
             try:
                 if quote.status == "draft" and quote.approval_status != "pending":
-                    quote.send()
+                    if quote.send():
+                        shown.append(quote)
                     success_count += 1
                 else:
                     error_count += 1
@@ -2028,6 +2027,8 @@ def bulk_action():
                 error_count += 1
 
         if safe_commit("bulk_mark_sent", {"count": success_count}):
+            for quote in shown:
+                _notify_client_quote_shown(quote)
             flash(_("Marked %(count)d quote(s) as sent", count=success_count), "success")
             if error_count > 0:
                 flash(_("Could not mark %(count)d quote(s) as sent", count=error_count), "error")

@@ -414,3 +414,16 @@ class ClientNotificationService:
         if unread_only:
             query = query.filter_by(is_read=False)
         return query.order_by(ClientNotification.created_at.desc()).limit(limit).all()
+
+
+def notify_quote_shown(quote) -> None:
+    """Tell the client a quote is there for them: once, when it starts being shown in the portal.
+
+    Called after the commit that shows it; a failure is logged, never raised into that request.
+    """
+    if not quote.client_id:
+        return
+    try:
+        ClientNotificationService().notify_quote_available(quote.id, quote.client_id)
+    except Exception as e:
+        logger.error(f"Failed to send client notification for quote {quote.id}: {e}", exc_info=True)

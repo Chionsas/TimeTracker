@@ -1753,8 +1753,13 @@ Thank you for your interest!
 
         # Mark quote as sent if it's still draft
         if quote.status == "draft":
-            quote.send()
-            db.session.commit()
+            if quote.send():
+                db.session.commit()
+                from app.services.client_notification_service import notify_quote_shown
+
+                notify_quote_shown(quote)
+            else:
+                db.session.commit()
 
         return True, _("Email sent successfully")
     except Exception as e:

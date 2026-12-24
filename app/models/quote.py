@@ -283,12 +283,18 @@ class Quote(db.Model):
         return None
 
     def send(self):
-        """Mark quote as sent"""
+        """Mark quote as sent, and so shown to the client in their portal.
+
+        Returns True when that newly shows it: the caller tells the client, after its commit.
+        """
         if self.requires_approval and self.approval_status != "approved":
             raise ValueError("Quote requires approval before it can be sent")
         self.status = "sent"
         self.sent_at = local_now()
         self.updated_at = local_now()
+        newly_shown = not self.visible_to_client
+        self.visible_to_client = True
+        return newly_shown
 
     def request_approval(self):
         """Request approval for the quote"""

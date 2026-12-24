@@ -237,6 +237,12 @@
                     <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ _('Requires approval before sending') }}</span>
                 </label>
             </div>
+            <div class="mb-4">
+                <label class="flex items-center">
+                    <input type="checkbox" id="visible_to_client" name="visible_to_client" {% if request.form.get('visible_to_client') == 'on' %}checked{% endif %} class="mr-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ _('Visible to client in portal') }}</span>
+                </label>
+            </div>
         </div>
 
         <!-- Additional Information Section -->
