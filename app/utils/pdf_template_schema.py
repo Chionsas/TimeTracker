@@ -126,16 +126,67 @@ def validate_template_json(template_json: Dict[str, Any]) -> tuple[bool, Optiona
     return True, None
 
 
-def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
+# What differs between the invoice and the quote default: titles, labels and the fields they show.
+# A quote renders with its own fields (quote_number, valid_until, client); the invoice ones are
+# not there, and would print as empty values and placeholders.
+_DEFAULT_TEMPLATE_FIELDS = {
+    "invoice": {
+        "title": "INVOICE",
+        "details": [
+            ("Invoice #:", "{{ invoice.display_number }}"),
+            ("Date:", "{{ format_date(invoice.issue_date) if invoice.issue_date else 'N/A' }}"),
+            ("Due Date:", "{{ format_date(invoice.due_date) if invoice.due_date else 'N/A' }}"),
+        ],
+        "client_heading": "Bill To:",
+        "client_name": "{{ invoice.client_name if invoice.client_name else 'Client Name' }}",
+        "client_address": "{{ invoice.client_address if invoice.client_address else 'Client Address' }}",
+        "items": "{{ invoice.all_line_items }}",
+        "totals": [
+            ("Subtotal:", "{{ format_money(invoice.subtotal) if invoice.subtotal else '0.00' }}"),
+            ("Tax:", "{{ format_money(invoice.tax_amount) if invoice.tax_amount else '0.00' }}"),
+            ("Total:", "{{ format_money(invoice.total_amount) if invoice.total_amount else '0.00' }}"),
+        ],
+        "notes": "{{ invoice.notes if invoice.notes else 'Thank you for your business!' }}",
+    },
+    "quote": {
+        "title": "QUOTE",
+        "details": [
+            ("Quote #:", "{{ quote.quote_number }}"),
+            ("Date:", "{{ format_date(quote.created_at) if quote.created_at else '' }}"),
+            ("Valid Until:", "{{ format_date(quote.valid_until) if quote.valid_until else '' }}"),
+        ],
+        "client_heading": "Quote For:",
+        "client_name": "{{ quote.client.name if quote.client else '' }}",
+        "client_address": "{{ quote.client.address if quote.client and quote.client.address else '' }}",
+        "items": "{{ quote.items }}",
+        "totals": [
+            ("Subtotal:", "{{ format_money(quote.subtotal) if quote.subtotal else '0.00' }}"),
+            # Shown only when the quote has a discount, so subtotal and tax still add up to the total.
+            (
+                "{{ 'Discount:' if quote.discount_amount else '' }}",
+                "{{ '-' ~ format_money(quote.discount_value) if quote.discount_amount else '' }}",
+            ),
+            ("Tax:", "{{ format_money(quote.tax_amount) if quote.tax_amount else '0.00' }}"),
+            ("Total:", "{{ format_money(quote.total_amount) if quote.total_amount else '0.00' }}"),
+        ],
+        "notes": "{{ quote.notes if quote.notes else '' }}",
+    },
+}
+
+
+def get_default_template(page_size: str = "A4", document: str = "invoice") -> Dict[str, Any]:
     """
-    Get a default clean and simple template structure for invoices/quotes.
+    Get a default clean and simple template structure for invoices or quotes.
 
     Args:
         page_size: Page size identifier (A4, A5, Letter, etc.)
+        document: "invoice" or "quote"; picks the title, labels and fields
 
     Returns:
         Dictionary containing default template structure with clean layout
     """
+    fields = _DEFAULT_TEMPLATE_FIELDS[document]
+
     # Get page dimensions in points for positioning
     dims_pt = get_page_dimensions_points(page_size)
     page_width_pt = dims_pt["width"]
@@ -153,18 +204,18 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
     client_y = header_y + 80
     table_y = client_y + 60
     totals_y = table_y + 200
-    footer_y = totals_y + 60
+    footer_y = totals_y + 20 * len(fields["totals"])  # below the last total
 
     # Build elements list
     elements = []
 
-    # Header: Title (works for both invoice and quote)
+    # Header: Title
     elements.append(
         {
             "type": "text",
             "x": margin_pt,
             "y": header_y + 10,
-            "text": "INVOICE",
+            "text": fields["title"],
             "width": 300,
             "style": {"font": "Helvetica-Bold", "size": 28, "color": "#000000", "align": "left"},
         }
@@ -195,11 +246,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
 
     # Invoice/Quote details (right side, no box - cleaner)
     details_x = page_width_pt - margin_pt - 200
-    detail_items = [
-        ("Invoice #:", "{{ invoice.display_number }}", header_y + 30),
-        ("Date:", "{{ format_date(invoice.issue_date) if invoice.issue_date else 'N/A' }}", header_y + 50),
-        ("Due Date:", "{{ format_date(invoice.due_date) if invoice.due_date else 'N/A' }}", header_y + 70),
-    ]
+    detail_items = [(label, value, header_y + 30 + 20 * i) for i, (label, value) in enumerate(fields["details"])]
 
     for label, value, y_pos in detail_items:
         # Label
@@ -231,7 +278,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
             "type": "text",
             "x": margin_pt,
             "y": client_y,
-            "text": "Bill To:",
+            "text": fields["client_heading"],
             "width": 300,
             "style": {"font": "Helvetica-Bold", "size": 10, "color": "#000000", "align": "left"},
         }
@@ -242,7 +289,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
             "type": "text",
             "x": margin_pt,
             "y": client_y + 20,
-            "text": "{{ invoice.client_name if invoice.client_name else 'Client Name' }}",
+            "text": fields["client_name"],
             "width": 300,
             "style": {"font": "Helvetica", "size": 10, "color": "#000000", "align": "left"},
         }
@@ -253,7 +300,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
             "type": "text",
             "x": margin_pt,
             "y": client_y + 40,
-            "text": "{{ invoice.client_address if invoice.client_address else 'Client Address' }}",
+            "text": fields["client_address"],
             "width": 300,
             "style": {"font": "Helvetica", "size": 10, "color": "#000000", "align": "left"},
         }
@@ -272,7 +319,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
                 {"header": "Unit Price", "width": 110, "field": "unit_price", "align": "right"},
                 {"header": "Total", "width": 110, "field": "total_amount", "align": "right"},
             ],
-            "data": "{{ invoice.all_line_items }}",
+            "data": fields["items"],
             "row_template": {
                 "description": "{{ item.description }}",
                 "quantity": "{{ item.quantity }}",
@@ -291,10 +338,10 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
     # Totals section (right-aligned, no separator lines)
     totals_x = page_width_pt - margin_pt - 200
 
+    # 20pt apart, and the total 5pt further down
+    last = len(fields["totals"]) - 1
     total_items = [
-        ("Subtotal:", "{{ format_money(invoice.subtotal) if invoice.subtotal else '0.00' }}", totals_y),
-        ("Tax:", "{{ format_money(invoice.tax_amount) if invoice.tax_amount else '0.00' }}", totals_y + 20),
-        ("Total:", "{{ format_money(invoice.total_amount) if invoice.total_amount else '0.00' }}", totals_y + 45),
+        (label, value, totals_y + 20 * i + (5 if i == last else 0)) for i, (label, value) in enumerate(fields["totals"])
     ]
 
     for label, value, y_pos in total_items:
@@ -307,8 +354,8 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
                 "text": label,
                 "width": 100,
                 "style": {
-                    "font": "Helvetica-Bold" if "Total:" in label else "Helvetica",
-                    "size": 11 if "Total:" in label else 10,
+                    "font": "Helvetica-Bold" if label == "Total:" else "Helvetica",
+                    "size": 11 if label == "Total:" else 10,
                     "color": "#000000",
                     "align": "right",
                 },
@@ -323,8 +370,8 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
                 "text": value,
                 "width": 90,
                 "style": {
-                    "font": "Helvetica-Bold" if "Total:" in label else "Helvetica",
-                    "size": 11 if "Total:" in label else 10,
+                    "font": "Helvetica-Bold" if label == "Total:" else "Helvetica",
+                    "size": 11 if label == "Total:" else 10,
                     "color": "#000000",
                     "align": "right",
                 },
@@ -338,7 +385,7 @@ def get_default_template(page_size: str = "A4") -> Dict[str, Any]:
                 "type": "text",
                 "x": margin_pt,
                 "y": footer_y,
-                "text": "{{ invoice.notes if invoice.notes else 'Thank you for your business!' }}",
+                "text": fields["notes"],
                 "width": usable_width,
                 "style": {"font": "Helvetica", "size": 9, "color": "#666666", "align": "left"},
             }

@@ -1857,6 +1857,11 @@ class QuotePDFGenerator:
         # Store template as instance variable for use in format_date
         self.template = template
 
+        # Earlier versions saved the invoice default here; it prints a quote as an empty invoice.
+        if template.holds_invoice_default():
+            template.ensure_template_json()
+            template_json_raw_from_db = template.template_json
+
         debug_print(f"[DEBUG] Retrieved quote template: page_size={template.page_size}, id={template.id}")
         template_json_to_use = template_json_raw_from_db if template_json_raw_from_db else template.template_json
         template_json_length = len(template_json_to_use) if template_json_to_use else 0
@@ -1957,7 +1962,7 @@ class QuotePDFGenerator:
                     # Fall back to generating default in memory if parsing fails
                     from app.utils.pdf_template_schema import get_default_template
 
-                    template_json_dict = get_default_template(self.page_size)
+                    template_json_dict = get_default_template(self.page_size, "quote")
             else:
                 # Fallback: generate default in memory if ensure_template_json() didn't work
                 current_app.logger.warning(
@@ -1965,7 +1970,7 @@ class QuotePDFGenerator:
                 )
                 from app.utils.pdf_template_schema import get_default_template
 
-                template_json_dict = get_default_template(self.page_size)
+                template_json_dict = get_default_template(self.page_size, "quote")
 
         # Always use ReportLab template renderer with JSON
         debug_print(f"[DEBUG] Using ReportLab template renderer for page size {self.page_size}")
@@ -2042,6 +2047,7 @@ class QuotePDFGenerator:
             "total_amount",
             "discount_type",
             "discount_amount",
+            "discount_value",
             "discount_reason",
             "coupon_code",
             "currency_code",

@@ -604,7 +604,7 @@ class QuotePDFTemplate(db.Model):
 
             from app.utils.pdf_template_schema import get_default_template
 
-            default_json = get_default_template(page_size)
+            default_json = get_default_template(page_size, "quote")
             template = cls(
                 page_size=page_size,
                 template_json=json.dumps(default_json),
@@ -658,11 +658,29 @@ class QuotePDFTemplate(db.Model):
 
         self.template_json = json.dumps(template_dict) if template_dict else None
 
+    def holds_invoice_default(self):
+        """True when template_json is the invoice default layout, as earlier versions saved here.
+
+        That layout reads invoice fields a quote does not have: its PDF said "INVOICE", with an
+        empty number, "Client Name" placeholders and no items. It is nobody's design.
+        """
+        import json
+
+        from app.utils.pdf_template_schema import get_default_template
+
+        try:
+            return bool(self.template_json) and json.loads(self.template_json) == get_default_template(self.page_size)
+        except (TypeError, ValueError):
+            return False
+
     def ensure_template_json(self):
         """Ensure template has valid JSON, generate if missing"""
         import json
 
         from flask import current_app
+
+        if self.holds_invoice_default():
+            self.template_json = None
 
         # First check if template_json exists and is not empty
         if self.template_json and self.template_json.strip():
@@ -699,7 +717,7 @@ class QuotePDFTemplate(db.Model):
 
         from app.utils.pdf_template_schema import get_default_template
 
-        default_json = get_default_template(self.page_size)
+        default_json = get_default_template(self.page_size, "quote")
         self.template_json = json.dumps(default_json)
         try:
             db.session.commit()

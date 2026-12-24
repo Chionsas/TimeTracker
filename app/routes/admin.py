@@ -2977,7 +2977,7 @@ def quote_pdf_layout():
             )
             from app.utils.pdf_template_schema import get_default_template
 
-            template_json_dict = get_default_template(page_size)
+            template_json_dict = get_default_template(page_size, "quote")
             template_json = json.dumps(template_json_dict)
             element_count = len(template_json_dict.get("elements", []))
             current_app.logger.info(
@@ -3171,7 +3171,7 @@ def quote_pdf_layout_reset():
     template.design_json = ""
 
     # Regenerate default JSON template
-    default_json = get_default_template(page_size)
+    default_json = get_default_template(page_size, "quote")
     template.template_json = json.dumps(default_json)
     template.updated_at = datetime.utcnow()
 
