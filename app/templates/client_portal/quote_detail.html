@@ -132,12 +132,18 @@
     </div>
     {% endif %}
 
-    <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark flex flex-col sm:flex-row gap-4 justify-end">
-        <a href="{{ url_for('client_portal.quote_pdf', url_number=quote.url_number) }}"
-           class="inline-flex items-center justify-center px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors">
-            <i class="fas fa-file-pdf mr-2"></i>
-            {{ _('Download PDF') }}
-        </a>
+    <div class="mt-6 pt-6 border-t border-border-light dark:border-border-dark">
+        <div class="flex flex-col sm:flex-row gap-4 justify-end">
+            <a href="{{ url_for('client_portal.quote_pdf', url_number=quote.url_number) }}"
+               class="inline-flex items-center justify-center px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors">
+                <i class="fas fa-file-pdf mr-2"></i>
+                {{ _('Download PDF') }}
+            </a>
+            <a href="{{ url_for('client_portal.quotes') }}"
+               class="inline-flex items-center justify-center px-6 py-3 bg-secondary-200 hover:bg-secondary-300 dark:bg-secondary-700 dark:hover:bg-secondary-600 text-secondary-900 dark:text-secondary-100 font-medium rounded-lg transition-colors">
+                {{ _('Back to Quotes') }}
+            </a>
+        </div>
     </div>
 
     {% if quote.status in ['draft', 'sent'] and not quote.is_expired %}
@@ -170,10 +176,6 @@
                         class="inline-flex items-center justify-center px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg">
                     <i class="fas fa-times-circle mr-2"></i>{{ _('Reject Quote') }}
                 </button>
-                <a href="{{ url_for('client_portal.quotes') }}"
-                   class="inline-flex items-center justify-center px-6 py-3 bg-secondary-200 hover:bg-secondary-300 dark:bg-secondary-700 dark:hover:bg-secondary-600 text-secondary-900 dark:text-secondary-100 font-medium rounded-lg">
-                    {{ _('Back to Quotes') }}
-                </a>
             </div>
         </form>
         <script src="{{ url_for('static', filename='js/signature_pad.js') }}"></script>
