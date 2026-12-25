@@ -107,10 +107,29 @@ def test_export_without_a_designed_layout_prints_the_quote(admin_authenticated_c
     assert "QUO-2026-0007" in text and "Design work" in text
 
 
+def _invoice_default_as_saved(renames):
+    text = json.dumps(get_default_template("A4"))
+    for new, old in renames:
+        text = text.replace(new, old)
+    return text
+
+
+# The invoice default as versions since 2026-01-13 saved it in the quote layout.
+_SAVED_INVOICE_DEFAULTS = {
+    "since 2026-11-28": [],
+    "2026-02-07 to 2026-11-28": [("{{ invoice.display_number }}", "{{ invoice.invoice_number }}")],
+    "2026-01-13 to 2026-02-07": [
+        ("{{ invoice.display_number }}", "{{ invoice.invoice_number }}"),
+        ("{{ invoice.all_line_items }}", "{{ invoice.items }}"),
+    ],
+}
+
+
 @pytest.mark.routes
-def test_a_saved_invoice_default_is_replaced_by_the_quote_default(admin_authenticated_client, quote):
+@pytest.mark.parametrize("renames", _SAVED_INVOICE_DEFAULTS.values(), ids=_SAVED_INVOICE_DEFAULTS.keys())
+def test_a_saved_invoice_default_is_replaced_by_the_quote_default(admin_authenticated_client, quote, renames):
     template = QuotePDFTemplate.get_template("A4")
-    template.template_json = json.dumps(get_default_template("A4"))  # what earlier versions saved
+    template.template_json = _invoice_default_as_saved(renames)
     db.session.commit()
 
     response = admin_authenticated_client.get(f"/quotes/{quote.id}/export-pdf")

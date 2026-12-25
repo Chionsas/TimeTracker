@@ -658,8 +658,15 @@ class QuotePDFTemplate(db.Model):
 
         self.template_json = json.dumps(template_dict) if template_dict else None
 
+    # Field renames in the invoice default since 2026-01-13, newest first. Undoing them in turn
+    # gives each invoice default an earlier version may have saved here.
+    _INVOICE_DEFAULT_RENAMES = (
+        ("{{ invoice.display_number }}", "{{ invoice.invoice_number }}"),
+        ("{{ invoice.all_line_items }}", "{{ invoice.items }}"),
+    )
+
     def holds_invoice_default(self):
-        """True when template_json is the invoice default layout, as earlier versions saved here.
+        """True when template_json is an invoice default layout, as earlier versions saved here.
 
         That layout reads invoice fields a quote does not have: its PDF said "INVOICE", with an
         empty number, "Client Name" placeholders and no items. It is nobody's design.
@@ -669,9 +676,17 @@ class QuotePDFTemplate(db.Model):
         from app.utils.pdf_template_schema import get_default_template
 
         try:
-            return bool(self.template_json) and json.loads(self.template_json) == get_default_template(self.page_size)
+            stored = json.loads(self.template_json) if self.template_json else None
         except (TypeError, ValueError):
             return False
+        default = json.dumps(get_default_template(self.page_size))
+        if stored == json.loads(default):
+            return True
+        for new, old in self._INVOICE_DEFAULT_RENAMES:
+            default = default.replace(new, old)
+            if stored == json.loads(default):
+                return True
+        return False
 
     def ensure_template_json(self):
         """Ensure template has valid JSON, generate if missing"""
