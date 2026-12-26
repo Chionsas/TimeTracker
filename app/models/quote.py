@@ -658,9 +658,22 @@ class QuotePDFTemplate(db.Model):
 
         self.template_json = json.dumps(template_dict) if template_dict else None
 
-    # Field renames in the invoice default since 2026-01-13, newest first. Undoing them in turn
-    # gives each invoice default an earlier version may have saved here.
+    # Changes to the invoice default's fields since 2026-01-13, newest first. Undoing them in turn
+    # gives each invoice default an earlier version may have saved here. The first three are the
+    # zero-totals fix (2026-12-26).
     _INVOICE_DEFAULT_RENAMES = (
+        (
+            "{{ format_money(invoice.subtotal or 0) }}",
+            "{{ format_money(invoice.subtotal) if invoice.subtotal else '0.00' }}",
+        ),
+        (
+            "{{ format_money(invoice.tax_amount or 0) }}",
+            "{{ format_money(invoice.tax_amount) if invoice.tax_amount else '0.00' }}",
+        ),
+        (
+            "{{ format_money(invoice.total_amount or 0) }}",
+            "{{ format_money(invoice.total_amount) if invoice.total_amount else '0.00' }}",
+        ),
         ("{{ invoice.display_number }}", "{{ invoice.invoice_number }}"),
         ("{{ invoice.all_line_items }}", "{{ invoice.items }}"),
     )

@@ -142,9 +142,9 @@ _DEFAULT_TEMPLATE_FIELDS = {
         "client_address": "{{ invoice.client_address if invoice.client_address else 'Client Address' }}",
         "items": "{{ invoice.all_line_items }}",
         "totals": [
-            ("Subtotal:", "{{ format_money(invoice.subtotal) if invoice.subtotal else '0.00' }}"),
-            ("Tax:", "{{ format_money(invoice.tax_amount) if invoice.tax_amount else '0.00' }}"),
-            ("Total:", "{{ format_money(invoice.total_amount) if invoice.total_amount else '0.00' }}"),
+            ("Subtotal:", "{{ format_money(invoice.subtotal or 0) }}"),
+            ("Tax:", "{{ format_money(invoice.tax_amount or 0) }}"),
+            ("Total:", "{{ format_money(invoice.total_amount or 0) }}"),
         ],
         "notes": "{{ invoice.notes if invoice.notes else 'Thank you for your business!' }}",
     },
@@ -160,14 +160,14 @@ _DEFAULT_TEMPLATE_FIELDS = {
         "client_address": "{{ quote.client.address if quote.client and quote.client.address else '' }}",
         "items": "{{ quote.items }}",
         "totals": [
-            ("Subtotal:", "{{ format_money(quote.subtotal) if quote.subtotal else '0.00' }}"),
+            ("Subtotal:", "{{ format_money(quote.subtotal or 0) }}"),
             # Shown only when the quote has a discount, so subtotal and tax still add up to the total.
             (
                 "{{ 'Discount:' if quote.discount_amount else '' }}",
                 "{{ '-' ~ format_money(quote.discount_value) if quote.discount_amount else '' }}",
             ),
-            ("Tax:", "{{ format_money(quote.tax_amount) if quote.tax_amount else '0.00' }}"),
-            ("Total:", "{{ format_money(quote.total_amount) if quote.total_amount else '0.00' }}"),
+            ("Tax:", "{{ format_money(quote.tax_amount or 0) }}"),
+            ("Total:", "{{ format_money(quote.total_amount or 0) }}"),
         ],
         "notes": "{{ quote.notes if quote.notes else '' }}",
     },

@@ -86,6 +86,22 @@ def test_the_quote_default_shows_the_quote(quote):
     assert not any(t in texts for t in ("Client Name", "Client Address", "N/A"))
 
 
+def test_zero_tax_is_written_as_money(quote):
+    quote.tax_rate = Decimal("0")
+    quote.calculate_totals()
+    db.session.commit()
+
+    from app.models import Settings
+    from app.utils.pdf_generator import QuotePDFGenerator
+
+    generator = QuotePDFGenerator(quote, settings=Settings.get_settings())
+    zero = generator._prepare_quote_template_context()["format_money"](0)
+    texts = _texts(quote)
+
+    assert zero != "0.00" and zero in texts
+    assert "0.00" not in texts
+
+
 def test_without_a_discount_the_row_stays_empty(quote):
     quote.discount_amount = None
     quote.calculate_totals()
@@ -114,22 +130,15 @@ def _invoice_default_as_saved(renames):
     return text
 
 
-# The invoice default as versions since 2026-01-13 saved it in the quote layout.
-_SAVED_INVOICE_DEFAULTS = {
-    "since 2026-11-28": [],
-    "2026-02-07 to 2026-11-28": [("{{ invoice.display_number }}", "{{ invoice.invoice_number }}")],
-    "2026-01-13 to 2026-02-07": [
-        ("{{ invoice.display_number }}", "{{ invoice.invoice_number }}"),
-        ("{{ invoice.all_line_items }}", "{{ invoice.items }}"),
-    ],
-}
+# Undoing the first n changes to the invoice default gives what an earlier version saved.
+_RENAMES = QuotePDFTemplate._INVOICE_DEFAULT_RENAMES
 
 
 @pytest.mark.routes
-@pytest.mark.parametrize("renames", _SAVED_INVOICE_DEFAULTS.values(), ids=_SAVED_INVOICE_DEFAULTS.keys())
-def test_a_saved_invoice_default_is_replaced_by_the_quote_default(admin_authenticated_client, quote, renames):
+@pytest.mark.parametrize("undone", range(len(_RENAMES) + 1))
+def test_a_saved_invoice_default_is_replaced_by_the_quote_default(admin_authenticated_client, quote, undone):
     template = QuotePDFTemplate.get_template("A4")
-    template.template_json = _invoice_default_as_saved(renames)
+    template.template_json = _invoice_default_as_saved(_RENAMES[:undone])
     db.session.commit()
 
     response = admin_authenticated_client.get(f"/quotes/{quote.id}/export-pdf")
