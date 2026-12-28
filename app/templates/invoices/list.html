@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/cards.html" import info_card %}
+{% from "components/cards.html" import currency_amounts, info_card %}
 {% from "components/ui.html" import page_header, breadcrumb_nav, button, filter_badge %}
 
 {% block content %}
@@ -21,11 +21,15 @@
 ) }}
 
 {% set _inv_period_label = summary.period_label if summary is defined and summary.period_label is defined else _('All time') %}
+{% macro _inv_amounts(key) -%}
+{%- if summary.by_currency|length > 1 %}{{ currency_amounts(summary.by_currency, key) }}
+{%- else %}{% for code, row in summary.by_currency.items() %}{{ row[key]|format_currency(code) }}{% else %}{{ 0|format_currency }}{% endfor %}{% endif -%}
+{%- endmacro %}
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-    {{ info_card(_("Total Invoiced"), summary.total_amount|format_currency, _inv_period_label) }}
-    {{ info_card(_("Total Paid"), summary.paid_amount|format_currency, _inv_period_label) }}
-    {{ info_card(_("Outstanding"), summary.outstanding_amount|format_currency, _inv_period_label) }}
-    {{ info_card(_("Overdue"), summary.overdue_amount|format_currency, _inv_period_label) }}
+    {{ info_card(_("Total Invoiced"), _inv_amounts('total_amount'), _inv_period_label) }}
+    {{ info_card(_("Total Paid"), _inv_amounts('paid_amount'), _inv_period_label) }}
+    {{ info_card(_("Outstanding"), _inv_amounts('outstanding_amount'), _inv_period_label) }}
+    {{ info_card(_("Overdue"), _inv_amounts('overdue_amount'), _inv_period_label) }}
 </div>
 <p class="text-xs text-text-muted-light dark:text-text-muted-dark -mt-4 mb-6">{{ _('Summary covers all invoices (all-time), not the current filter.') }}</p>
 
@@ -62,7 +66,7 @@
                 <button type="button" onclick="filterByStatus('issued')" class="status-filter-btn px-3 py-1.5 rounded-lg text-sm transition-colors {% if request.args.get('status') == 'issued' %}bg-teal-600 text-white{% else %}bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-800{% endif %}" data-status="issued">
                     <i class="fas fa-lock mr-1"></i>{{ _('Issued') }}
                 </button>
-                <button type="button" onclick="filterByStatus('sent')" class="status-filter-btn px-3 py-1.5 rounded-lg text-sm transition-colors {% if request.args.get('status') == 'sent' %}bg-indigo-500 text-white{% else %}bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200 dark:hover:bg-indigo-800{% endif %}" data-status="sent">
+                <button type="button" onclick="filterByStatus('sent')" class="status-filter-btn px-3 py-1.5 rounded-lg text-sm transition-colors {% if request.args.get('status') == 'sent' %}bg-primary-500 text-white{% else %}bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 hover:bg-primary-200 dark:hover:bg-primary-800{% endif %}" data-status="sent">
                     <i class="fas fa-paper-plane mr-1"></i>{{ _('Sent') }}
                 </button>
                 <button type="button" onclick="filterByStatus('paid')" class="status-filter-btn px-3 py-1.5 rounded-lg text-sm transition-colors {% if request.args.get('status') == 'paid' %}bg-emerald-500 text-white{% else %}bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-800{% endif %}" data-status="paid">

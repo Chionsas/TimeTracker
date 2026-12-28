@@ -230,7 +230,9 @@ def test_every_layout_loads_the_catalog():
         if "/email" in path.as_posix():
             continue
         text = path.read_text(encoding="utf-8")
-        if "<html" not in text or "<script src=" not in text:
+        # escape-html.js shows no text, so a page with only that script needs no catalogue
+        scripts = [src for src in re.findall(r"<script src=[^>]*", text) if "escape-html.js" not in src]
+        if "<html" not in text or not scripts:
             continue
         if "partials/_i18n.html" not in text and "partials/_head.html" not in text:
             missing.append(path.as_posix())

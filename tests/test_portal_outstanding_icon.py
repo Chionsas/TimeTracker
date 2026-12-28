@@ -39,7 +39,7 @@ def render_stats(app, unpaid):
             total_projects=0,
             total_hours=0,
             total_invoices=1,
-            unpaid_invoice_amount=unpaid,
+            unpaid_by_currency={"EUR": {"unpaid": unpaid}},
             display_currency="EUR",
         )
 

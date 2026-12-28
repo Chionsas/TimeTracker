@@ -106,6 +106,19 @@ def test_interest_is_on_what_is_still_owed_and_not_before_the_due_date(app, user
     assert not_due.late_fee_amount == Decimal("0.00")
 
 
+def test_a_level_sent_before_the_due_date_takes_no_day_off_the_interest(app, user, test_client, time_freezer):
+    due = date(2026, 3, 15)
+    invoice = _invoice(user, test_client, "INV-1", due=due)
+    _interest_policy(-5, 10)
+
+    for day in (due - timedelta(days=3), due + timedelta(days=10)):
+        time_freezer(f"{day} 09:00:00")
+        reminders.process_due_reminders(today=day)
+
+    db.session.refresh(invoice)
+    assert invoice.late_fee_amount == Decimal("10.00")
+
+
 def _with_goods_and_discount(user, client, **discount):
     invoice = _invoice(user, client, "INV-1")
     invoice.tax_rate = Decimal("21")

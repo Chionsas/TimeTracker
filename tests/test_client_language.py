@@ -171,7 +171,7 @@ def test_portal_stat_cards_count_nouns_in_lithuanian(app, count, projects, invoi
             total_projects=count,
             total_hours=0,
             total_invoices=count,
-            unpaid_invoice_amount=0,
+            unpaid_by_currency={},
             display_currency="EUR",
         )
     assert f">{projects}<" in html

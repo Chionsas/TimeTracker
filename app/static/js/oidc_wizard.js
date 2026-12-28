@@ -280,7 +280,7 @@
         } else {
             let errorDetails = '';
             if (!result.dns_resolved) {
-                errorDetails += '<p class="mt-2"><strong>' + gettext('DNS Resolution:') + '</strong> ' + gettext('Failed to resolve %(host)s', {host: result.hostname}) + '</p>';
+                errorDetails += '<p class="mt-2"><strong>' + gettext('DNS Resolution:') + '</strong> ' + gettext('Failed to resolve %(host)s', {host: escapeHtml(result.hostname)}) + '</p>';
             }
             if (result.error) {
                 errorDetails += '<p class="mt-2"><strong>' + gettext('Error:') + '</strong> ' + escapeHtml(result.error) + '</p>';
@@ -402,8 +402,7 @@
     }
 
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        // Quotes too: the result is also used inside attributes.
+        return String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     }
 })();

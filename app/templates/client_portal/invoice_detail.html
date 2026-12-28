@@ -146,7 +146,7 @@
             </a>
             {% if invoice.payment_status != 'fully_paid' %}
             <a href="{{ url_for('client_portal.pay_invoice', url_number=invoice.url_number) }}"
-               class="inline-flex items-center justify-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors">
+               class="inline-flex items-center justify-center px-6 py-3 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition-colors">
                 <i class="fas fa-credit-card mr-2"></i>
                 {{ _('Pay Invoice') }}
             </a>

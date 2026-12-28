@@ -133,6 +133,9 @@ def _process_invoice(invoice, today, db, InvoiceReminderSchedule, InvoiceEmail) 
         if existing and existing.last_sent_at is not None:
             continue  # already sent – idempotent
 
+        # Read before this level is marked as sent below
+        days_charged = _interest_days_charged(invoice, policy)
+
         # Send email
         success = _send_reminder_email(invoice, level)
 
@@ -163,12 +166,7 @@ def _process_invoice(invoice, today, db, InvoiceReminderSchedule, InvoiceEmail) 
                 db.session.add(ie)
 
         # Apply late fee (once per level, idempotent via last_sent_at check above)
-        _apply_late_fee(
-            invoice,
-            level,
-            days_since_due,
-            _interest_charged_through(invoice, levels, level, days_since_due, InvoiceReminderSchedule),
-        )
+        _apply_late_fee(invoice, level, days_since_due, days_charged)
 
         try:
             db.session.commit()
@@ -267,28 +265,30 @@ def _send_reminder_email(invoice, level) -> bool:
         return False
 
 
-def _interest_charged_through(invoice, levels, level, days_since_due: int, InvoiceReminderSchedule) -> int:
-    """Days overdue that the earlier interest levels of this invoice have already charged.
+def _interest_days_charged(invoice, policy) -> int:
+    """Return how many overdue days the annual-interest levels already sent have charged."""
+    from app.models.payments import InvoiceReminderSchedule
+    from app.utils.timezone import utc_to_local
 
-    A level charges interest up to the day it fires, which is later than its offset when the policy
-    was applied to an invoice already overdue, so the day comes from when the level was sent.
-    """
-    interest_offsets = {
-        lv.days_offset for lv in levels if lv.late_fee_type == "percent_annual" and lv.days_offset != level.days_offset
-    }
-    if not interest_offsets or not invoice.due_date:
+    offsets = [
+        lv.days_offset for lv in policy.levels if lv.late_fee_type == "percent_annual" and (lv.late_fee_value or 0) > 0
+    ]
+    rows = InvoiceReminderSchedule.query.filter(
+        InvoiceReminderSchedule.invoice_id == invoice.id,
+        InvoiceReminderSchedule.days_offset.in_(offsets),
+        InvoiceReminderSchedule.last_sent_at.isnot(None),
+    ).all()
+    if not rows:
         return 0
-    charged = 0
-    for row in InvoiceReminderSchedule.query.filter_by(invoice_id=invoice.id).all():
-        if row.days_offset in interest_offsets and row.last_sent_at is not None:
-            charged = max(charged, (row.last_sent_at.date() - invoice.due_date).days)
-    return max(0, min(charged, days_since_due))
+    last_charged = utc_to_local(max(row.last_sent_at for row in rows)).date()
+    # A level sent before the due date has charged nothing
+    return max((last_charged - invoice.due_date).days, 0)
 
 
-def _apply_late_fee(invoice, level, days_since_due: int, interest_charged_through: int = 0) -> None:
+def _apply_late_fee(invoice, level, days_since_due: int, days_charged: int = 0) -> None:
     """Add a late fee to invoice.late_fee_amount based on the level config.
 
-    Interest is charged for each day overdue once: a level adds the days since the level before it.
+    days_charged: overdue days that earlier annual-interest levels have charged.
     """
     if not level.late_fee_type or level.late_fee_value is None:
         return
@@ -312,8 +312,8 @@ def _apply_late_fee(invoice, level, days_since_due: int, interest_charged_throug
             - Decimal(str(invoice.amount_paid or 0))
             - Decimal(str(invoice.credits_total or 0))
         )
-        # Days overdue not charged yet; none before the due date
-        days = days_since_due - interest_charged_through
+        # Charge each overdue day once: only the days since the previous interest level, none before the due date
+        days = days_since_due - days_charged
         if days <= 0 or base <= 0:
             return
         interest = (base * daily_rate * days).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

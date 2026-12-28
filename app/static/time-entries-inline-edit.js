@@ -104,7 +104,7 @@
     if (window.toastManager && typeof window.toastManager.error === 'function') {
       window.toastManager.error(msg || gettext('Error'), gettext('Error'), 4000);
     } else {
-      alert(msg || gettext('Error'));
+      window.ttAlert(msg || gettext('Error'), { variant: 'danger' });
     }
   }
 
