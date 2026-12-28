@@ -41117,6 +41117,10 @@ msgstr "Pranešk apie problemas, siūlyk funkcijas, prisidėk."
 msgid "GitHub Issues"
 msgstr "GitHub Issues"
 
+#: app/templates/main/about.html:268
+msgid "Made in Belgium by DryTrix"
+msgstr "Sukūrė „DryTrix“ Belgijoje"
+
 #: app/templates/main/dashboard.html:17
 #, python-format
 msgid "Logged %(duration)s on %(project)s"
