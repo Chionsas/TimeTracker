@@ -895,3 +895,13 @@
 </tr>
 {% endfor %}
 {% endmacro %}
+
+{# The text of an invoice or quote line as the PDF prints it: the first line, and what follows smaller under it.
+   One element, as the cells of a card table on a phone put their children side by side. #}
+{% macro line_text(text) %}
+{% set parts = (text or '').strip().split('\n', 1) %}
+<div>
+    <div>{{ parts[0] }}</div>
+    {% if parts[1:] %}<div class="text-sm text-text-muted-light dark:text-text-muted-dark whitespace-pre-line">{{ parts[1].strip() }}</div>{% endif %}
+</div>
+{% endmacro %}

@@ -1,5 +1,5 @@
 {% extends "client_portal/base.html" %}
-{% from "components/ui.html" import page_header %}
+{% from "components/ui.html" import line_text, page_header %}
 
 {% block title %}{{ invoice.display_number }} - {{ _('Client Portal') }}{% endblock %}
 
@@ -63,27 +63,27 @@
                 <tbody>
                     {% for item in invoice.items %}
                     <tr class="border-b border-border-light dark:border-border-dark">
-                        <td class="p-3" data-label="{{ _('Description') }}">{{ item.description }}</td>
+                        <td class="p-3" data-label="{{ _('Description') }}">{{ line_text(item.description) }}</td>
                         <td class="p-3" data-label="{{ _('Quantity') }}">{{ "%.2f"|format(item.quantity)|locale_decimal }}</td>
-                        <td class="p-3" data-label="{{ _('Unit Price') }}">{{ item.unit_price|format_currency(invoice.currency_code) }}</td>
-                        <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ item.total_amount|format_currency(invoice.currency_code) }}</td>
+                        <td class="p-3" data-label="{{ _('Unit Price') }}"><span>{{ item.unit_price|format_currency(invoice.currency_code) }}</span></td>
+                        <td class="p-3 font-medium" data-label="{{ _('Total') }}"><span>{{ item.total_amount|format_currency(invoice.currency_code) }}</span></td>
                     </tr>
                     {% endfor %}
                     {# Goods and billed expenses are in the totals too #}
                     {% for good in invoice.extra_goods %}
                     <tr class="border-b border-border-light dark:border-border-dark">
-                        <td class="p-3" data-label="{{ _('Description') }}">{{ good.name }}</td>
+                        <td class="p-3" data-label="{{ _('Description') }}">{{ line_text(good.name ~ '\n' ~ (good.description or '')) }}</td>
                         <td class="p-3" data-label="{{ _('Quantity') }}">{{ "%.2f"|format(good.quantity)|locale_decimal }}</td>
-                        <td class="p-3" data-label="{{ _('Unit Price') }}">{{ good.unit_price|format_currency(invoice.currency_code) }}</td>
-                        <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ good.total_amount|format_currency(invoice.currency_code) }}</td>
+                        <td class="p-3" data-label="{{ _('Unit Price') }}"><span>{{ good.unit_price|format_currency(invoice.currency_code) }}</span></td>
+                        <td class="p-3 font-medium" data-label="{{ _('Total') }}"><span>{{ good.total_amount|format_currency(invoice.currency_code) }}</span></td>
                     </tr>
                     {% endfor %}
                     {% for expense in invoice.expenses %}
                     <tr class="border-b border-border-light dark:border-border-dark">
-                        <td class="p-3" data-label="{{ _('Description') }}">{{ expense.title }}</td>
+                        <td class="p-3" data-label="{{ _('Description') }}">{{ line_text(expense.title ~ '\n' ~ (expense.description or '')) }}</td>
                         <td class="p-3" data-label="{{ _('Quantity') }}">{{ "%.2f"|format(1)|locale_decimal }}</td>
-                        <td class="p-3" data-label="{{ _('Unit Price') }}">{{ expense.total_amount|format_currency(invoice.currency_code) }}</td>
-                        <td class="p-3 font-medium" data-label="{{ _('Total') }}">{{ expense.total_amount|format_currency(invoice.currency_code) }}</td>
+                        <td class="p-3" data-label="{{ _('Unit Price') }}"><span>{{ expense.total_amount|format_currency(invoice.currency_code) }}</span></td>
+                        <td class="p-3 font-medium" data-label="{{ _('Total') }}"><span>{{ expense.total_amount|format_currency(invoice.currency_code) }}</span></td>
                     </tr>
                     {% endfor %}
                 </tbody>

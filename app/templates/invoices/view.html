@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from 'components/ui.html' import page_header %}
+{% from 'components/ui.html' import line_text, page_header %}
 
 {% block content %}
 {% set actions %}
@@ -279,7 +279,7 @@
             <tbody>
                 {% for item in invoice.items %}
                 <tr class="border-b border-border-light dark:border-border-dark">
-                    <td class="p-2">{{ item.description }}</td>
+                    <td class="p-2">{{ line_text(item.description) }}</td>
                     <td class="p-2">{{ "%.2f"|format(item.quantity)|locale_decimal }}</td>
                     <td class="p-2">{{ item.unit_price|format_currency(invoice.currency_code) }}</td>
                     <td class="p-2">{{ item.total_amount|format_currency(invoice.currency_code) }}</td>
