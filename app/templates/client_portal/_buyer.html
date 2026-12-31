@@ -1,0 +1,15 @@
+{# Who an invoice or a quote is for, as its PDF prints it (buyer_details): the address on one line. An address
+   that has the company code in it keeps that on a line of its own. #}
+{% set code = _('Registration number') %}
+{% set place = namespace(all=[]) %}
+<p class="font-medium">{{ buyer.name }}</p>
+<div class="text-sm text-text-muted-light dark:text-text-muted-dark">
+    {% if buyer.registration_number %}<p>{{ code }} {{ buyer.registration_number }}</p>{% endif %}
+    {% if buyer.vat_number %}<p>{{ _('VAT ID') }} {{ buyer.vat_number }}</p>{% endif %}
+    {% for part in buyer.address.splitlines() if part.strip() %}
+    {% if part.strip().startswith(code) %}<p>{{ part.strip() }}</p>{% else %}{% set place.all = place.all + [part.strip()] %}{% endif %}
+    {% endfor %}
+    {% if place.all %}<p>{{ place.all|join(', ') }}</p>{% endif %}
+    {% if buyer.email %}<p>{{ buyer.email }}</p>{% endif %}
+    {% if buyer.phone %}<p>{{ buyer.phone }}</p>{% endif %}
+</div>

@@ -1,4 +1,4 @@
-"""The invoice page in the portal shows the lines as the PDF prints them."""
+"""The invoice page in the portal shows the lines and the buyer as the PDF prints them."""
 
 import re
 from datetime import date
@@ -52,3 +52,45 @@ def test_what_follows_the_first_line_is_smaller_under_it(app, client, user, proj
     small = re.findall(r'<div class="text-sm [^"]*whitespace-pre-line">([^<]*)</div>', html)
     assert small == ["&lt;b&gt;One&lt;/b&gt;\nTwo", "2026-12-12 – 2027-01-12"]
     assert all(f"<div>{first}</div>" in html for first in ("Work", "Plain", "Server"))
+
+
+def _buyer_block(app, **details):
+    from types import SimpleNamespace
+
+    from flask import render_template
+
+    buyer = dict(name="", registration_number="", vat_number="", address="", email="", phone="")
+    with app.test_request_context():
+        html = render_template("client_portal/_buyer.html", buyer=SimpleNamespace(**{**buyer, **details}))
+    return re.findall(r"<p[^>]*>([^<]*)</p>", html)
+
+
+@pytest.mark.unit
+def test_the_buyer_is_the_one_the_pdf_names(app):
+    assert _buyer_block(
+        app,
+        name="Acme UAB",
+        registration_number="123",
+        vat_number="LT1",
+        address="Street 1\r\n12345 City",
+        email="a@acme.example",
+        phone="+370 600 00000",
+    ) == [
+        "Acme UAB",
+        "Registration number 123",
+        "VAT ID LT1",
+        "Street 1, 12345 City",
+        "a@acme.example",
+        "+370 600 00000",
+    ]
+    # An address with the company code in it
+    assert _buyer_block(app, name="Acme", address="Registration number 123\nStreet 1\nCity") == [
+        "Acme",
+        "Registration number 123",
+        "Street 1, City",
+    ]
+
+
+@pytest.mark.unit
+def test_the_buyer_block_escapes(app):
+    assert _buyer_block(app, name="<b>x</b>", address="<i>\ny") == ["&lt;b&gt;x&lt;/b&gt;", "&lt;i&gt;, y"]

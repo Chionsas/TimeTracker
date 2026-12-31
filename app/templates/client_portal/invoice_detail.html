@@ -21,13 +21,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div>
             <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-2">{{ _('Client') }}</h3>
-            <p class="font-medium">{{ invoice.client_name }}</p>
-            {% if invoice.client_email %}
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">{{ invoice.client_email }}</p>
-            {% endif %}
-            {% if invoice.client_address %}
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark whitespace-pre-line">{{ invoice.client_address }}</p>
-            {% endif %}
+            {% include "client_portal/_buyer.html" %}
         </div>
         <div>
             <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-2">{{ _('Invoice Details') }}</h3>

@@ -863,7 +863,11 @@ def view_invoice(url_number):
     # Verify invoice belongs to this client
     invoice = get_client_invoice_or_404(client, url_number)
 
-    return render_template("client_portal/invoice_detail.html", client=client, invoice=invoice)
+    from app.utils.invoice_pdf_html import buyer_details
+
+    return render_template(
+        "client_portal/invoice_detail.html", client=client, invoice=invoice, buyer=buyer_details(invoice)
+    )
 
 
 @client_portal_bp.route("/client-portal/quotes")
@@ -917,7 +921,9 @@ def view_quote(url_number):
 
     quote = get_client_quote_or_404(client, url_number)
 
-    return render_template("client_portal/quote_detail.html", client=client, quote=quote)
+    from app.utils.invoice_pdf_html import buyer_details
+
+    return render_template("client_portal/quote_detail.html", client=client, quote=quote, buyer=buyer_details(quote))
 
 
 @client_portal_bp.route("/client-portal/quotes/<url_number>/pdf")

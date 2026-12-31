@@ -301,7 +301,7 @@ def _seller(settings) -> SimpleNamespace:
     )
 
 
-def _buyer(invoice) -> SimpleNamespace:
+def buyer_details(invoice) -> SimpleNamespace:
     """Who is billed: the invoice's Bill to legal entity (its snapshot) when there is one, else the client."""
     client = getattr(invoice, "client", None)
     custom = getattr(client, "custom_fields", None) or {}
@@ -373,7 +373,7 @@ def build_quote_context(quote, settings=None, sending=False) -> Dict[str, Any]:
             payment_terms=quote.payment_terms or "", **{name: getattr(quote, name, None) for name in shown}
         ),
         "seller": _seller(settings),
-        "buyer": _buyer(quote),
+        "buyer": buyer_details(quote),
         "payment_details": (getattr(settings, "company_bank_info", "") or "").strip(),
         "rows": rows,
         "show_hours": any(r.is_hours for r in rows),
@@ -426,7 +426,7 @@ def build_context(invoice, settings=None, sending=False) -> Dict[str, Any]:
         "document": "invoice",
         "invoice": InvoicePdfView(invoice, settings),
         "seller": _seller(settings),
-        "buyer": _buyer(invoice),
+        "buyer": buyer_details(invoice),
         "payment_details": (payment_details or "").strip(),
         "rows": rows,
         "show_hours": any(r.is_hours for r in rows),

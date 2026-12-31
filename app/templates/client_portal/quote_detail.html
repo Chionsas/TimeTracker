@@ -21,13 +21,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div>
             <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-2">{{ _('Client') }}</h3>
-            <p class="font-medium">{{ quote.client.name if quote.client else 'N/A' }}</p>
-            {% if quote.client and quote.client.email %}
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark">{{ quote.client.email }}</p>
-            {% endif %}
-            {% if quote.client and quote.client.address %}
-            <p class="text-sm text-text-muted-light dark:text-text-muted-dark whitespace-pre-line">{{ quote.client.address }}</p>
-            {% endif %}
+            {% include "client_portal/_buyer.html" %}
         </div>
         <div>
             <h3 class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-2">{{ _('Quote Details') }}</h3>
