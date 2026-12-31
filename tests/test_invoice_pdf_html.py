@@ -132,6 +132,14 @@ def test_buyer_comes_from_bill_to_snapshot(app):
 
 
 @pytest.mark.unit
+def test_buyer_has_the_clients_phone(app):
+    with app.app_context():
+        with_phone = ipdf.build_context(_invoice(client=NS(phone="+370 600 00000")), _settings())["buyer"]
+        without = ipdf.build_context(_invoice(client=NS(phone=None)), _settings())["buyer"]
+    assert (with_phone.phone, without.phone) == ("+370 600 00000", "")
+
+
+@pytest.mark.unit
 def test_sandbox_blocks_python_internals(app):
     with app.app_context(), pytest.raises(ipdf.TemplateError):
         ipdf.render_html_source("{{ ''.__class__.__mro__[1].__subclasses__() }}", {})

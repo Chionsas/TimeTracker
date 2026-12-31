@@ -73,6 +73,7 @@ TEMPLATE_VARIABLES = [
     ("buyer.country", "Client country code"),
     ("buyer.address", "Client address"),
     ("buyer.email", "Client e-mail"),
+    ("buyer.phone", "Client phone"),
     ("buyer.bank_info", "Client bank details (client custom field bank_details)"),
     (
         "rows",
@@ -326,6 +327,7 @@ def _buyer(invoice) -> SimpleNamespace:
         country=pick(snap.get("country"), getattr(client, "country", None)),
         address=pick(snap.get("address"), getattr(invoice, "client_address", None), getattr(client, "address", None)),
         email=pick(snap.get("email"), getattr(invoice, "client_email", None), getattr(client, "email", None)),
+        phone=pick(getattr(client, "phone", None)),
         bank_info=pick(custom.get("bank_details")),
     )
 
