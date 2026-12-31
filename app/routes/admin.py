@@ -1,7 +1,9 @@
 import os
+import re
 import time
 import uuid
 from datetime import datetime
+from email.utils import parseaddr
 
 import requests
 from flask import (
@@ -5944,6 +5946,11 @@ def save_email_config():
 
     data = request.get_json() or {}
 
+    # A bare address, or a name with it: Company <noreply@yourdomain.com>
+    default_sender = data.get("default_sender", "").strip()
+    if default_sender and not re.fullmatch(r"[^@\s]+@[^@\s]+", parseaddr(default_sender)[1]):
+        return jsonify({"success": False, "message": _("Invalid email address")}), 400
+
     current_app.logger.info(f"[EMAIL CONFIG] Saving email configuration by user {current_user.username}")
 
     # Get settings
@@ -5963,7 +5970,7 @@ def save_email_config():
         settings.set_secret("mail_password", password)
         current_app.logger.info("[EMAIL CONFIG] Password updated")
 
-    settings.mail_default_sender = data.get("default_sender", "").strip()
+    settings.mail_default_sender = default_sender
     test_recipient = data.get("test_recipient", "").strip()
     if test_recipient and "@" not in test_recipient:
         return jsonify({"success": False, "message": _("Invalid test recipient email address")}), 400

@@ -74,7 +74,8 @@
             <!-- Default Sender -->
             <div>
                 <label for="mailDefaultSender" class="form-label">{{ _('Default Sender') }} *</label>
-                <input type="email" id="mailDefaultSender" class="form-input" placeholder="noreply@yourdomain.com" required>
+                {# Not type="email": a name may come first, as in Company <noreply@yourdomain.com> #}
+                <input type="text" id="mailDefaultSender" class="form-input" placeholder="Company &lt;noreply@yourdomain.com&gt;" required>
             </div>
 
             <!-- Test recipient (SMTP test + invoice template test) -->

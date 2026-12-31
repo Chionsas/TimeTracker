@@ -188,3 +188,17 @@ def admin_user(app):
         db.session.commit()
         db.session.refresh(user)
         return user
+
+
+@pytest.mark.parametrize(
+    "sender, code",
+    [("a@b.example", 200), ("C6S.dev <a@b.example>", 200), ("C6S.dev", 400), ("C6S.dev <a@>", 400), ("a b@c", 400)],
+)
+def test_the_sender_may_have_a_name(client, admin_user, sender, code):
+    from app.models import Settings
+
+    with client.session_transaction() as sess:
+        sess["_user_id"] = str(admin_user.id)
+    body = {"enabled": False, "server": "smtp.example", "default_sender": sender}
+    assert client.post("/admin/email/configure", json=body).status_code == code
+    assert (Settings.get_settings().mail_default_sender == sender) is (code == 200)
