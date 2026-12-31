@@ -106,3 +106,16 @@ def test_the_editor_previews_on_a_quote(admin_authenticated_client, quote):
     page = admin_authenticated_client.get("/admin/invoice-templates/builtin/simple").get_data(as_text=True)
 
     assert f'value="quote:{quote.id}"' in page
+
+
+def test_a_seal_depends_on_the_text_and_the_servers_secret(app, quote, monkeypatch):
+    def sealed(text):
+        return render_invoice_html("{{ seal('" + text + "') }}", quote, strict=True)
+
+    first = sealed("INV-1|100.00")
+
+    assert len(first) == 64 and first == sealed("INV-1|100.00")
+    assert first != sealed("INV-1|100.01")
+    assert app.config["SECRET_KEY"] not in first
+    monkeypatch.setitem(app.config, "SECRET_KEY", "another-secret")
+    assert first != sealed("INV-1|100.00")

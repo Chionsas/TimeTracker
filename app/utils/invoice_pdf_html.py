@@ -17,6 +17,8 @@ Safety: templates are written by admins and may be uploaded as files, so
 from __future__ import annotations
 
 import difflib
+import hashlib
+import hmac
 import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -94,6 +96,11 @@ TEMPLATE_VARIABLES = [
     ("doc_date(d)", "Date as 30/10/2026; doc_date(d, '%d.%m.%Y') for another format"),
     ("lines(text)", "Text with its line breaks kept"),
     ("paragraphs(text)", "Blank line = new paragraph"),
+    (
+        "seal(text)",
+        "64 hex digits that only this server can work out for the text (HMAC with its secret key), "
+        "e.g. to draw or print something a changed copy can't match",
+    ),
 ]
 
 
@@ -149,6 +156,12 @@ def text_paragraphs(value: Any) -> Markup:
     text = str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
     blocks = [b for b in re.split(r"\n\s*\n", text) if b.strip()]
     return Markup("").join(Markup("<p>") + text_lines(b) + Markup("</p>") for b in blocks)
+
+
+def seal(text: Any) -> str:
+    """HMAC-SHA256 of ``text`` under the app's SECRET_KEY, as hex. A new SECRET_KEY changes every seal."""
+    key = hmac.new(str(current_app.config["SECRET_KEY"]).encode(), b"document-seal", hashlib.sha256).digest()
+    return hmac.new(key, str(text).encode(), hashlib.sha256).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -335,6 +348,7 @@ def _helpers(document, sending) -> Dict[str, Any]:
         "doc_date": format_doc_date,
         "lines": text_lines,
         "paragraphs": text_paragraphs,
+        "seal": seal,
     }
 
 
