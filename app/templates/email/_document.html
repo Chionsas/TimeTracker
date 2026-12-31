@@ -16,6 +16,7 @@
         .rows td:first-child { color: #576a79; padding-right: 24px; }
         .rows td:last-child { text-align: right; }
         .rows .total td { color: #3d2508; font-weight: 700; font-size: 19px; border-bottom: 0; }
+        a { color: #0084c7; }
         .message { white-space: pre-line; }
     </style>
 </head>
@@ -28,6 +29,7 @@
     <p>{% block intro %}{% endblock %}</p>
     {% if custom_message %}<p class="message">{{ custom_message }}</p>{% endif %}
     <table class="rows">{% block rows %}{% endblock %}</table>
+    {% if portal_path %}<p><a href="{{ url_for('client_portal.login', _external=True).split('/client-portal/')[0] }}{{ portal_path }}">{{ _('Client Portal') }}</a></p>{% endif %}
     {% block after %}{% endblock %}
     <p class="muted">{{ company_name }}</p>
 </body>

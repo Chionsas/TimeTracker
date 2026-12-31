@@ -48,6 +48,11 @@ TEMPLATE_VARIABLES = [
     ("invoice.issue_date", "Issue date (use doc_date)"),
     ("invoice.due_date", "Due date (use doc_date)"),
     ("invoice.status", "Status"),
+    (
+        "portal_path",
+        "Path of the document's page in the client portal, e.g. /client-portal/invoices/7; "
+        "empty if the client can't open it there",
+    ),
     ("seller.name", "Our company or legal entity"),
     ("seller.tax_id", "Our tax ID (VAT number, else registration number)"),
     ("seller.vat_number", "Our VAT number"),
@@ -316,12 +321,15 @@ def is_quote(document) -> bool:
     return hasattr(document, "quote_number")
 
 
-def _helpers() -> Dict[str, Any]:
+def _helpers(document, sending) -> Dict[str, Any]:
     from flask_babel import get_locale
+
+    from app.utils.portal_links import portal_path
 
     locale = get_locale()
     return {
         "lang": locale.language if locale else "en",
+        "portal_path": portal_path(document, sending),
         "money": format_amount,
         "qty": format_quantity,
         "doc_date": format_doc_date,
@@ -330,7 +338,7 @@ def _helpers() -> Dict[str, Any]:
     }
 
 
-def build_quote_context(quote, settings=None) -> Dict[str, Any]:
+def build_quote_context(quote, settings=None, sending=False) -> Dict[str, Any]:
     """A quote under the names invoices use, so a template can print both."""
     if settings is None:
         from app.models import Settings
@@ -363,13 +371,13 @@ def build_quote_context(quote, settings=None) -> Dict[str, Any]:
         "total": _to_decimal(quote.total_amount),
         "payment_purpose": "",
         "terms": quote.terms or "",
-        **_helpers(),
+        **_helpers(quote, sending),
     }
 
 
-def build_context(invoice, settings=None) -> Dict[str, Any]:
+def build_context(invoice, settings=None, sending=False) -> Dict[str, Any]:
     if is_quote(invoice):
-        return build_quote_context(invoice, settings)
+        return build_quote_context(invoice, settings, sending)
     if settings is None:
         from app.models import Settings
 
@@ -416,7 +424,7 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
         "total": total,
         "payment_purpose": getattr(invoice, "notes", None) or "",
         "terms": terms,
-        **_helpers(),
+        **_helpers(invoice, sending),
     }
 
 
@@ -578,17 +586,18 @@ def html_to_pdf(html: str, settings=None) -> bytes:
     return HTML(string=html, base_url=ASSET_BASE, url_fetcher=fetcher).write_pdf()
 
 
-def render_invoice_html(source: str, invoice, settings=None, strict: bool = False) -> str:
+def render_invoice_html(source: str, invoice, settings=None, strict: bool = False, sending: bool = False) -> str:
     """``invoice`` may be a quote. Rendered in the client's language, whoever asks for the PDF."""
     from app.utils.i18n_helpers import client_locale
 
     client = getattr(invoice, "client", None)
     with client_locale(client if hasattr(client, "preferred_language") else None):
-        return render_html_source(source, build_context(invoice, settings), strict=strict)
+        return render_html_source(source, build_context(invoice, settings, sending), strict=strict)
 
 
-def render_invoice_pdf(source: str, invoice, settings=None) -> bytes:
-    html = render_invoice_html(source, invoice, settings)
+def render_invoice_pdf(source: str, invoice, settings=None, sending: bool = False) -> bytes:
+    """``sending``: for the mail that sends the document (see app/utils/portal_links.py)."""
+    html = render_invoice_html(source, invoice, settings, sending=sending)
     return html_to_pdf(html, settings)
 
 

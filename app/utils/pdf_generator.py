@@ -308,6 +308,7 @@ class InvoicePDFGenerator:
         self.invoice = invoice
         self.settings = seller_settings_for(invoice, settings or Settings.get_settings())
         self.page_size = page_size or "A4"
+        self.sending = False  # True for the PDF of the mail that sends the document
 
     def generate_pdf(self):
         """Generate PDF content and return as bytes using ReportLab"""
@@ -326,7 +327,7 @@ class InvoicePDFGenerator:
         if not _resolved.is_visual:
             from app.utils.invoice_pdf_html import render_invoice_pdf
 
-            return render_invoice_pdf(_resolved.html, self.invoice, self.settings)
+            return render_invoice_pdf(_resolved.html, self.invoice, self.settings, sending=self.sending)
 
         def debug_print(msg):
             """Print debug message to stdout with immediate flush for Docker visibility"""
@@ -1784,6 +1785,7 @@ class QuotePDFGenerator:
         self.quote = quote
         self.settings = settings or Settings.get_settings()
         self.page_size = page_size or "A4"
+        self.sending = False  # True for the PDF of the mail that sends the document
 
     def generate_pdf(self):
         """Generate PDF content and return as bytes using ReportLab"""
@@ -1799,7 +1801,7 @@ class QuotePDFGenerator:
         if not _resolved.is_visual:
             from app.utils.invoice_pdf_html import render_invoice_pdf
 
-            return render_invoice_pdf(_resolved.html, self.quote, self.settings)
+            return render_invoice_pdf(_resolved.html, self.quote, self.settings, sending=self.sending)
 
         def debug_print(msg):
             """Print debug message to stdout with immediate flush for Docker visibility"""

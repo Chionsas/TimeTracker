@@ -10,6 +10,7 @@ from flask_mail import Mail, Message
 
 from app import db
 from app.utils.i18n_helpers import in_client_locale
+from app.utils.portal_links import portal_path
 from app.utils.safe_template_render import render_sandboxed_string
 from app.utils.urls import safe_external_url_for
 
@@ -818,6 +819,7 @@ def _build_invoice_email_payload(invoice, email_template_id=None, custom_message
 
         settings = Settings.get_settings()
         pdf_generator = InvoicePDFGenerator(invoice, settings=settings, page_size="A4")
+        pdf_generator.sending = True
         pdf_bytes = pdf_generator.generate_pdf()
         if not pdf_bytes:
             raise ValueError("PDF generator returned None")
@@ -942,7 +944,11 @@ Invoice Details:
 
         try:
             html_body = render_template(
-                "email/invoice.html", invoice=invoice, company_name=company_name, custom_message=custom_message
+                "email/invoice.html",
+                invoice=invoice,
+                company_name=company_name,
+                custom_message=custom_message,
+                portal_path=portal_path(invoice, sending=True),
             )
         except Exception as template_error:
             current_app.logger.warning(f"[INVOICE EMAIL] HTML template not available: {template_error}")
@@ -1639,6 +1645,7 @@ def send_quote_email(quote, recipient_email, sender_user=None, custom_message=No
 
                 settings = Settings.get_settings()
                 pdf_generator = QuotePDFGenerator(quote, settings=settings, page_size="A4")
+                pdf_generator.sending = True
                 pdf_bytes = pdf_generator.generate_pdf()
             except ImportError:
                 # Fallback to simple PDF generation
@@ -1705,7 +1712,11 @@ Thank you for your interest!
         html_body = None
         try:
             html_body = render_template(
-                "email/quote.html", quote=quote, company_name=company_name, custom_message=custom_message
+                "email/quote.html",
+                quote=quote,
+                company_name=company_name,
+                custom_message=custom_message,
+                portal_path=portal_path(quote, sending=True),
             )
         except Exception as template_error:
             current_app.logger.warning(f"[QUOTE EMAIL] HTML template not available: {template_error}")
