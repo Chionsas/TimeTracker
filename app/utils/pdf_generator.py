@@ -2051,7 +2051,6 @@ class QuotePDFGenerator:
             "discount_reason",
             "coupon_code",
             "currency_code",
-            "notes",
             "terms",
             "valid_until",
             "created_at",
@@ -2061,6 +2060,10 @@ class QuotePDFGenerator:
                 setattr(quote_wrapper, attr, getattr(self.quote, attr))
             except AttributeError:
                 pass
+
+        # A quote's notes are internal ("not visible to client"), and this PDF goes to the client.
+        # Blank rather than left out of the layouts: saved ones, the default's copy too, may print them.
+        quote_wrapper.notes = ""
 
         # Convert relationships to lists
         try:
@@ -2296,6 +2299,7 @@ class QuotePDFGenerator:
                     pass
         # Override with converted lists
         quote_data.items = quote_items
+        quote_data.notes = ""  # internal, see _prepare_quote_template_context
 
         # Load decorative images
         try:

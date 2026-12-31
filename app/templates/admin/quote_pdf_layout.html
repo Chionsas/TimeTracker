@@ -1675,10 +1675,6 @@
                 <i class="fas fa-calculator"></i>
                 <span>{{ _('Total Amount') }}</span>
             </div>
-            <div class="element-item" data-type="notes">
-                <i class="fas fa-sticky-note"></i>
-                <span>{{ _('Notes') }}</span>
-            </div>
             <div class="element-item" data-type="terms">
                 <i class="fas fa-file-contract"></i>
                 <span>{{ _('Terms') }}</span>
@@ -1797,10 +1793,6 @@
                     <div class="variable-item" data-variable="invoice.currency_code">
                         <div class="variable-name">{{ '{{' }} invoice.currency_code {{ '}}' }}</div>
                         <div class="variable-desc">{{ _('Currency code (EUR, USD, etc)') }}</div>
-                    </div>
-                    <div class="variable-item" data-variable="invoice.notes">
-                        <div class="variable-name">{{ '{{' }} invoice.notes {{ '}}' }}</div>
-                        <div class="variable-desc">{{ _('Quote notes') }}</div>
                     </div>
                     <div class="variable-item" data-variable="invoice.terms">
                         <div class="variable-name">{{ '{{' }} invoice.terms {{ '}}' }}</div>
@@ -2574,7 +2566,6 @@ async function initializePDFEditor() {
         'subtotal': { text: 'Subtotal: {{ format_money(quote.subtotal) }}', fontSize: 14 },
         'tax': { text: 'Tax ({{ quote.tax_rate }}%): {{ format_money(quote.tax_amount) }}', fontSize: 14 },
         'totals': { text: 'Total: {{ format_money(quote.total_amount) }}', fontSize: 16, fontStyle: 'bold' },
-        'notes': { text: 'Notes: {{ quote.notes }}', fontSize: 11 },
         'terms': { text: 'Terms: {{ quote.terms }}', fontSize: 10 },
 
         // Quote specific
@@ -7611,8 +7602,7 @@ table tr:last-child td {
         // Bank Info (right side)
         addElement('bank-info', 320, 635);
 
-        // ========== NOTES & TERMS ==========
-        addElement('notes', 40, 738);
+        // ========== TERMS ==========
         addElement('terms', 40, 768);
 
         // ========== FOOTER ==========

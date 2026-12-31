@@ -4343,7 +4343,6 @@ def quote_pdf_layout_preview():
         "valid_until",
         "sent_at",
         "accepted_at",
-        "notes",
         "terms",
         "payment_terms",
         "created_at",
@@ -4354,6 +4353,8 @@ def quote_pdf_layout_preview():
             setattr(quote_wrapper, attr, getattr(quote, attr))
         except AttributeError:
             current_app.logger.debug("Quote preview wrapper missing attribute %s", attr, exc_info=True)
+
+    quote_wrapper.notes = ""  # internal: the PDF leaves them blank too
 
     # Copy relationship attributes (project, client)
     try:

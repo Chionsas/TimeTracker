@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- A quote's internal notes ("not visible to client") are no longer printed on its PDF, which clients get by e-mail. The default layout printed them, and the layout designer offered them; layouts already saved now leave them blank.
+
 ## [5.26.0] - 2026-12-30
 
 ### Added
