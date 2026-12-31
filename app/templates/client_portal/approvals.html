@@ -146,10 +146,10 @@
                         </div>
                     </div>
 
-                    {% if approval.time_entry.description %}
+                    {% if approval.time_entry.notes %}
                     <div class="mb-4 p-4 bg-background-light dark:bg-background-dark rounded-lg border border-border-light dark:border-border-dark">
                         <p class="text-sm font-medium text-text-muted-light dark:text-text-muted-dark mb-1">{{ _('Description') }}</p>
-                        <p class="text-sm text-text-light dark:text-text-dark">{{ approval.time_entry.description }}</p>
+                        <p class="text-sm text-text-light dark:text-text-dark">{{ approval.time_entry.notes }}</p>
                     </div>
                     {% endif %}
                     {% endif %}

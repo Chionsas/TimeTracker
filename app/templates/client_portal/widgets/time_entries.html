@@ -51,8 +51,8 @@
                         </span>
                     </td>
                     <td class="py-3 px-4">
-                        <p class="text-sm text-text-light dark:text-text-dark max-w-xs truncate" title="{{ entry.description or '-' }}">
-                            {{ entry.description[:50] if entry.description else '-' }}{% if entry.description and entry.description|length > 50 %}...{% endif %}
+                        <p class="text-sm text-text-light dark:text-text-dark max-w-xs truncate" title="{{ entry.notes or '-' }}">
+                            {{ entry.notes[:50] if entry.notes else '-' }}{% if entry.notes and entry.notes|length > 50 %}...{% endif %}
                         </p>
                     </td>
                 </tr>

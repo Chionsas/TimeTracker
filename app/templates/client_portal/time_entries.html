@@ -124,9 +124,9 @@
                         </span>
                     </td>
                     <td class="py-4 px-6">
-                        <p class="text-sm text-text-light dark:text-text-dark max-w-md line-clamp-2" title="{{ entry.description or '-' }}">
-                            {% if entry.description %}
-                                {{ entry.description }}
+                        <p class="text-sm text-text-light dark:text-text-dark max-w-md">
+                            {% if entry.notes %}
+                                {{ entry.notes }}
                             {% else %}
                                 <span class="text-text-muted-light dark:text-text-muted-dark italic">-</span>
                             {% endif %}
