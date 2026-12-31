@@ -7,7 +7,7 @@ It uses SQLAlchemy event listeners to capture create, update, and delete operati
 
 import logging
 
-from flask import has_request_context, request
+from flask import g, has_request_context, request
 from flask_login import current_user
 from sqlalchemy import event
 from sqlalchemy import inspect as sqlalchemy_inspect
@@ -114,6 +114,10 @@ _SENSITIVE_FIELD_SUFFIXES = (
 def get_current_user_id():
     """Get the current user ID, handling cases where user might not be authenticated"""
     try:
+        # A request with an API token acts as the token's user; there is no login session then
+        api_user = g.get("api_user") if has_request_context() else None
+        if api_user is not None:
+            return api_user.id
         if has_request_context() and current_user.is_authenticated:
             return current_user.id
     except Exception:

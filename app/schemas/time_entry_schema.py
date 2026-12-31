@@ -116,6 +116,11 @@ class TimeEntryUpdateSchema(Schema):
     paid = fields.Bool(allow_none=True)
     invoice_number = fields.Str(allow_none=True, validate=validate.Length(max=100))
     custom_fields = fields.Dict(keys=fields.Str(), values=fields.Raw(), allow_none=True)
+    reason = fields.Str(
+        allow_none=True,
+        validate=validate.Length(max=500),
+        metadata={"description": "Why the entry is changed, for its history."},
+    )
 
 
 class TimerStartSchema(Schema):

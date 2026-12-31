@@ -47,9 +47,10 @@ class ClientService:
         address: Optional[str] = None,
         default_hourly_rate: Optional[Decimal] = None,
         custom_fields: Optional[Dict[str, Any]] = None,
+        **details,
     ) -> Dict[str, Any]:
         """
-        Create a new client.
+        Create a new client. ``details``: any other column of the client (street, preferred_language, …).
 
         Returns:
             dict with 'success', 'message', and 'client' keys
@@ -70,6 +71,7 @@ class ClientService:
             custom_fields=custom_fields,
             created_by=created_by,
         )
+        self.client_repo.update(client, **details)
 
         if not safe_commit("create_client", {"name": name, "created_by": created_by}):
             return {

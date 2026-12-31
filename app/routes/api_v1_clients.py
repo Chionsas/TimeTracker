@@ -13,6 +13,44 @@ from app.utils.api_responses import error_response, forbidden_response, validati
 
 api_v1_clients_bp = Blueprint("api_v1_clients", __name__, url_prefix="/api/v1")
 
+# Text columns a request may set besides name, email, phone and address, with their longest value
+_DETAIL_FIELDS = {
+    "description": None,
+    "contact_person": 200,
+    "street": 255,
+    "postcode": 32,
+    "city": 100,
+    "country": 2,
+    "vat_id": 50,
+}
+
+
+def _client_details(data):
+    """({column: value}, {field: [error]}) for the optional client columns in a request body."""
+    values, errors = {}, {}
+    for field, longest in _DETAIL_FIELDS.items():
+        if field not in data:
+            continue
+        value = data[field]
+        if value is not None and not isinstance(value, str):
+            errors[field] = [f"{field} must be a string"]
+            continue
+        value = (value or "").strip() or None
+        if value and longest and len(value) > longest:
+            errors[field] = [f"{field} must be at most {longest} characters"]
+        elif field == "country" and value and (len(value) != 2 or not value.isalpha()):
+            errors[field] = ["country must be an ISO 3166-1 alpha-2 code"]
+        else:
+            values[field] = value.upper() if field == "country" and value else value
+    if "preferred_language" in data:
+        code = data["preferred_language"] or None
+        languages = current_app.config.get("LANGUAGES", {})
+        if code is not None and code not in languages:
+            errors["preferred_language"] = [f"preferred_language must be one of: {', '.join(languages)}"]
+        else:
+            values["preferred_language"] = code
+    return values, errors
+
 
 @api_v1_clients_bp.route("/clients", methods=["GET"])
 @require_api_token("read:clients")
@@ -79,6 +117,9 @@ def create_client():
             errors={"name": ["Client name is required"]},
             message="Client name is required",
         )
+    details, errors = _client_details(data)
+    if errors:
+        return validation_error_response(errors=errors, message="Invalid client details")
     client_service = ClientService()
     result = client_service.create_client(
         name=data["name"],
@@ -89,6 +130,7 @@ def create_client():
         address=data.get("address"),
         default_hourly_rate=Decimal(str(data["default_hourly_rate"])) if data.get("default_hourly_rate") else None,
         custom_fields=data.get("custom_fields"),
+        **details,
     )
     if not result.get("success"):
         return error_response(result.get("message", "Could not create client"), status_code=400)
@@ -296,7 +338,9 @@ def update_client_api(client_id):
         return err
 
     data = request.get_json() or {}
-    allowed = {}
+    allowed, errors = _client_details(data)
+    if errors:
+        return validation_error_response(errors=errors, message="Invalid client details")
     for field in ("name", "email", "company", "phone", "address"):
         if field in data:
             allowed[field] = data[field]

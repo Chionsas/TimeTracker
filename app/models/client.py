@@ -325,6 +325,7 @@ class Client(db.Model):
             "pec_email": getattr(self, "pec_email", None),
             "codice_fiscale": getattr(self, "codice_fiscale", None),
             "provincia": getattr(self, "provincia", None),
+            "preferred_language": self.preferred_language,
             "default_hourly_rate": str(self.default_hourly_rate) if self.default_hourly_rate else None,
             "billable": bool(getattr(self, "billable", True)),
             "status": self.status,

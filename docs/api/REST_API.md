@@ -900,10 +900,28 @@ POST /api/v1/clients
 {
   "name": "Acme Corp",
   "email": "contact@acme.com",
-  "company": "Acme Corporation",
-  "phone": "+1-555-0123"
+  "phone": "+1-555-0123",
+  "address": "1 Main Street\n12345 Springfield",
+  "street": "1 Main Street",
+  "postcode": "12345",
+  "city": "Springfield",
+  "country": "US",
+  "vat_id": "US123456789",
+  "contact_person": "Jane Doe",
+  "description": "Support contract",
+  "preferred_language": "en",
+  "default_hourly_rate": 80
 }
 ```
+
+Only `name` is required. `country` is an ISO 3166-1 alpha-2 code and `preferred_language` one of the configured languages; anything else returns `400`. `PUT`/`PATCH /api/v1/clients/{id}` takes the same fields.
+
+#### Client legal entities
+```
+GET/POST /api/v1/clients/{client_id}/legal-entities
+PUT/PATCH/DELETE /api/v1/clients/{client_id}/legal-entities/{id}
+```
+Scopes: `read:clients` / `write:clients`; the Client legal entities module must be on. Fields: `legal_name` (required), `registration_number`, `vat_number`, `country`, `address`, `email`, `status` (`active` or `archived`). An entity that invoices use cannot be deleted (`409`), only archived.
 
 ### CRM — Deals, Leads, Contacts
 
@@ -1281,8 +1299,8 @@ Scopes: `read:invoices` / `write:invoices` (see [API_TOKEN_SCOPES.md](API_TOKEN_
 |--------|------|-------|-------|
 | `GET` | `/invoices` | `read:invoices` | List (paginated; optional `status`); includes `currency_code` |
 | `GET` | `/invoices/{id}` | `read:invoices` | Detail with line items and payments; includes `currency_code` |
-| `POST` | `/invoices` | `write:invoices` | Create draft |
-| `PUT`/`PATCH` | `/invoices/{id}` | `write:invoices` | Update draft fields |
+| `POST` | `/invoices` | `write:invoices` | Create draft; an `invoice_number` in use returns **409**. Optional `client_entity_id`: the legal entity it is billed to, `null` for the client's own details; left out, the one the invoice form would choose |
+| `PUT`/`PATCH` | `/invoices/{id}` | `write:invoices` | Update draft fields, `client_entity_id` too. A date that is not `YYYY-MM-DD` returns **400** |
 | `PUT` | `/invoices/{id}/items` | `write:invoices` | Replace draft line items (rows may include line `id`) |
 | `POST` | `/invoices/from-time-entries` | `write:invoices` | Create draft from time entries; optional `hours_layout`, `line_template` |
 | `POST` | `/invoices/{id}/generate-from-time` | `write:invoices` | Add/rebuild hours on a draft; optional `hours_layout`, `line_template`, `replace_existing` |

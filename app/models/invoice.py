@@ -605,6 +605,7 @@ class Invoice(db.Model):
             "client_address": self.client_address,
             "buyer_reference": self.buyer_reference,
             "client_id": self.client_id,
+            "client_entity_id": self.client_entity_id,
             "quote_id": self.quote_id,
             "issue_date": self.issue_date.isoformat() if self.issue_date else None,
             "due_date": self.due_date.isoformat() if self.due_date else None,

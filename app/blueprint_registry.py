@@ -64,6 +64,7 @@ def register_all_blueprints(app, logger=None):
 
     from app.routes.api_v1_activities import api_v1_activities_bp
     from app.routes.api_v1_ai import api_v1_ai_bp
+    from app.routes.api_v1_client_entities import api_v1_client_entities_bp
     from app.routes.api_v1_client_portal import api_v1_client_portal_bp
     from app.routes.api_v1_clients import api_v1_clients_bp
     from app.routes.api_v1_contacts import api_v1_contacts_bp
@@ -274,6 +275,7 @@ def register_all_blueprints(app, logger=None):
     app.register_blueprint(api_v1_deals_bp)
     app.register_blueprint(api_v1_leads_bp)
     app.register_blueprint(api_v1_contacts_bp)
+    app.register_blueprint(api_v1_client_entities_bp)
     app.register_blueprint(api_v1_issues_bp)
     app.register_blueprint(api_v1_client_portal_bp)
     app.register_blueprint(api_v1_favorites_bp)

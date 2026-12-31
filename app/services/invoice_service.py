@@ -268,9 +268,13 @@ class InvoiceService:
         tax_rate: Optional[float] = None,
         currency_code: Optional[str] = None,
         issue_date: Optional[date] = None,
+        client_entity=None,
     ) -> Dict[str, Any]:
         """
         Create a new invoice.
+
+        ``client_entity``: the client's legal entity it is billed to (None: the client's own details).
+        An ``invoice_number`` another invoice has is refused (``duplicate_invoice_number``).
 
         Returns:
             dict with 'success', 'message', and 'invoice' keys
@@ -280,6 +284,16 @@ class InvoiceService:
         project = self.project_repo.get_by_id(project_id)
         if not project:
             return {"success": False, "message": "Invalid project", "error": "invalid_project"}
+
+        from app.utils.billing_entities import number_owner
+
+        invoice_number = str(invoice_number or "").strip() or None
+        if invoice_number and number_owner(invoice_number) is not None:
+            return {
+                "success": False,
+                "message": f"Invoice number {invoice_number} is already used",
+                "error": "duplicate_invoice_number",
+            }
 
         try:
             invoice = self._create_invoice_row(
@@ -296,6 +310,7 @@ class InvoiceService:
                 tax_rate=tax_rate,
                 currency_code=currency_code,
                 issue_date=issue_date,
+                client_entity=client_entity,
             )
         except Exception:
             import logging
@@ -369,6 +384,7 @@ class InvoiceService:
         tax_rate: Optional[float] = None,
         currency_code: Optional[str] = None,
         issue_date: Optional[date] = None,
+        client_entity=None,
     ):
         """Persist a new invoice row inside a single transaction (number allocate + insert)."""
         if not invoice_number:
@@ -393,6 +409,10 @@ class InvoiceService:
             tax_amount=Decimal("0.00"),
             total_amount=Decimal("0.00"),
         )
+        if client_entity is not None:
+            from app.utils.client_entities import apply_to_invoice
+
+            apply_to_invoice(invoice, client_entity)
         db.session.flush()
         return invoice
 

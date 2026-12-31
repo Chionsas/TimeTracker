@@ -8,7 +8,7 @@ import io
 from flask import Blueprint, Response, current_app, g, jsonify, request, send_file
 
 from app import db
-from app.routes.api_v1_common import _parse_date
+from app.routes.api_v1_common import _parse_date, _require_module_enabled_for_api
 from app.utils.api_auth import require_api_token
 from app.utils.api_responses import error_response, validation_error_response
 
@@ -100,6 +100,40 @@ def get_invoice(invoice_id):
     return jsonify({"invoice": result["invoice"]})
 
 
+def _bad_date(data, *fields):
+    """The error response for a date that is not YYYY-MM-DD, or None. A wrong date must not pass as "not sent"."""
+    for field in fields:
+        if data.get(field) and not _parse_date(data[field]):
+            message = f"Invalid {field} format, expected YYYY-MM-DD"
+            return validation_error_response(errors={field: [message]}, message=message)
+    return None
+
+
+def _bill_to(data, client_id):
+    """(legal entity or None, error response or None) for ``client_entity_id`` of a request body.
+
+    Left out: the entity the invoice form would choose. ``null``: the client's own details.
+    """
+    from app.models import ClientEntity
+    from app.utils import client_entities as bill_to
+
+    if "client_entity_id" not in data:
+        if not bill_to.module_on(g.api_user):
+            return None, None
+        entity_id = bill_to.default_entity_id(client_id, {e.id for e in bill_to.active_entities(client_id)})
+        return (ClientEntity.query.get(entity_id) if entity_id else None), None
+    if data["client_entity_id"] is None:
+        return None, None
+    blocked = _require_module_enabled_for_api("client_entities")
+    if blocked:
+        return None, blocked
+    entity, error = bill_to.resolve_from_form(data, client_id)
+    if entity is None:
+        error = error or "Unknown legal entity"
+        return None, validation_error_response(errors={"client_entity_id": [error]}, message=error)
+    return entity, None
+
+
 @api_v1_invoices_bp.route("/invoices", methods=["POST"])
 @require_api_token("write:invoices")
 def create_invoice():
@@ -121,25 +155,19 @@ def create_invoice():
     err = require_project_access(data.get("project_id"))
     if err:
         return err
-    due_dt = _parse_date(data.get("due_date"))
-    if not due_dt:
-        return validation_error_response(
-            errors={"due_date": ["Invalid due_date format, expected YYYY-MM-DD"]},
-            message="Invalid due_date format, expected YYYY-MM-DD",
-        )
-    issue_dt = None
-    if data.get("issue_date"):
-        issue_dt = _parse_date(data.get("issue_date"))
-        if not issue_dt:
-            return validation_error_response(
-                errors={"issue_date": ["Invalid issue_date format, expected YYYY-MM-DD"]},
-                message="Invalid issue_date format, expected YYYY-MM-DD",
-            )
+    err = _bad_date(data, "due_date", "issue_date")
+    if err:
+        return err
+    due_dt = _parse_date(data["due_date"])
+    issue_dt = _parse_date(data.get("issue_date"))
     # DRAFT-… is the placeholder of a draft waiting for its series number, never a number to give
     if str(data.get("invoice_number") or "").strip().upper().startswith("DRAFT-"):
         return validation_error_response(
             errors={"invoice_number": ["DRAFT-… numbers are reserved"]}, message="DRAFT-… numbers are reserved"
         )
+    client_entity, err = _bill_to(data, data["client_id"])
+    if err:
+        return err
     invoice_service = InvoiceService()
     result = invoice_service.create_invoice(
         project_id=data["project_id"],
@@ -155,9 +183,15 @@ def create_invoice():
         tax_rate=data.get("tax_rate"),
         currency_code=data.get("currency_code"),
         issue_date=issue_dt,
+        client_entity=client_entity,
     )
     if not result.get("success"):
-        return error_response(result.get("message", "Could not create invoice"), status_code=400)
+        taken = result.get("error") == "duplicate_invoice_number"
+        return error_response(
+            result.get("message", "Could not create invoice"),
+            status_code=409 if taken else 400,
+            error_code=result["error"] if taken else None,
+        )
     return jsonify({"message": "Invoice created successfully", "invoice": result["invoice"].to_dict()}), 201
 
 
@@ -171,6 +205,18 @@ def update_invoice(invoice_id):
     if err:
         return err
     data = request.get_json() or {}
+    err = _bad_date(data, "issue_date", "due_date")
+    if err:
+        return err
+    client_entity = None
+    if "client_entity_id" in data:
+        if invoice.status != "draft":
+            return error_response(
+                "An issued invoice keeps its buyer; cancel and reissue it", status_code=409, error_code="invoice_issued"
+            )
+        client_entity, err = _bill_to(data, invoice.client_id)
+        if err:
+            return err
     update_kwargs = {}
     # status / amount_paid are not mass-assignable via generic update (use cancel/payment flows).
     for field in (
@@ -202,6 +248,11 @@ def update_invoice(invoice_id):
     if not result.get("success"):
         return error_response(result.get("message", "Could not update invoice"), status_code=400)
     direct_dirty = False
+    if "client_entity_id" in data:
+        from app.utils.client_entities import apply_to_invoice
+
+        apply_to_invoice(result["invoice"], client_entity)
+        direct_dirty = True
     if "buyer_reference" in data:
         result["invoice"].buyer_reference = data["buyer_reference"]
         direct_dirty = True
@@ -285,6 +336,9 @@ def create_invoice_from_time_entries():
     hours_layout, line_template, layout_error = _hours_layout_args(data)
     if layout_error:
         return layout_error
+    err = _bad_date(data, "issue_date", "due_date")
+    if err:
+        return err
     issue_dt = _parse_date(data.get("issue_date")) if data.get("issue_date") else None
     due_dt = _parse_date(data.get("due_date")) if data.get("due_date") else None
     from app.models import Project
