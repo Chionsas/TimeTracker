@@ -926,13 +926,11 @@ Please find attached invoice %(invoice_number)s for your records.
 Invoice Details:
 - Invoice Number: %(invoice_number)s
 - Issue Date: %(issue_date)s
-- Due Date: %(due_date)s
 - Amount: %(currency_code)s %(total_amount)s
 
 """,
             invoice_number=invoice.display_number,
             issue_date=invoice.issue_date.strftime("%Y-%m-%d") if invoice.issue_date else _("N/A"),
-            due_date=invoice.due_date.strftime("%Y-%m-%d") if invoice.due_date else _("N/A"),
             currency_code=invoice.currency_code,
             total_amount=format_decimal(invoice.total_amount or 0, format="#,##0.00"),
         )
@@ -940,17 +938,7 @@ Invoice Details:
         if custom_message:
             text_body += f"\n{custom_message}\n\n"
 
-        text_body += _(
-            """
-Please remit payment by the due date.
-
-Thank you for your business!
-
----
-%(company_name)s
-""",
-            company_name=company_name,
-        )
+        text_body += f"\n---\n{company_name}\n"
 
         try:
             html_body = render_template(

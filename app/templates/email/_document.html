@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+{# The mail an invoice or a quote is attached to, in the look of its PDF (colours, title, plain rows).
+   Blocks: title, number, intro, rows, after. #}
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width">
+    <style>
+        body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #000; background: #fff; max-width: 560px; margin: 0 auto; padding: 32px 24px; }
+        h1 { font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em; color: #3d2508; margin: 0; }
+        p { margin: 0 0 16px; }
+        .muted { color: #576a79; }
+        .head { padding-bottom: 20px; border-bottom: 2px solid #0084c7; margin-bottom: 24px; }
+        .rows { width: 100%; border-collapse: collapse; margin: 8px 0 24px; }
+        .rows td { padding: 10px 0; border-bottom: 1px solid #bac8d4; vertical-align: top; }
+        .rows td:first-child { color: #576a79; padding-right: 24px; }
+        .rows td:last-child { text-align: right; }
+        .rows .total td { color: #3d2508; font-weight: 700; font-size: 19px; border-bottom: 0; }
+        .message { white-space: pre-line; }
+    </style>
+</head>
+<body>
+    <div class="head">
+        <h1>{% block title %}{% endblock %}</h1>
+        <div class="muted">{% block number %}{% endblock %}</div>
+    </div>
+    <p>{{ _('Hello,') }}</p>
+    <p>{% block intro %}{% endblock %}</p>
+    {% if custom_message %}<p class="message">{{ custom_message }}</p>{% endif %}
+    <table class="rows">{% block rows %}{% endblock %}</table>
+    {% block after %}{% endblock %}
+    <p class="muted">{{ company_name }}</p>
+</body>
+</html>
