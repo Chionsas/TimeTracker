@@ -109,4 +109,4 @@ def test_the_mail_links_it(app, portal_client, invoice, monkeypatch):
     with app.test_request_context():
         html = email._build_invoice_email_payload(invoice)[1]
 
-    assert re.search(r'href="https?://[^/"]+/client-portal/invoices/2026-7"', html)
+    assert re.search(r'href="https?://[^/"]+/client-portal/invoices/2026-7">Pay Online</a>', html)

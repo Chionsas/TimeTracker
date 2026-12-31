@@ -29,7 +29,7 @@
     <p>{% block intro %}{% endblock %}</p>
     {% if custom_message %}<p class="message">{{ custom_message }}</p>{% endif %}
     <table class="rows">{% block rows %}{% endblock %}</table>
-    {% if portal_path %}<p><a href="{{ url_for('client_portal.login', _external=True).split('/client-portal/')[0] }}{{ portal_path }}">{{ _('Client Portal') }}</a></p>{% endif %}
+    {% if portal_path %}<p><a href="{{ url_for('client_portal.login', _external=True).split('/client-portal/')[0] }}{{ portal_path }}">{% block portal_label %}{{ _('Client Portal') }}{% endblock %}</a></p>{% endif %}
     {% block after %}{% endblock %}
     <p class="muted">{{ company_name }}</p>
 </body>

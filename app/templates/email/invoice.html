@@ -6,3 +6,4 @@
         {% if invoice.issue_date %}<tr><td>{{ _('Issue Date:') }}</td><td>{{ invoice.issue_date|format_date }}</td></tr>{% endif %}
         <tr class="total"><td>{{ _('Amount:') }}</td><td>{{ invoice.total_amount|format_currency(invoice.currency_code) }}</td></tr>
 {% endblock %}
+{% block portal_label %}{{ _('Client Portal') if invoice.status == 'paid' else _('Pay Online') }}{% endblock %}
