@@ -998,6 +998,9 @@ def numbering_before_flush(session):
     for obj in list(session.new) + list(session.dirty):
         if not isinstance(obj, Invoice):
             continue
+        if obj.id and obj.client_id and _leaving_draft(obj):
+            # The client was not told about the draft (see notify_on_issue): it is told now, with its number
+            session.info.setdefault(_NOTIFY_CANDIDATES, []).append(obj.id)
         if obj in session.new and getattr(obj, "_draft_placeholder_pending", False):
             session.info.setdefault("invoice_drafts_to_name", []).append(obj)
         if (obj.billing_entity_id or is_draft_placeholder(obj.invoice_number)) and _leaving_draft(obj):
@@ -1013,23 +1016,15 @@ def numbering_before_flush(session):
         else:
             for invoice in leaving:
                 allocate_for_invoice(invoice, settings=settings)
-        for invoice in leaving:
-            if invoice.id and invoice.client_id and invoice.billing_entity_id:
-                # The client was not told about the draft (see notify_on_issue): it is told now, with its number
-                session.info.setdefault(_NOTIFY_CANDIDATES, []).append(invoice.id)
 
 
 def notify_on_issue(invoice):
     """True when the client hears of this invoice when it is issued, not when it is created.
 
-    A draft from one of our legal entities may still be renumbered, edited or deleted, so the "new invoice"
-    notification waits for the issue: with DRAFT-…, a number set by hand or a number given at creation.
+    A draft may still be renumbered, edited or deleted, often has no lines yet, and the portal does not
+    open it, so the "new invoice" notification waits for the issue.
     """
-    return bool(
-        invoice is not None
-        and (invoice.status or "draft") == "draft"
-        and (invoice.billing_entity_id or is_draft_placeholder(invoice.invoice_number))
-    )
+    return invoice is not None and (invoice.status or "draft") == "draft"
 
 
 def _already_notified(invoice):
@@ -1044,7 +1039,7 @@ def _already_notified(invoice):
 
 
 def send_issue_notifications():
-    """Notify clients about invoices issued from a draft of our legal entity.
+    """Notify clients about invoices issued from a draft.
 
     Called when a request or an app context ends: a commit can't send (no SQL in ``after_commit``),
     and savepoints make commit and rollback events unreliable for "was it issued". So the hook only

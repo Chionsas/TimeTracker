@@ -144,7 +144,7 @@ class ClientNotificationService:
         from app.utils.billing_entities import notify_on_issue
 
         if notify_on_issue(invoice):
-            # A draft of our legal entity: the client is told when it is issued, with its number
+            # A draft: the client is told when it is issued, with its number and total
             return
 
         notification = self.create_notification(

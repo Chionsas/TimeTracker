@@ -770,12 +770,14 @@ def test_deleted_draft_of_our_entity_notifies_nobody(app, project, test_client, 
     assert _notices() == []
 
 
-def test_without_our_entity_a_draft_notifies_when_created(app, project, test_client, user):
+def test_without_our_entity_a_draft_notifies_when_issued_too(app, project, test_client, user):
     _disable("billing_entities")
     draft = _draft(project, test_client, user, number="INV-1")
     _created(draft)
-    assert _notices() == ["New Invoice: INV-1"]  # as before the series
+    assert _notices() == []  # the portal does not open a draft
     _issue(draft)
+    billing.send_issue_notifications()
+    assert _notices() == ["New Invoice: INV-1"]
     billing.send_issue_notifications()
     assert _notices() == ["New Invoice: INV-1"]  # and not again
 
