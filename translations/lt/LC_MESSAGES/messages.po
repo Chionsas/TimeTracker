@@ -55117,3 +55117,279 @@ msgstr "Stripe"
 msgid "Use %(number)s."
 msgstr "Naudok %(number)s."
 
+#: app/routes/deals.py:42
+msgid "You do not have access to a record linked to this deal."
+msgstr "Neturi prieigos prie su šiuo sandoriu susieto įrašo."
+
+#: app/routes/integrations.py:47 app/routes/integrations.py:1819
+msgid "Only administrators can use global integrations."
+msgstr "Bendromis integracijomis gali naudotis tik administratoriai."
+
+#: app/routes/payment_gateways.py:80
+msgid "Enter a valid Nano account address (nano_...)."
+msgstr "Įvesk teisingą Nano sąskaitos adresą (nano_...)."
+
+#: app/services/nano_checkout.py:95
+msgid "Too many open Nano quotes for this amount; try again later."
+msgstr "Šiai sumai jau pradėta per daug Nano mokėjimų. Bandyk vėliau."
+
+#: app/services/nano_checkout.py:123
+msgid "Could not start the Nano payment due to a database error."
+msgstr "Nepavyko pradėti Nano mokėjimo dėl duomenų bazės klaidos."
+
+#: app/services/scheduled_report_service.py:26
+msgid ""
+"Invalid cron expression. Use minute, hour, day, month and weekday, e.g. 0"
+" 8 * * 1 for Mondays at 08:00."
+msgstr ""
+"Neteisinga cron išraiška. Nurodyk minutę, valandą, dieną, mėnesį ir "
+"savaitės dieną, pvz., 0 8 * * 1 – pirmadieniais 08:00."
+
+#: app/templates/base.html:79 app/templates/partials/_tester_banner.html:4
+msgid "Test the Android app"
+msgstr "Išbandyti „Android“ programėlę"
+
+#: app/templates/admin/settings.html:888
+msgid "Get a Xindu API key"
+msgstr "Gauti Xindu API raktą"
+
+#: app/templates/main/testers.html:3 app/templates/main/testers.html:6
+#: app/templates/main/testers.html:27
+msgid "Help us launch TimeTracker on Android"
+msgstr "Padėk mums išleisti TimeTracker „Android“ telefonams"
+
+#: app/templates/main/testers.html:5 app/templates/main/testers.html:7
+msgid "Join the closed test of the TimeTracker app for Android."
+msgstr ""
+"Prisijunk prie uždaro TimeTracker programėlės „Android“ telefonams "
+"bandymo."
+
+#: app/templates/main/testers.html:28
+msgid ""
+"Before Google lets a new app into the Play Store, at least 12 people have"
+" to test it for 14 days in a row. Would you be one of them? It is free "
+"and takes two minutes."
+msgstr ""
+"Kad Google įsileistų naują programėlę į „Play“ parduotuvę, ją 14 dienų iš"
+" eilės turi bandyti bent 12 žmonių. Gal būtum vienas iš jų? Tai nemokama "
+"ir užtrunka dvi minutes."
+
+#: app/templates/main/testers.html:29
+msgid ""
+"You get the real app: start and stop timers, log time, and see your "
+"projects and invoices on your phone."
+msgstr ""
+"Gausi tikrą programėlę: telefone galėsi paleisti ir sustabdyti "
+"laikmačius, registruoti laiką, matyti savo projektus ir sąskaitas "
+"faktūras."
+
+#: app/templates/main/testers.html:32
+msgid "Join the tester group"
+msgstr "Prisijunk prie bandytojų grupės"
+
+#: app/templates/main/testers.html:32
+msgid ""
+"Use the Google account that is on your Android phone. This is what gives "
+"you access."
+msgstr ""
+"Naudok tą Google paskyrą, kuri yra tavo „Android“ telefone. Būtent ji "
+"suteikia prieigą."
+
+#: app/templates/main/testers.html:32
+msgid "Join the group"
+msgstr "Prisijungti prie grupės"
+
+#: app/templates/main/testers.html:33
+msgid "Accept the test invitation"
+msgstr "Priimk kvietimą bandyti"
+
+#: app/templates/main/testers.html:33
+msgid "Open this link on your phone and tap \"Become a tester\"."
+msgstr "Atverk šią nuorodą telefone ir paspausk „Become a tester“."
+
+#: app/templates/main/testers.html:33
+msgid "Become a tester"
+msgstr "Tapti bandytoju"
+
+#: app/templates/main/testers.html:34
+msgid "Install TimeTracker from Google Play"
+msgstr "Įsidiek TimeTracker iš „Google Play“"
+
+#: app/templates/main/testers.html:34
+msgid "It can take a few minutes after accepting before the app shows up."
+msgstr "Priėmus kvietimą programėlė gali atsirasti tik po kelių minučių."
+
+#: app/templates/main/testers.html:34
+msgid "Open Google Play"
+msgstr "Atverti „Google Play“"
+
+#: app/templates/main/testers.html:35
+msgid "Sign in, or try the demo"
+msgstr "Prisijunk arba išbandyk demonstraciją"
+
+#: app/templates/main/testers.html:35
+msgid ""
+"Use the address and sign-in of your own TimeTracker. No server? Tap \"Try"
+" the demo\" in the app."
+msgstr ""
+"Naudok savo TimeTracker adresą ir prisijungimo duomenis. Neturi serverio?"
+" Programėlėje paspausk „Try the demo“."
+
+#: app/templates/main/testers.html:36
+msgid "Keep it for 14 days"
+msgstr "Palik ją 14 dienų"
+
+#: app/templates/main/testers.html:36
+msgid "Leave the app installed and use it now and then. That is all Google needs."
+msgstr ""
+"Neištrink programėlės ir retkarčiais ja pasinaudok. Daugiau Google nieko "
+"nereikia."
+
+#: app/templates/main/testers.html:40
+msgid ""
+"You can leave the test at any time with the same invitation link. On an "
+"iPhone? That app comes later; the website works on your phone too."
+msgstr ""
+"Iš bandymo gali bet kada pasitraukti per tą pačią kvietimo nuorodą. Turi "
+"„iPhone“? Ta programėlė bus vėliau, o svetainė veikia ir tavo telefone."
+
+#: app/templates/main/testers.html:42
+msgid "Share this page"
+msgstr "Dalytis šiuo puslapiu"
+
+#: app/templates/main/testers.html:43
+msgid "Back to TimeTracker"
+msgstr "Atgal į TimeTracker"
+
+#: app/templates/partials/_tester_banner.html:9
+msgid "Help us launch the Android app"
+msgstr "Padėk mums išleisti „Android“ programėlę"
+
+#: app/templates/partials/_tester_banner.html:10
+msgid "We need a few testers for 14 days. Joining takes two minutes."
+msgstr "Ieškome kelių bandytojų 14 dienų. Prisijungti užtrunka dvi minutes."
+
+#: app/templates/partials/_tester_banner.html:14
+msgid "I'll help"
+msgstr "Padėsiu"
+
+#: app/templates/partials/_tester_banner.html:15
+msgid "Not now"
+msgstr "Ne dabar"
+
+#: app/templates/payment_gateways/create.html:89
+msgid "Nano (XNO) Configuration"
+msgstr "Nano (XNO) konfigūracija"
+
+#: app/templates/payment_gateways/create.html:92
+msgid "Receiving Nano account"
+msgstr "Gavėjo Nano sąskaita"
+
+#: app/templates/payment_gateways/create.html:94
+msgid ""
+"Customers pay to this account. TimeTracker never needs its key: it only "
+"reads the ledger to confirm payments."
+msgstr ""
+"Klientai moka į šią sąskaitą. Jos rakto TimeTracker niekada nereikia: "
+"mokėjimams patvirtinti jis tik skaito operacijų registrą."
+
+#: app/templates/payment_gateways/create.html:97
+msgid "Node RPC URL"
+msgstr "Mazgo RPC URL"
+
+#: app/templates/payment_gateways/create.html:99
+msgid "Optional. Your own node, or leave empty for a public one."
+msgstr ""
+"Nebūtina. Nurodyk savo mazgą arba palik tuščią, tada bus naudojamas "
+"viešas."
+
+#: app/templates/payment_gateways/create.html:102
+msgid "Quote valid for (minutes)"
+msgstr "Suma galioja (minutėmis)"
+
+#: app/templates/payment_gateways/create.html:104
+msgid ""
+"Invoices in XNO, EUR or USD. EUR and USD use the Kraken XNO rate at "
+"checkout."
+msgstr ""
+"Sąskaitos faktūros XNO, EUR arba USD. EUR ir USD perskaičiuojami pagal "
+"Kraken XNO kursą mokėjimo metu."
+
+#: app/templates/payment_gateways/nano_pay.html:7
+msgid "Pay with Nano"
+msgstr "Mokėti per Nano"
+
+#: app/templates/payment_gateways/nano_pay.html:15
+#, python-format
+msgid "Pay invoice #%(number)s with Nano (XNO)"
+msgstr "Apmokėti sąskaitą faktūrą Nr. %(number)s per Nano (XNO)"
+
+#: app/templates/payment_gateways/nano_pay.html:18
+msgid "Invoice amount"
+msgstr "Sąskaitos faktūros suma"
+
+#: app/templates/payment_gateways/nano_pay.html:24
+#: app/templates/payment_gateways/nano_pay.html:51
+msgid "Payment received. Thank you!"
+msgstr "Mokėjimas gautas. Ačiū!"
+
+#: app/templates/payment_gateways/nano_pay.html:25
+msgid "Block"
+msgstr "Blokas"
+
+#: app/templates/payment_gateways/nano_pay.html:30
+msgid ""
+"This quote has expired. If you already paid it, the payment will still be"
+" recorded; otherwise start a new payment from the invoice."
+msgstr ""
+"Šios sumos galiojimas baigėsi. Jei jau sumokėta, mokėjimas vis tiek bus "
+"užregistruotas, o jei ne – pradėk naują mokėjimą iš sąskaitos faktūros."
+
+#: app/templates/payment_gateways/nano_pay.html:32
+msgid "Back to invoice"
+msgstr "Atgal į sąskaitą faktūrą"
+
+#: app/templates/payment_gateways/nano_pay.html:35
+msgid "Send exactly"
+msgstr "Siųsk tiksliai"
+
+#: app/templates/payment_gateways/nano_pay.html:38
+msgid "Nano payment QR code"
+msgstr "Nano mokėjimo QR kodas"
+
+#: app/templates/payment_gateways/nano_pay.html:39
+msgid "To this Nano account"
+msgstr "Į šią Nano sąskaitą"
+
+#: app/templates/payment_gateways/nano_pay.html:42
+msgid ""
+"Scan the code or open the link with a Nano wallet; it fills in the "
+"account and the exact amount. The amount identifies your invoice, so send"
+" it unchanged in one payment."
+msgstr ""
+"Nuskaityk kodą arba atverk nuorodą su Nano pinigine: ji įrašys sąskaitą "
+"ir tikslią sumą. Pagal sumą atpažįstama tavo sąskaita faktūra, todėl "
+"siųsk ją nepakeistą vienu mokėjimu."
+
+#: app/templates/payment_gateways/nano_pay.html:44
+msgid "Open in wallet"
+msgstr "Atverti piniginėje"
+
+#: app/templates/payment_gateways/nano_pay.html:46
+msgid "Waiting for the payment. This page updates by itself."
+msgstr "Laukiama mokėjimo. Šis puslapis atsinaujina pats."
+
+#: app/templates/payment_gateways/pay.html:31
+msgid ""
+"You will see a Nano (XNO) account and the exact amount to send from any "
+"Nano wallet. The payment is confirmed automatically."
+msgstr ""
+"Matysi Nano (XNO) sąskaitą ir tikslią sumą, kurią gali siųsti iš bet "
+"kurios Nano piniginės. Mokėjimas patvirtinamas automatiškai."
+
+#: app/utils/permissions_seed.py:79
+msgid "View e-mails synced from the company's mailbox on clients, leads and deals"
+msgstr ""
+"Matyti iš įmonės pašto dėžutės sinchronizuotus el. laiškus prie klientų, "
+"potencialių klientų ir sandorių"
+
