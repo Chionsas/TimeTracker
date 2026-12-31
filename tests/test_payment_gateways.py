@@ -195,3 +195,32 @@ def test_gateway_edit_updates_it_and_keeps_blank_secrets(app, admin_authenticate
         gateway = db.session.get(PaymentGateway, gateway_id)
         assert parse_gateway_config(gateway) == {"api_key": "live_x"}
         assert gateway.is_test_mode is True
+
+
+def test_nano_gateway_edit_keeps_blank_fields(app, admin_authenticated_client, monkeypatch):
+    from app import db
+    from app.models import PaymentGateway
+    from app.payments.registry import parse_gateway_config
+
+    _settings_key(monkeypatch)
+    account = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+    form = {"name": "Nano", "provider": "nano"}
+    created = admin_authenticated_client.post(
+        "/payment-gateways/create", data={**form, "nano_address": account, "nano_quote_minutes": "45"}
+    )
+    assert created.status_code == 302
+    with app.app_context():
+        gateway_id = PaymentGateway.query.one().id
+
+    url = f"/payment-gateways/create?edit={gateway_id}"
+    assert admin_authenticated_client.post(url, data={**form, "is_test_mode": "true"}).status_code == 302
+    # A mistyped address is refused, and the form still edits this gateway.
+    refused = admin_authenticated_client.post(url, data={**form, "nano_address": "nano_typo"})
+    assert refused.status_code == 200
+    assert b'value="Nano"' in refused.data
+    with app.app_context():
+        gateway = PaymentGateway.query.one()
+        config = parse_gateway_config(gateway)
+        assert config["address"] == account
+        assert config["quote_minutes"] == "45"
+        assert gateway.is_test_mode is True

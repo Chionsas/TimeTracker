@@ -55,6 +55,10 @@ class CheckoutService:
             cancel_url=cancel_url,
             description=f"Invoice {invoice.display_number}",
         )
+        if result.success and gateway.provider == "nano":
+            from app.services.nano_checkout import start_nano_checkout
+
+            return start_nano_checkout(invoice, gateway, amount, result.raw)
         if result.success:
             return {"success": True, "url": result.url, "gateway": gateway, "session_id": result.session_id}
         return {"success": False, "message": result.message or _("Checkout failed")}

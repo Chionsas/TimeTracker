@@ -115,7 +115,7 @@ def provision_external_user(
     admin_emails: Iterable[str] | None = None,
     admin_groups: Iterable[str] | None = None,
     username: str | None = None,
-    email_verified: bool | Any = False,
+    email_verified: bool | Any = None,
 ) -> ProvisionResult:
     """Find or create a User linked to an external IdP subject.
 
@@ -128,6 +128,8 @@ def provision_external_user(
     issuer = (issuer or "").strip()
     email = (email or "").strip() or None
     full_name = (full_name or "").strip() or None
+    # The provider says that nobody has confirmed this address. A missing claim is not a refusal.
+    email_unconfirmed = email_verified is not None and email_verified != "" and not _truthy_claim(email_verified)
     email_verified = _truthy_claim(email_verified)
 
     if not subject or not issuer:
@@ -267,7 +269,8 @@ def provision_external_user(
     try:
         if _apply_admin_mapping(
             user,
-            email=email,
+            # An address that the provider marks as unverified must never grant the admin role
+            email=None if email_unconfirmed else email,
             groups=groups,
             admin_emails=admin_emails,
             admin_groups=admin_groups,
