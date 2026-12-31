@@ -127,6 +127,8 @@ class Settings(db.Model):
     # Which template invoice PDFs print with when the invoice (or its legal entity) names none:
     # "visual" (layout designer), "builtin:<name>" or "html:<id>". See app/utils/invoice_templates.py
     invoice_pdf_template = db.Column(db.String(64), default="visual", nullable=False, server_default="visual")
+    # The same for every quote PDF; "visual" is the quote layout designer
+    quote_pdf_template = db.Column(db.String(64), default="visual", nullable=False, server_default="visual")
     invoice_notes = db.Column(db.Text, default="Thank you for your business!", nullable=False)
     # When True (default), time entries on invoices are grouped by task/project; False = one line per entry
     invoice_group_time_entries = db.Column(db.Boolean, default=True, nullable=False)
@@ -357,6 +359,7 @@ class Settings(db.Model):
         self.invoice_start_number = kwargs.get("invoice_start_number", 1000)
         self.invoice_terms = kwargs.get("invoice_terms", "Payment is due within 30 days of invoice date.")
         self.invoice_pdf_template = kwargs.get("invoice_pdf_template", "visual")
+        self.quote_pdf_template = kwargs.get("quote_pdf_template", "visual")
         self.invoice_notes = kwargs.get("invoice_notes", "Thank you for your business!")
         self.invoice_group_time_entries = kwargs.get("invoice_group_time_entries", True)
 
@@ -728,6 +731,7 @@ class Settings(db.Model):
             "invoice_start_number": self.invoice_start_number,
             "invoice_terms": self.invoice_terms,
             "invoice_pdf_template": getattr(self, "invoice_pdf_template", "visual") or "visual",
+            "quote_pdf_template": getattr(self, "quote_pdf_template", "visual") or "visual",
             "invoice_notes": self.invoice_notes,
             "invoice_group_time_entries": getattr(self, "invoice_group_time_entries", True),
             "quote_prefix": self.quote_prefix,

@@ -2023,6 +2023,11 @@ def settings():
 
             chosen_template = (request.form.get("invoice_pdf_template") or VISUAL).strip()
             settings_obj.invoice_pdf_template = chosen_template if ref_exists(chosen_template) else VISUAL
+        if "quote_pdf_template" in request.form:
+            from app.utils.invoice_templates import VISUAL, ref_exists
+
+            chosen_template = (request.form.get("quote_pdf_template") or VISUAL).strip()
+            settings_obj.quote_pdf_template = chosen_template if ref_exists(chosen_template) else VISUAL
 
         # Update quote defaults
         quote_prefix_form = sanitize_invoice_prefix(request.form.get("quote_prefix", ""))

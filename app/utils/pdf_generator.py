@@ -1792,6 +1792,15 @@ class QuotePDFGenerator:
 
         from flask import current_app
 
+        # An HTML template (app/utils/invoice_templates.py), unless quotes print with the layout designer
+        from app.utils.invoice_templates import resolve_quote_template
+
+        _resolved = resolve_quote_template(self.settings)
+        if not _resolved.is_visual:
+            from app.utils.invoice_pdf_html import render_invoice_pdf
+
+            return render_invoice_pdf(_resolved.html, self.quote, self.settings)
+
         def debug_print(msg):
             """Print debug message to stdout with immediate flush for Docker visibility"""
             print(msg, file=sys.stdout, flush=True)

@@ -1,4 +1,4 @@
-"""Invoice PDF from an HTML template.
+"""Invoice or quote PDF from an HTML template.
 
 A template is one HTML page with its own ``<style>``, laid out in normal document flow.
 It is rendered with Jinja in a sandbox and turned into a PDF by WeasyPrint, so long
@@ -38,6 +38,11 @@ ASSET_BASE = "https://tt-assets.invalid/"  # never fetched from the network: see
 
 # Variables a template can use. Shown on the edit page; used for "did you mean" hints.
 TEMPLATE_VARIABLES = [
+    ("document", "'invoice' or 'quote': one template can print both"),
+    ("lang", "Language code of the document, e.g. 'en': the client's language, else the current one"),
+    ("quote.quote_number", "Quotes only: quote number (inside {% if document == 'quote' %})"),
+    ("quote.valid_until", "Quotes only: last day of the offer (use doc_date)"),
+    ("quote.payment_terms", "Quotes only: payment terms"),
     ("invoice.display_number", "Invoice number as the client sees it (the printed number, else the number)"),
     ("invoice.invoice_number", "Invoice number"),
     ("invoice.issue_date", "Issue date (use doc_date)"),
@@ -65,7 +70,8 @@ TEMPLATE_VARIABLES = [
     (
         "rows",
         "Invoice lines: row.number, row.description, row.quantity, row.unit_price, row.total, row.kind "
-        "(time, manual_hours, manual, cost, goods, expense), row.is_hours (the line bills hours)",
+        "(time, manual_hours, manual, cost, goods, expense; item on a quote), row.is_hours (the line bills "
+        "hours), row.unit (quotes: the line's unit, e.g. hours)",
     ),
     ("show_hours", "True if any line bills hours (row.is_hours)"),
     ("currency", "Invoice currency"),
@@ -218,6 +224,28 @@ def _line_items(invoice) -> List[SimpleNamespace]:
 
     for index, row in enumerate(rows, start=1):
         row.number = index
+        row.unit = ""
+    return rows
+
+
+def _quote_rows(quote) -> List[SimpleNamespace]:
+    from app.utils.pdf_generator_fallback import format_quote_item_description_for_pdf
+
+    rows = []
+    for index, item in enumerate(_as_list(getattr(quote, "items", None)), start=1):
+        unit = (getattr(item, "unit", None) or "").strip()
+        rows.append(
+            SimpleNamespace(
+                number=index,
+                description=format_quote_item_description_for_pdf(item),
+                quantity=_to_decimal(item.quantity),
+                unit_price=_to_decimal(item.unit_price),
+                total=_to_decimal(item.total_amount),
+                kind=getattr(item, "line_kind", None) or "item",
+                is_hours=unit.lower() in ("h", "hour", "hours"),
+                unit=unit,
+            )
+        )
     return rows
 
 
@@ -284,7 +312,64 @@ def _buyer(invoice) -> SimpleNamespace:
     )
 
 
+def is_quote(document) -> bool:
+    return hasattr(document, "quote_number")
+
+
+def _helpers() -> Dict[str, Any]:
+    from flask_babel import get_locale
+
+    locale = get_locale()
+    return {
+        "lang": locale.language if locale else "en",
+        "money": format_amount,
+        "qty": format_quantity,
+        "doc_date": format_doc_date,
+        "lines": text_lines,
+        "paragraphs": text_paragraphs,
+    }
+
+
+def build_quote_context(quote, settings=None) -> Dict[str, Any]:
+    """A quote under the names invoices use, so a template can print both."""
+    if settings is None:
+        from app.models import Settings
+
+        settings = Settings.get_settings()
+
+    rows = _quote_rows(quote)
+    lines_total = _to_decimal(quote.subtotal)
+    discount = _to_decimal(quote.discount_value)
+    tax_amount = _to_decimal(quote.tax_amount)
+    # Only what the client may see: a quote's notes are internal
+    shown = ("quote_number", "url_number", "title", "description", "status", "created_at", "valid_until")
+    return {
+        "document": "quote",
+        "quote": SimpleNamespace(
+            payment_terms=quote.payment_terms or "", **{name: getattr(quote, name, None) for name in shown}
+        ),
+        "seller": _seller(settings),
+        "buyer": _buyer(quote),
+        "payment_details": (getattr(settings, "company_bank_info", "") or "").strip(),
+        "rows": rows,
+        "show_hours": any(r.is_hours for r in rows),
+        "currency": quote.currency_code or getattr(settings, "currency", None) or "EUR",
+        "subtotal": lines_total - discount,
+        "lines_total": lines_total,
+        "tax_rate": _to_decimal(quote.tax_rate),
+        "tax_amount": tax_amount,
+        "discount": discount,
+        "show_breakdown": bool(tax_amount or discount),
+        "total": _to_decimal(quote.total_amount),
+        "payment_purpose": "",
+        "terms": quote.terms or "",
+        **_helpers(),
+    }
+
+
 def build_context(invoice, settings=None) -> Dict[str, Any]:
+    if is_quote(invoice):
+        return build_quote_context(invoice, settings)
     if settings is None:
         from app.models import Settings
 
@@ -296,7 +381,9 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
     lines_total = sum((r.total for r in rows), Decimal("0"))
     # What the invoice discount took off, whether set as an amount or a percent: the subtotal is after it
     discount = Decimal("0")
-    if _to_decimal(getattr(invoice, "discount_amount", None)) or _to_decimal(getattr(invoice, "discount_percent", None)):
+    if _to_decimal(getattr(invoice, "discount_amount", None)) or _to_decimal(
+        getattr(invoice, "discount_percent", None)
+    ):
         discount = max(lines_total - subtotal, Decimal("0"))
     total = _to_decimal(getattr(invoice, "total_amount", None))
     if not total and rows:
@@ -312,6 +399,7 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
     from app.utils.invoice_numbering import InvoicePdfView
 
     return {
+        "document": "invoice",
         "invoice": InvoicePdfView(invoice, settings),
         "seller": _seller(settings),
         "buyer": _buyer(invoice),
@@ -328,11 +416,7 @@ def build_context(invoice, settings=None) -> Dict[str, Any]:
         "total": total,
         "payment_purpose": getattr(invoice, "notes", None) or "",
         "terms": terms,
-        "money": format_amount,
-        "qty": format_quantity,
-        "doc_date": format_doc_date,
-        "lines": text_lines,
-        "paragraphs": text_paragraphs,
+        **_helpers(),
     }
 
 
@@ -495,7 +579,12 @@ def html_to_pdf(html: str, settings=None) -> bytes:
 
 
 def render_invoice_html(source: str, invoice, settings=None, strict: bool = False) -> str:
-    return render_html_source(source, build_context(invoice, settings), strict=strict)
+    """``invoice`` may be a quote. Rendered in the client's language, whoever asks for the PDF."""
+    from app.utils.i18n_helpers import client_locale
+
+    client = getattr(invoice, "client", None)
+    with client_locale(client if hasattr(client, "preferred_language") else None):
+        return render_html_source(source, build_context(invoice, settings), strict=strict)
 
 
 def render_invoice_pdf(source: str, invoice, settings=None) -> bytes:

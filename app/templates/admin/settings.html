@@ -504,6 +504,18 @@
             <div id="section-quotes" class="border-b border-border-light dark:border-border-dark pb-6">
                 <h2 class="text-lg font-semibold mb-4">{{ _('Quote Defaults') }}</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label for="quote_pdf_template" class="form-label">{{ _('Quote template') }}</label>
+                        <select name="quote_pdf_template" id="quote_pdf_template" class="form-input">
+                            {% for ref, label in invoice_template_choices() %}
+                            <option value="{{ ref }}" {% if ref == (settings.quote_pdf_template or 'visual') %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="mt-1 text-xs text-text-muted-light dark:text-text-muted-dark">
+                            {{ _('All quotes print with it. HTML templates are shared with invoices.') }}
+                            <a href="{{ url_for('invoice_templates.list_templates') }}" class="text-primary hover:underline">{{ _('Manage templates') }}</a>
+                        </p>
+                    </div>
                     <div>
                         <label for="quote_prefix" class="form-label">{{ _('Quote Prefix') }}</label>
                         <input type="text" name="quote_prefix" id="quote_prefix" value="{{ settings.quote_prefix }}" class="form-input">

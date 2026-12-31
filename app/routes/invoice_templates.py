@@ -19,7 +19,7 @@ from flask_login import current_user, login_required
 from markupsafe import Markup
 
 from app import db, limiter
-from app.models import Invoice, InvoiceHtmlTemplate, Settings
+from app.models import Invoice, InvoiceHtmlTemplate, Quote, Settings
 from app.utils.db import safe_commit
 from app.utils.invoice_pdf_html import (  # noqa: F401  (asset routes)
     MAX_TEMPLATE_BYTES,
@@ -49,6 +49,7 @@ from app.utils.permissions import admin_or_permission_required
 invoice_templates_bp = Blueprint("invoice_templates", __name__)
 
 PREVIEW_INVOICES = 20
+PREVIEW_QUOTES = 5
 SAMPLE = "sample"
 
 
@@ -119,7 +120,13 @@ def sample_invoice():
 
 
 def _preview_invoice(value):
-    """The invoice to preview on: an id from the select, or the sample."""
+    """The invoice or quote ("quote:<id>") to preview on, from the select; else the sample."""
+    if str(value or "").startswith("quote:"):
+        try:
+            quote = db.session.get(Quote, int(str(value)[len("quote:") :]))
+        except ValueError:
+            quote = None
+        return quote or sample_invoice()
     if value and str(value) != SAMPLE:
         try:
             invoice = db.session.get(Invoice, int(value))
@@ -139,6 +146,10 @@ def _preview_choices():
             f" · {i.currency_code} {i.total_amount}",
         )
         for i in invoices
+    ]
+    choices += [
+        (f"quote:{q.id}", f"{_('Quote')} {q.quote_number} · {q.client.name if q.client else ''}")
+        for q in Quote.query.order_by(Quote.id.desc()).limit(PREVIEW_QUOTES).all()
     ]
     choices.append((SAMPLE, _("Sample invoice (hourly, 24 lines)")))
     return choices

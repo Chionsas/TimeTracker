@@ -16,6 +16,9 @@ Order (``resolve_invoice_template``):
 4. ``visual``.
 
 An unknown or deleted reference reads as ``visual``.
+
+Quotes pick from the same list, with one choice for all of them: ``Settings.quote_pdf_template``
+(``visual`` is the quote layout designer). Nothing is frozen on a quote.
 """
 
 from __future__ import annotations
@@ -206,6 +209,15 @@ def freeze_invoice_template(invoice, settings=None) -> None:
             pass
 
 
+def resolve_quote_template(settings=None) -> ResolvedTemplate:
+    """The template quotes print with."""
+    if settings is None:
+        from app.models import Settings
+
+        settings = Settings.get_settings()
+    return load_ref(getattr(settings, "quote_pdf_template", None))
+
+
 def uses_visual_layout(invoice, settings=None) -> bool:
     try:
         return resolve_invoice_template(invoice, settings).is_visual
@@ -261,6 +273,12 @@ def used_by() -> Dict[str, List[str]]:
     result: Dict[str, List[str]] = {}
     default_ref = _settings_ref()
     result.setdefault(default_ref, []).append("Default")
+    from app.models import Settings
+
+    settings = Settings.query.first()
+    quote_ref = getattr(settings, "quote_pdf_template", None) or VISUAL
+    if quote_ref != VISUAL:
+        result.setdefault(quote_ref, []).append(_("Quotes"))
     for entity in _entities_with_templates():
         name = getattr(entity, "short_name", None) or getattr(entity, "legal_name", None) or str(entity.id)
         result.setdefault(entity.pdf_template, []).append(name)
@@ -276,6 +294,8 @@ def on_template_deleted(template, settings=None) -> None:
         settings = Settings.get_settings()
     if getattr(settings, "invoice_pdf_template", None) == ref:
         settings.invoice_pdf_template = VISUAL
+    if getattr(settings, "quote_pdf_template", None) == ref:
+        settings.quote_pdf_template = VISUAL
     for entity in _entities_with_templates():
         if entity.pdf_template == ref:
             entity.pdf_template = VISUAL
