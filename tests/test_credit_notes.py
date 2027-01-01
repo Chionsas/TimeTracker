@@ -106,3 +106,29 @@ def test_fatturapa_credit_note_td04(app, user, sent_invoice):
     xml = xml_bytes.decode("utf-8") if isinstance(xml_bytes, (bytes, bytearray)) else xml_bytes
     assert "TD04" in xml
     assert "DatiFattureCollegate" in xml or sent_invoice.invoice_number in xml
+
+
+def test_peppol_credit_note_xml_is_well_formed():
+    """The namespaces were declared twice, which no XML parser accepts."""
+    import xml.etree.ElementTree as ET
+    from datetime import date
+    from types import SimpleNamespace
+
+    from app.integrations.peppol import PeppolParty, build_peppol_ubl_credit_note_xml
+
+    party = PeppolParty(endpoint_id="0000000097", endpoint_scheme_id="0208", name="Party", country_code="BE")
+    invoice = SimpleNamespace(invoice_number="INV-1", issue_date=date(2027, 1, 1), buyer_reference=None, tax_rate=21)
+    credit_note = SimpleNamespace(
+        credit_number="CN-1",
+        issue_date=date(2027, 1, 2),
+        subtotal=100,
+        tax_rate=21,
+        tax_amount=21,
+        total_amount=121,
+        items=[],
+    )
+    xml, _ = build_peppol_ubl_credit_note_xml(credit_note, invoice, party, party)
+    root = ET.fromstring(xml)
+    assert root.tag == "{urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2}CreditNote"
+    cbc = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
+    assert root.findtext(cbc + "BuyerReference") == "INV-1"

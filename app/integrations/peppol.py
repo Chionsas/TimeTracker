@@ -504,20 +504,19 @@ def build_peppol_ubl_credit_note_xml(
 
     Returns (xml_string, document_id).
     """
-    nsmap = {
-        "": "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2",
-        "cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
-        "cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
-    }
-    # ElementTree does not support default nsmap the same way; use Clark notation.
     ubl_ns = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"
-    cac = "{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
-    cbc = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
+    ns_cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    ns_cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+    cac = f"{{{ns_cac}}}"
+    cbc = f"{{{ns_cbc}}}"
+
+    # Registered, not set as xmlns attributes: ElementTree writes the declarations itself, and a
+    # second copy of them is not well-formed XML.
+    ET.register_namespace("", ubl_ns)
+    ET.register_namespace("cac", ns_cac)
+    ET.register_namespace("cbc", ns_cbc)
 
     root = ET.Element(f"{{{ubl_ns}}}CreditNote")
-    root.set("xmlns", ubl_ns)
-    root.set("xmlns:cac", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")
-    root.set("xmlns:cbc", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")
 
     _text(root, cbc + "CustomizationID", PEPPOL_BIS3_CUSTOMIZATION_ID)
     _text(root, cbc + "ProfileID", PEPPOL_BIS3_PROFILE_ID)
@@ -536,6 +535,12 @@ def build_peppol_ubl_credit_note_xml(
 
     currency = getattr(credit_note, "currency_code", None) or getattr(invoice, "currency_code", None) or "EUR"
     _text(root, cbc + "DocumentCurrencyCode", currency)
+    # BuyerReference (BT-10), required by Peppol: the invoice's, or else its number
+    _text(
+        root,
+        cbc + "BuyerReference",
+        (getattr(invoice, "buyer_reference", None) or "").strip() or getattr(invoice, "invoice_number", None),
+    )
 
     # Billing reference to original invoice
     inv_number = getattr(invoice, "invoice_number", None) or str(getattr(invoice, "id", ""))
