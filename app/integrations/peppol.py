@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Any, Dict, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
@@ -118,9 +118,102 @@ def _text(parent: ET.Element, tag: str, text: Optional[str]) -> Optional[ET.Elem
     return el
 
 
-def _party(parent: ET.Element, kind: str, party: PeppolParty) -> None:
+# VAT categories that go with a 0% rate, each with the exemption reason (BT-120) and code (BT-121)
+# used when neither the invoice nor Settings gives one. Z must not carry a reason (BR-Z-10).
+_ZERO_RATE_CATEGORIES: Dict[str, Tuple[Optional[str], Optional[str]]] = {
+    "Z": (None, None),
+    "E": ("VAT exempt", None),
+    "AE": ("Reverse charge", "VATEX-EU-AE"),
+    "K": ("Intra-Community supply", "VATEX-EU-IC"),
+    "G": ("Export outside the EU", "VATEX-EU-G"),
+    "O": ("Not subject to VAT", "VATEX-EU-O"),
+}
+# Codes Peppol accepts with one category only
+_CODE_CATEGORY = {code: cat for cat, (_reason, code) in _ZERO_RATE_CATEGORIES.items() if code}
+
+
+@dataclass(frozen=True)
+class _VatTreatment:
+    """The invoice-level VAT category and exemption, as entered on the invoice and in Settings."""
+
+    category: str = ""
+    reason: str = ""
+    code: str = ""
+    default_category: str = ""
+    default_reason: str = ""
+    default_code: str = ""
+
+    def resolve(self, rate: Decimal, category: Optional[str] = None) -> str:
+        """The category for a rate. The rate decides, because the amounts were computed from it:
+        S needs a rate above 0 (BR-S-05), the exemption categories need 0%."""
+        candidates = [(c or "").strip().upper() for c in (category, self.category, self.default_category)]
+        if rate > 0:
+            return next((c for c in candidates if c in ("S", "L", "M")), "S")
+        return next((c for c in candidates if c in _ZERO_RATE_CATEGORIES), "E")
+
+    def exemption(self, category: str) -> Tuple[Optional[str], Optional[str]]:
+        """Exemption reason and code (BT-120, BT-121) of a category; (None, None) if it takes none."""
+        reason, code = _ZERO_RATE_CATEGORIES.get(category, (None, None))
+        if not reason:
+            return None, None
+        # A reason entered for one exemption category says nothing about another.
+        for cat, own_reason, own_code in (
+            (self.default_category, self.default_reason, self.default_code),
+            (self.category, self.reason, self.code),
+        ):
+            if cat in _ZERO_RATE_CATEGORIES and cat != category:
+                continue
+            if own_reason:
+                reason = own_reason
+            if own_code and _CODE_CATEGORY.get(own_code.upper(), category) == category:
+                code = own_code
+        return reason, code
+
+
+def _vat_treatment(invoice: Any) -> _VatTreatment:
+    def _get(obj: Any, name: str) -> str:
+        return str(getattr(obj, name, None) or "").strip()
+
+    settings = None
+    try:
+        from app.models import Settings
+
+        settings = Settings.get_settings()
+    except Exception:
+        pass  # no app context (the builders are also used on plain objects)
+    return _VatTreatment(
+        category=_get(invoice, "vat_category").upper(),
+        reason=_get(invoice, "vat_exemption_reason"),
+        code=_get(invoice, "vat_exemption_code"),
+        default_category=_get(settings, "invoices_default_vat_category").upper(),
+        default_reason=_get(settings, "invoices_default_vat_exemption_reason"),
+        default_code=_get(settings, "invoices_default_vat_exemption_code"),
+    )
+
+
+def _tax_category(
+    parent: ET.Element, tag: str, category: str, rate: Decimal, vat: Optional[_VatTreatment] = None
+) -> None:
+    """A cac:TaxCategory (pass `vat`, for its exemption) or a line's cac:ClassifiedTaxCategory, which takes none."""
+    cac = "{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
+    cbc = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
+
+    el = ET.SubElement(parent, cac + tag)
+    _text(el, cbc + "ID", category)
+    if category != "O":  # not subject to VAT: no rate (BR-O-05)
+        _text(el, cbc + "Percent", _money(rate))
+    if vat is not None:
+        reason, code = vat.exemption(category)
+        _text(el, cbc + "TaxExemptionReasonCode", code)
+        _text(el, cbc + "TaxExemptionReason", reason)
+    scheme = ET.SubElement(el, cac + "TaxScheme")
+    _text(scheme, cbc + "ID", "VAT")
+
+
+def _party(parent: ET.Element, kind: str, party: PeppolParty, *, with_vat_id: bool = True) -> None:
     """
     Create a minimal party structure. `kind` is either 'AccountingSupplierParty' or 'AccountingCustomerParty'.
+    `with_vat_id` is off for an invoice not subject to VAT, which must not name VAT ids (BR-O-02).
     """
     cac = "{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
     cbc = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
@@ -146,22 +239,29 @@ def _party(parent: ET.Element, kind: str, party: PeppolParty) -> None:
             country = ET.SubElement(addr, cac + "Country")
             _text(country, cbc + "IdentificationCode", party.country_code)
 
-    if party.tax_id:
+    vat_id = party.tax_id if with_vat_id else None
+    if vat_id:
         tax_scheme = ET.SubElement(party_el, cac + "PartyTaxScheme")
-        _text(tax_scheme, cbc + "CompanyID", party.tax_id)
+        _text(tax_scheme, cbc + "CompanyID", vat_id)
         ts = ET.SubElement(tax_scheme, cac + "TaxScheme")
         _text(ts, cbc + "ID", "VAT")
 
     # PartyLegalEntity/RegistrationName carries BT-27/BT-44 (seller/buyer name) —
-    # mandatory (BR-06/BR-07); CompanyID (BT-30, ISO 6523 scheme) also satisfies
-    # BR-CO-26 for the seller even when no VAT id is configured.
+    # mandatory (BR-06/BR-07); CompanyID (BT-30) also satisfies BR-CO-26 for the
+    # seller when no VAT id is given.
     legal = ET.SubElement(party_el, cac + "PartyLegalEntity")
     _text(legal, cbc + "RegistrationName", party.name)
     scheme = (party.endpoint_scheme_id or "").strip()
-    if scheme.isdigit() and len(scheme) == 4 and (party.endpoint_id or "").strip():
-        company_id = ET.SubElement(legal, cbc + "CompanyID")
-        company_id.set("schemeID", scheme)
-        company_id.text = party.endpoint_id.strip()
+    endpoint = (party.endpoint_id or "").strip()
+    if scheme.isdigit() and len(scheme) == 4 and endpoint:
+        # Only ISO 6523 codes (0002, 0208, …) may be its schemeID (BR-CL-11). The 99xx codes
+        # exist for endpoints alone and are mostly VAT numbers, given in PartyTaxScheme.
+        if scheme.startswith("0"):
+            company_id = ET.SubElement(legal, cbc + "CompanyID")
+            company_id.set("schemeID", scheme)
+            company_id.text = endpoint
+        elif not vat_id:
+            _text(legal, cbc + "CompanyID", endpoint)
 
     if party.email or party.phone:
         contact = ET.SubElement(party_el, cac + "Contact")
@@ -253,51 +353,49 @@ def build_peppol_ubl_invoice_xml(
         binary_el.set("filename", filename)
         binary_el.text = base64.b64encode(att.content).decode("ascii")
 
-    _party(inv_el, "AccountingSupplierParty", supplier)
-    _party(inv_el, "AccountingCustomerParty", customer)
-
-    # Tax total — use tax_breakdown() for multi-rate support, fall back to flat rate
-    tax_total = ET.SubElement(inv_el, cac + "TaxTotal")
-    tax_amount_el = ET.SubElement(tax_total, cbc + "TaxAmount")
-    tax_amount_el.set("currencyID", currency)
-    tax_amount_el.text = _money(getattr(invoice, "tax_amount", 0))
-
+    # VAT groups — use tax_breakdown() for multi-rate support, fall back to flat rate
+    vat = _vat_treatment(invoice)
     tax_rate = Decimal(str(getattr(invoice, "tax_rate", 0) or 0))
     try:
         breakdown = invoice.tax_breakdown() if hasattr(invoice, "tax_breakdown") else []
     except Exception:
         breakdown = []
+    if not breakdown:
+        breakdown = [
+            {
+                "category": None,
+                "rate": tax_rate,
+                "taxable": getattr(invoice, "subtotal", 0),
+                "tax": getattr(invoice, "tax_amount", 0),
+            }
+        ]
+    # One subtotal per category and rate, in the category its lines get below
+    vat_groups: Dict[Tuple[str, Decimal], List[Decimal]] = {}
+    for grp in breakdown:
+        grp_rate = Decimal(str(grp.get("rate", 0) or 0))
+        amounts = vat_groups.setdefault((vat.resolve(grp_rate, grp.get("category")), grp_rate), [Decimal("0")] * 2)
+        amounts[0] += Decimal(str(grp["taxable"] or 0))
+        amounts[1] += Decimal(str(grp["tax"] or 0))
+    with_vat_id = all(category != "O" for category, _rate in vat_groups)
 
-    if breakdown:
-        for grp in breakdown:
-            tax_sub = ET.SubElement(tax_total, cac + "TaxSubtotal")
-            taxable_amount_el = ET.SubElement(tax_sub, cbc + "TaxableAmount")
-            taxable_amount_el.set("currencyID", currency)
-            taxable_amount_el.text = _money(grp["taxable"])
-            tax_sub_amount_el = ET.SubElement(tax_sub, cbc + "TaxAmount")
-            tax_sub_amount_el.set("currencyID", currency)
-            tax_sub_amount_el.text = _money(grp["tax"])
-            tax_cat = ET.SubElement(tax_sub, cac + "TaxCategory")
-            grp_rate = Decimal(str(grp.get("rate", 0)))
-            grp_cat = grp.get("category") or ("S" if grp_rate > 0 else "Z")
-            _text(tax_cat, cbc + "ID", grp_cat)
-            _text(tax_cat, cbc + "Percent", _money(grp_rate))
-            tax_scheme = ET.SubElement(tax_cat, cac + "TaxScheme")
-            _text(tax_scheme, cbc + "ID", "VAT")
-    else:
-        # Fallback: single subtotal
+    _party(inv_el, "AccountingSupplierParty", supplier, with_vat_id=with_vat_id)
+    _party(inv_el, "AccountingCustomerParty", customer, with_vat_id=with_vat_id)
+
+    # Tax total
+    tax_total = ET.SubElement(inv_el, cac + "TaxTotal")
+    tax_amount_el = ET.SubElement(tax_total, cbc + "TaxAmount")
+    tax_amount_el.set("currencyID", currency)
+    tax_amount_el.text = _money(getattr(invoice, "tax_amount", 0))
+
+    for (grp_cat, grp_rate), (grp_taxable, grp_tax) in vat_groups.items():
         tax_sub = ET.SubElement(tax_total, cac + "TaxSubtotal")
         taxable_amount_el = ET.SubElement(tax_sub, cbc + "TaxableAmount")
         taxable_amount_el.set("currencyID", currency)
-        taxable_amount_el.text = _money(getattr(invoice, "subtotal", 0))
+        taxable_amount_el.text = _money(grp_taxable)
         tax_sub_amount_el = ET.SubElement(tax_sub, cbc + "TaxAmount")
         tax_sub_amount_el.set("currencyID", currency)
-        tax_sub_amount_el.text = _money(getattr(invoice, "tax_amount", 0))
-        tax_cat = ET.SubElement(tax_sub, cac + "TaxCategory")
-        _text(tax_cat, cbc + "ID", "S" if tax_rate > 0 else "Z")
-        _text(tax_cat, cbc + "Percent", _money(tax_rate))
-        tax_scheme = ET.SubElement(tax_cat, cac + "TaxScheme")
-        _text(tax_scheme, cbc + "ID", "VAT")
+        tax_sub_amount_el.text = _money(grp_tax)
+        _tax_category(tax_sub, "TaxCategory", grp_cat, grp_rate, vat)
 
     # Monetary totals
     legal_total = ET.SubElement(inv_el, cac + "LegalMonetaryTotal")
@@ -351,12 +449,7 @@ def build_peppol_ubl_invoice_xml(
 
         # Each line needs exactly one ClassifiedTaxCategory (BT-151, BR-CO-04/UBL-SR-48)
         eff_rate = line_tax_rate if line_tax_rate is not None else tax_rate
-        eff_cat = line_vat_category or ("S" if eff_rate > 0 else "Z")
-        line_tax_cat = ET.SubElement(item_el, cac + "ClassifiedTaxCategory")
-        _text(line_tax_cat, cbc + "ID", eff_cat)
-        _text(line_tax_cat, cbc + "Percent", _money(eff_rate))
-        line_tax_scheme = ET.SubElement(line_tax_cat, cac + "TaxScheme")
-        _text(line_tax_scheme, cbc + "ID", "VAT")
+        _tax_category(item_el, "ClassifiedTaxCategory", vat.resolve(eff_rate, line_vat_category), eff_rate)
 
         price_el = ET.SubElement(il, cac + "Price")
         pa = ET.SubElement(price_el, cbc + "PriceAmount")
@@ -551,15 +644,19 @@ def build_peppol_ubl_credit_note_xml(
     if inv_issue and hasattr(inv_issue, "isoformat"):
         _text(inv_doc_ref, cbc + "IssueDate", inv_issue.isoformat())
 
-    _party(root, "AccountingSupplierParty", supplier)
-    _party(root, "AccountingCustomerParty", customer)
+    # Credited in the VAT category the invoice had
+    vat = _vat_treatment(invoice)
+    tax_rate = Decimal(str(getattr(credit_note, "tax_rate", 0) or getattr(invoice, "tax_rate", 0) or 0))
+    tax_category = vat.resolve(tax_rate)
+
+    _party(root, "AccountingSupplierParty", supplier, with_vat_id=tax_category != "O")
+    _party(root, "AccountingCustomerParty", customer, with_vat_id=tax_category != "O")
 
     tax_total = ET.SubElement(root, cac + "TaxTotal")
     tax_amount_el = ET.SubElement(tax_total, cbc + "TaxAmount")
     tax_amount_el.set("currencyID", currency)
     tax_amount_el.text = _money(getattr(credit_note, "tax_amount", 0) or 0)
 
-    tax_rate = Decimal(str(getattr(credit_note, "tax_rate", 0) or getattr(invoice, "tax_rate", 0) or 0))
     tax_sub = ET.SubElement(tax_total, cac + "TaxSubtotal")
     taxable_amount_el = ET.SubElement(tax_sub, cbc + "TaxableAmount")
     taxable_amount_el.set("currencyID", currency)
@@ -567,11 +664,7 @@ def build_peppol_ubl_credit_note_xml(
     tax_sub_amount_el = ET.SubElement(tax_sub, cbc + "TaxAmount")
     tax_sub_amount_el.set("currencyID", currency)
     tax_sub_amount_el.text = _money(getattr(credit_note, "tax_amount", 0) or 0)
-    tax_cat = ET.SubElement(tax_sub, cac + "TaxCategory")
-    _text(tax_cat, cbc + "ID", "S" if tax_rate > 0 else "Z")
-    _text(tax_cat, cbc + "Percent", _money(tax_rate))
-    tax_scheme = ET.SubElement(tax_cat, cac + "TaxScheme")
-    _text(tax_scheme, cbc + "ID", "VAT")
+    _tax_category(tax_sub, "TaxCategory", tax_category, tax_rate, vat)
 
     legal_total = ET.SubElement(root, cac + "LegalMonetaryTotal")
     for tag, val in (
@@ -597,12 +690,8 @@ def build_peppol_ubl_credit_note_xml(
         lea.text = _money(getattr(item, "total_amount", 0))
         item_el = ET.SubElement(cl, cac + "Item")
         _text(item_el, cbc + "Name", getattr(item, "description", "") or f"Line {idx}")
-        line_tax_cat = ET.SubElement(item_el, cac + "ClassifiedTaxCategory")
         item_rate = Decimal(str(item.tax_rate if getattr(item, "tax_rate", None) is not None else tax_rate))
-        _text(line_tax_cat, cbc + "ID", "S" if item_rate > 0 else "Z")
-        _text(line_tax_cat, cbc + "Percent", _money(item_rate))
-        ts = ET.SubElement(line_tax_cat, cac + "TaxScheme")
-        _text(ts, cbc + "ID", "VAT")
+        _tax_category(item_el, "ClassifiedTaxCategory", vat.resolve(item_rate), item_rate)
         price = ET.SubElement(cl, cac + "Price")
         pa = ET.SubElement(price, cbc + "PriceAmount")
         pa.set("currencyID", currency)
@@ -621,11 +710,7 @@ def build_peppol_ubl_credit_note_xml(
         lea.text = _money(amount)
         item_el = ET.SubElement(cl, cac + "Item")
         _text(item_el, cbc + "Name", getattr(credit_note, "reason", None) or "Credit")
-        line_tax_cat = ET.SubElement(item_el, cac + "ClassifiedTaxCategory")
-        _text(line_tax_cat, cbc + "ID", "S" if tax_rate > 0 else "Z")
-        _text(line_tax_cat, cbc + "Percent", _money(tax_rate))
-        ts = ET.SubElement(line_tax_cat, cac + "TaxScheme")
-        _text(ts, cbc + "ID", "VAT")
+        _tax_category(item_el, "ClassifiedTaxCategory", tax_category, tax_rate)
         price = ET.SubElement(cl, cac + "Price")
         pa = ET.SubElement(price, cbc + "PriceAmount")
         pa.set("currencyID", currency)
