@@ -65,7 +65,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div>
         <label class="form-label" for="wizardBridgeBaseUrl">{{ _('Bridge base URL (from TimeTracker container)') }}</label>
-        <input id="wizardBridgeBaseUrl" type="text" class="form-input" value="http://peppol-bridge:8088" />
+        <input id="wizardBridgeBaseUrl" type="text" class="form-input" value="{{ bridge_base_url }}" />
         <p class="mt-1 text-xs text-text-muted-light dark:text-text-muted-dark">
           {{ _('If your bridge runs as a compose service named %(service)s, this works out of the box.', service='<code>peppol-bridge</code>')|safe }}
         </p>
@@ -145,19 +145,19 @@ function buildComposeSnippet() {
       '      - PEPPOL_BRIDGE_PROVIDER=einvoice',
       '      - EINVOICE_BASE_URL=${EINVOICE_BASE_URL:-https://api.e-invoice.be}',
       '      - EINVOICE_API_KEY=${EINVOICE_API_KEY:?Set EINVOICE_API_KEY}',
-    ].join('\\n');
+    ].join('\n');
   } else if (preset === 'peppyrus') {
     providerEnv = [
       '      - PEPPOL_BRIDGE_PROVIDER=peppyrus',
       '      - PEPPYRUS_BASE_URL=${PEPPYRUS_BASE_URL:-https://api.peppyrus.be/v1}',
       '      - PEPPYRUS_API_KEY=${PEPPYRUS_API_KEY:?Set PEPPYRUS_API_KEY}',
-    ].join('\\n');
+    ].join('\n');
   } else if (preset === 'getpeppr') {
     providerEnv = [
       '      - PEPPOL_BRIDGE_PROVIDER=getpeppr',
       '      - GETPEPPR_BASE_URL=${GETPEPPR_BASE_URL:-https://api.getpeppr.dev/v1}',
       '      - GETPEPPR_API_KEY=${GETPEPPR_API_KEY:?Set GETPEPPR_API_KEY}',
-    ].join('\\n');
+    ].join('\n');
   } else if (preset === 'letspeppol') {
     providerEnv = [
       '      - PEPPOL_BRIDGE_PROVIDER=letspeppol',
@@ -165,13 +165,13 @@ function buildComposeSnippet() {
       '      - LETSPEPPOL_CLIENT_ID=${LETSPEPPOL_CLIENT_ID:?Set LETSPEPPOL_CLIENT_ID}',
       '      - LETSPEPPOL_CLIENT_SECRET=${LETSPEPPOL_CLIENT_SECRET:?Set LETSPEPPOL_CLIENT_SECRET}',
       '      - LETSPEPPOL_PEPPOL_ID=${LETSPEPPOL_PEPPOL_ID:?Set LETSPEPPOL_PEPPOL_ID}',
-    ].join('\\n');
+    ].join('\n');
   } else {
     providerEnv = [
       '      - PEPPOL_BRIDGE_PROVIDER=generic_custom',
       '      - GENERIC_FORWARD_URL=${GENERIC_FORWARD_URL:?Set GENERIC_FORWARD_URL}',
       '      - GENERIC_FORWARD_TOKEN=${GENERIC_FORWARD_TOKEN:-}',
-    ].join('\\n');
+    ].join('\n');
   }
 
   const snippet = [
@@ -186,7 +186,7 @@ function buildComposeSnippet() {
     providerEnv,
     '    ports: []',
     '    restart: unless-stopped',
-  ].join('\\n');
+  ].join('\n');
 
   const el = document.getElementById('wizardBridgeComposeSnippet');
   if (el) el.value = snippet;
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   async function checkBridge() {
-    const bridgeBaseUrl = (document.getElementById('wizardBridgeBaseUrl')?.value || '').trim().replace(/\\/$/, '');
+    const bridgeBaseUrl = (document.getElementById('wizardBridgeBaseUrl')?.value || '').trim().replace(/\/$/, '');
     const token = (document.getElementById('wizardBridgeAuthToken')?.value || '').trim();
     setResult(connectResult, {{ _('Checking bridge...')|tojson }}, true);
     const { res, data } = await postJson('{{ url_for("admin.admin_peppol_setup_wizard_check_bridge") }}', {
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   async function applySettings() {
-    const bridgeBaseUrl = (document.getElementById('wizardBridgeBaseUrl')?.value || '').trim().replace(/\\/$/, '');
+    const bridgeBaseUrl = (document.getElementById('wizardBridgeBaseUrl')?.value || '').trim().replace(/\/$/, '');
     const token = (document.getElementById('wizardBridgeAuthToken')?.value || '').trim();
     const providerLabel = (document.getElementById('wizardProviderLabel')?.value || 'generic').trim();
     const senderEndpointId = (document.getElementById('wizardSenderEndpointId')?.value || '').trim();

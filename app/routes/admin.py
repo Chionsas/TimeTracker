@@ -2358,6 +2358,15 @@ def admin_ldap_test():
     )
 
 
+def _configured_peppol_bridge():
+    """Base URL of the bridge invoices are sent to (settings first, then env), or None."""
+    from app.services.peppol_inbound_service import bridge_base_url_from_access_point
+
+    return bridge_base_url_from_access_point(
+        Settings.get_settings().peppol_access_point_url or os.getenv("PEPPOL_ACCESS_POINT_URL") or ""
+    )
+
+
 @admin_bp.route("/admin/peppol/setup-wizard", methods=["GET"])
 @login_required
 @admin_or_permission_required("manage_settings")
@@ -2374,6 +2383,7 @@ def admin_peppol_setup_wizard():
     return render_template(
         "admin/peppol_setup_wizard.html",
         settings=settings_obj,
+        bridge_base_url=_configured_peppol_bridge() or "http://peppol-bridge:8088",
         peppol_env_enabled=peppol_env_enabled,
         invoices=invoices,
     )
@@ -2392,7 +2402,12 @@ def admin_peppol_setup_wizard_check_bridge():
         return jsonify({"ok": False, "error": _("Missing bridge_base_url")}), 400
 
     try:
-        bridge_base_url = validate_outbound_url(bridge_base_url).rstrip("/")
+        # A self-hosted bridge sits on a private address. The configured one is
+        # fine to call: invoices are already sent there.
+        allow_private = bridge_base_url == _configured_peppol_bridge() or bool(
+            current_app.config.get("INTEGRATIONS_ALLOW_PRIVATE_URLS", False)
+        )
+        bridge_base_url = validate_outbound_url(bridge_base_url, allow_private=allow_private).rstrip("/")
     except UnsafeOutboundURL as exc:
         return client_error_response(_("Invalid bridge URL"), 400)
 
